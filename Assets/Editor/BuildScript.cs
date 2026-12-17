@@ -1,0 +1,117 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace ServoBout.EditorTools
+{
+    /// <summary>
+    /// Project setup and batch builds (RSB-T2). Unity 7 has no built-in pipeline, so this makes the URP asset (no HDR,
+    /// no post: the look is four flat reds), the one material the game clones at runtime (kept in Resources so its
+    /// shader ships), the empty scene the game boots into, and the player settings.
+    /// </summary>
+    public static class BuildScript
+    {
+        const string ScenePath = "Assets/Scenes/Main.unity";
+        const string PipelinePath = "Assets/Settings/ServoBoutURP.asset";
+        const string RendererPath = "Assets/Settings/ServoBoutURP_Renderer.asset";
+        const string MaterialPath = "Assets/Resources/Materials/servo-shade-00.mat";
+
+        [MenuItem("ServoBout/Setup Project")]
+        public static void Setup()
+        {
+            EnsurePipeline();
+            EnsureMaterial();
+            EnsureScene();
+            ApplyPlayerSettings();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[ServoBout] project set up");
+        }
+
+        public static void SetupAndExit()
+        {
+            Setup();
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        [MenuItem("ServoBout/Build Windows")]
+        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Build/Windows/ServoBout.exe");
+
+        static void Build(BuildTarget target, string outPath)
+        {
+            Setup();
+            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = outPath,
+                target = target,
+                options = BuildOptions.None
+            };
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            Debug.Log("[ServoBout] build " + report.summary.result + " -> " + outPath + " (" + report.summary.totalSize + " bytes)");
+            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        static void EnsurePipeline()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
+            if (asset == null)
+            {
+                Directory.CreateDirectory("Assets/Settings");
+                var data = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(data, RendererPath);
+                asset = UniversalRenderPipelineAsset.Create(data);
+                AssetDatabase.CreateAsset(asset, PipelinePath);
+            }
+            asset.supportsHDR = true;     // a hit flash tints past 1 before the shader clamps it
+            asset.msaaSampleCount = 4;    // the wireframe edges are thin lines; MSAA keeps them from crawling
+            EditorUtility.SetDirty(asset);
+            GraphicsSettings.defaultRenderPipeline = asset;
+            int current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = asset;
+            }
+            QualitySettings.SetQualityLevel(current, false);
+        }
+
+        static void EnsureMaterial()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(MaterialPath));
+            if (AssetDatabase.LoadAssetAtPath<Material>(MaterialPath) != null) return;
+            Shader shader = Shader.Find("ServoBout/Shade");
+            if (shader == null) { Debug.LogError("[ServoBout] shader ServoBout/Shade missing"); return; }
+            AssetDatabase.CreateAsset(new Material(shader), MaterialPath);
+        }
+
+        static void EnsureScene()
+        {
+            if (!File.Exists(ScenePath))
+            {
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                Directory.CreateDirectory("Assets/Scenes");
+                EditorSceneManager.SaveScene(scene, ScenePath);
+            }
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        static void ApplyPlayerSettings()
+        {
+            PlayerSettings.companyName = "MindAttic";
+            PlayerSettings.productName = "ServoBout";
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.defaultScreenWidth = 1280;
+            PlayerSettings.defaultScreenHeight = 720;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.mindattic.servobout");
+            PlayerSettings.bundleVersion = "0.1.0";
+        }
+    }
+}

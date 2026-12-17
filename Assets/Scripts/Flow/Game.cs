@@ -1,0 +1,370 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+namespace ServoBout
+{
+    /// <summary>
+    /// The director (RSB-T2): title (with a demo bout running behind it), controls, the circuit ladder, bouts, the
+    /// rematch screen and the champion's ending. Progress and the win/loss record are saved in PlayerPrefs. Command
+    /// line: -autoplay lets the bot pilot real bouts; -shots DIR runs the self-test, saving screenshots to DIR and quitting.
+    /// </summary>
+    public sealed class Game : MonoBehaviour
+    {
+        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion }
+
+        public static Game I { get; private set; }
+
+        public Mode State { get; private set; } = Mode.Title;
+        public int Menu { get; private set; }
+        public string[] MenuItems { get; private set; } = new string[0];
+        public bool Paused { get; private set; }
+        public int Current { get; private set; }
+        public int Reached { get; private set; }
+        public int Wins { get; private set; }
+        public int Losses { get; private set; }
+        public bool Scanlines { get; private set; } = true;
+        public float ModeTime { get; private set; }
+        public bool SelfTest => shotsDir != null;
+
+        const string ReachedKey = "servobout.reached", WinsKey = "servobout.wins", LossesKey = "servobout.losses", ScanKey = "servobout.scanlines";
+        public static string BestKey(int i) => "servobout.best." + i;
+
+        string shotsDir;
+        bool autoplayFlag;
+        int demoIndex;
+
+        void Awake()
+        {
+            I = this;
+            Reached = PlayerPrefs.GetInt(ReachedKey, 0);
+            Wins = PlayerPrefs.GetInt(WinsKey, 0);
+            Losses = PlayerPrefs.GetInt(LossesKey, 0);
+            Scanlines = PlayerPrefs.GetInt(ScanKey, 1) == 1;
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (args[i] == "-autoplay") autoplayFlag = true;
+                if (args[i] == "-shots" && i + 1 < args.Length) shotsDir = args[i + 1];
+            }
+        }
+
+        void Start()
+        {
+            demoIndex = UnityEngine.Random.Range(0, Roster.All.Length);
+            ToTitle();
+            if (shotsDir != null) StartCoroutine(ShotScript());
+        }
+
+        // ---------------------------------------------------------------- modes
+
+        void SetMode(Mode m)
+        {
+            State = m;
+            ModeTime = 0f;
+            Menu = 0;
+            BuildMenu();
+        }
+
+        void BuildMenu()
+        {
+            switch (State)
+            {
+                case Mode.Title:
+                    var items = new System.Collections.Generic.List<string> { "NEW CIRCUIT" };
+                    if (Reached > 0 && Reached < Roster.All.Length) items.Add("CONTINUE  (BOUT " + (Reached + 1) + ")");
+                    items.Add("CONTROLS");
+                    items.Add("SOUND  " + (AudioHub.I.Muted ? "OFF" : "ON"));
+                    if (!Application.isMobilePlatform) items.Add("QUIT");
+                    MenuItems = items.ToArray();
+                    break;
+                case Mode.Retry: MenuItems = new[] { "REMATCH", "TITLE" }; break;
+                case Mode.Bout: MenuItems = new[] { "RESUME", "RETIRE TO TITLE" }; break;
+                default: MenuItems = new string[0]; break;
+            }
+        }
+
+        public void ToTitle()
+        {
+            SetPaused(false);
+            Match.I.Stop();
+            Effects.I.Clear();
+            SetMode(Mode.Title);
+            StartDemo();
+        }
+
+        void StartDemo()
+        {
+            PlayerRig.I.Autoplay = true;
+            PlayerRig.I.Bot.Passive = false;
+            PlayerRig.I.Bot.Skill = 0.8f;
+            PlayerRig.I.PowerScale = 1f;
+            Match.I.Begin(Roster.All[demoIndex], true, won =>
+            {
+                demoIndex = (demoIndex + 1) % Roster.All.Length;
+                if (State == Mode.Title || State == Mode.Controls) StartDemo();
+            });
+            AudioHub.I.PlayMusic(3);
+            AudioHub.I.Crowd(0.3f);
+        }
+
+        void ToLadder()
+        {
+            SetPaused(false);
+            Match.I.Stop();
+            Opponent.I.Hide();
+            PlayerRig.I.ResetForBout();
+            Effects.I.Clear();
+            AudioHub.I.PlayMusic(3);
+            AudioHub.I.Crowd(0.2f);
+            SetMode(Mode.Ladder);
+        }
+
+        void StartBout()
+        {
+            PlayerRig.I.Autoplay = autoplayFlag || SelfTest;
+            PlayerRig.I.Bot.Passive = false;
+            PlayerRig.I.Bot.Skill = 0.9f;
+            Effects.I.Clear();
+            SetMode(Mode.Bout);
+            Match.I.Begin(Roster.All[Current], false, OnBoutDone);
+        }
+
+        void OnBoutDone(bool won)
+        {
+            if (won)
+            {
+                Wins++;
+                Reached = Mathf.Max(Reached, Current + 1);
+                float t = Match.I.FightSeconds;
+                float best = PlayerPrefs.GetFloat(BestKey(Current), 0f);
+                if (best <= 0f || t < best) PlayerPrefs.SetFloat(BestKey(Current), t);
+                Save();
+                if (Current >= Roster.All.Length - 1)
+                {
+                    Match.I.Stop();
+                    AudioHub.I.Play(Sfx.Fanfare);
+                    AudioHub.I.Crowd(1f);
+                    SetMode(Mode.Champion);
+                    return;
+                }
+                Current++;
+                ToLadder();
+            }
+            else
+            {
+                Losses++;
+                Save();
+                SetMode(Mode.Retry);
+            }
+        }
+
+        void Save()
+        {
+            PlayerPrefs.SetInt(ReachedKey, Reached);
+            PlayerPrefs.SetInt(WinsKey, Wins);
+            PlayerPrefs.SetInt(LossesKey, Losses);
+            PlayerPrefs.Save();
+        }
+
+        void SetPaused(bool p)
+        {
+            Paused = p;
+            Juice.I.SetPaused(p);
+            if (p) { Menu = 0; BuildMenu(); }
+        }
+
+        // ---------------------------------------------------------------- input
+
+        void Update()
+        {
+            ModeTime += Time.unscaledDeltaTime;
+            GameInput gi = GameInput.I;
+            if (gi == null) return;
+
+            if (gi.ToggleSound) { AudioHub.I.ToggleMute(); BuildMenu(); }
+            if (gi.ToggleScanlines) { Scanlines = !Scanlines; PlayerPrefs.SetInt(ScanKey, Scanlines ? 1 : 0); }
+            if (gi.TogglePixel) PixelView.I.Toggle();
+            if (gi.ToggleFullscreen) Screen.fullScreen = !Screen.fullScreen;
+            if (SelfTest) return;
+
+            switch (State)
+            {
+                case Mode.Title:
+                    MenuNav(gi);
+                    if (gi.Confirm) Choose(Menu);
+                    break;
+                case Mode.Controls:
+                    if (gi.Confirm || gi.Back) { SetMode(Mode.Title); }
+                    break;
+                case Mode.Ladder:
+                    if (ModeTime > 0.3f && gi.Confirm) StartBout();
+                    else if (gi.Back) ToTitle();
+                    break;
+                case Mode.Bout:
+                    if (Paused)
+                    {
+                        MenuNav(gi);
+                        if (gi.Confirm) Choose(Menu);
+                        else if (gi.Pause || gi.Back) SetPaused(false);
+                    }
+                    else if (gi.Pause && Match.I.Phase != Match.Ph.Result) { SetPaused(true); AudioHub.I.Play(Sfx.Select); }
+                    break;
+                case Mode.Retry:
+                    MenuNav(gi);
+                    if (ModeTime > 0.4f && gi.Confirm) Choose(Menu);
+                    break;
+                case Mode.Champion:
+                    if (ModeTime > 2f && gi.Confirm) ToTitle();
+                    break;
+            }
+        }
+
+        void MenuNav(GameInput gi)
+        {
+            if (MenuItems.Length == 0) return;
+            if (gi.Up) { Menu = (Menu + MenuItems.Length - 1) % MenuItems.Length; AudioHub.I.Play(Sfx.Select, 0.5f); }
+            if (gi.Down) { Menu = (Menu + 1) % MenuItems.Length; AudioHub.I.Play(Sfx.Select, 0.5f); }
+        }
+
+        /// <summary>Picks a menu item (keyboard, pad, or a click from the HUD).</summary>
+        public void Choose(int index)
+        {
+            if (index < 0 || index >= MenuItems.Length) return;
+            Menu = index;
+            string item = MenuItems[index];
+            AudioHub.I.Play(Sfx.Select);
+            switch (State)
+            {
+                case Mode.Title:
+                    if (item.StartsWith("NEW")) { Current = 0; ToLadder(); }
+                    else if (item.StartsWith("CONTINUE")) { Current = Reached; ToLadder(); }
+                    else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
+                    else if (item.StartsWith("SOUND")) { AudioHub.I.ToggleMute(); BuildMenu(); }
+                    else if (item.StartsWith("QUIT")) Application.Quit();
+                    break;
+                case Mode.Bout:
+                    if (item.StartsWith("RESUME")) SetPaused(false);
+                    else ToTitle();
+                    break;
+                case Mode.Retry:
+                    if (item.StartsWith("REMATCH")) StartBout();
+                    else ToTitle();
+                    break;
+            }
+        }
+
+        public void LadderClick()
+        {
+            if (State == Mode.Ladder && ModeTime > 0.3f) StartBout();
+        }
+
+        // ---------------------------------------------------------------- self-test (-shots DIR)
+
+        IEnumerator Shot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
+            Color32[] px = tex.GetPixels32();
+            double sum = 0, green = 0;
+            for (int i = 0; i < px.Length; i += 7) { sum += px[i].r; green += px[i].g + px[i].b; }
+            double mean = sum / (px.Length / 7.0);
+            Directory.CreateDirectory(shotsDir);
+            File.WriteAllBytes(Path.Combine(shotsDir, name + ".png"), tex.EncodeToPNG());
+            Debug.Log("[ServoBout] shot " + name + " " + tex.width + "x" + tex.height + " mean red " + mean.ToString("0.0") +
+                      " mode=" + State + " phase=" + Match.I.Phase + " opp=" + Opponent.I.State + " oppHp=" + Opponent.I.Hp.ToString("0") +
+                      " hp=" + PlayerRig.I.Hp.ToString("0") + (mean < 2.0 ? "  SCREEN IS BLACK" : "  ok"));
+            Destroy(tex);
+        }
+
+        static IEnumerator WaitFor(Func<bool> cond, float max)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            while (!cond() && Time.realtimeSinceStartup - t0 < max) yield return null;
+        }
+
+        IEnumerator ShotScript()
+        {
+            yield return new WaitForSecondsRealtime(3.5f);
+            yield return Shot("01-title");
+
+            Current = 0;
+            ToLadder();
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shot("02-ladder");
+
+            StartBout();
+            PlayerRig.I.PowerScale = 1.4f;
+            PlayerRig.I.Bot.Aggression = 0.6f;
+            yield return new WaitForSecondsRealtime(1.1f);
+            yield return Shot("03-assembling");
+
+            yield return WaitFor(() => Match.I.Phase == Match.Ph.Fight, 15f);
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Shot("04-fight");
+
+            yield return WaitFor(() => Opponent.I.State == Opponent.St.Windup && Opponent.I.StateTime > Opponent.I.Current.Windup * 0.6f, 15f);
+            yield return Shot("05-telegraph");
+
+            yield return WaitFor(() => Opponent.I.State == Opponent.St.Strike && Opponent.I.StateTime > Opponent.I.Current.StrikeTime * 0.7f, 8f);
+            yield return Shot("06-incoming");
+
+            int landed = PlayerRig.I.Landed;
+            yield return WaitFor(() => PlayerRig.I.Landed > landed, 15f);
+            yield return Shot("07-punch-landed");
+
+            yield return WaitFor(() => Match.I.Phase == Match.Ph.OppDown || Match.I.Phase == Match.Ph.Result, 90f);
+            yield return new WaitForSecondsRealtime(0.9f);
+            yield return Shot("08-knockdown");
+            yield return WaitFor(() => Match.I.Count >= 2 || Match.I.Phase != Match.Ph.OppDown, 6f);
+            yield return Shot("09-count");
+
+            yield return WaitFor(() => Match.I.Phase == Match.Ph.Result, 120f);
+            yield return new WaitForSecondsRealtime(1.4f);
+            yield return Shot("10-result");
+
+            yield return WaitFor(() => State == Mode.Ladder || State == Mode.Retry, 10f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Shot("11-after-bout");
+
+            // A later opponent: the plated heavyweight, then let it knock the pilot down.
+            Current = 4;
+            PlayerRig.I.Bot.Aggression = 1f;
+            StartBout();
+            PlayerRig.I.PowerScale = 1f;
+            yield return WaitFor(() => Match.I.Phase == Match.Ph.Fight, 15f);
+            yield return new WaitForSecondsRealtime(2f);
+            yield return Shot("12-bulwark");
+            PlayerRig.I.Bot.Passive = true;
+            yield return WaitFor(() => Match.I.Phase == Match.Ph.PlayerDown || Match.I.Phase == Match.Ph.Result, 60f);
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Shot("13-player-down");
+
+            SetPaused(true);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot("14-pause");
+            SetPaused(false);
+
+            Current = 5;
+            PlayerRig.I.Bot.Passive = false;
+            StartBout();
+            yield return WaitFor(() => Match.I.Phase == Match.Ph.Fight, 15f);
+            yield return new WaitForSecondsRealtime(3f);
+            yield return Shot("15-ninefold");
+
+            ToTitle();
+            SetMode(Mode.Controls);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Shot("16-controls");
+
+            Match.I.Stop();
+            SetMode(Mode.Champion);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Shot("17-champion");
+
+            Debug.Log("[ServoBout] self-test done");
+            Application.Quit();
+        }
+    }
+}
