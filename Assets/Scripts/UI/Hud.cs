@@ -343,6 +343,7 @@ namespace ServoBout
             if (scanTex == null || scanK != k)
             {
                 scanK = k;
+                if (scanTex != null) Destroy(scanTex);
                 scanTex = new Texture2D(1, k, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
                 for (int y = 0; y < k; y++) scanTex.SetPixel(0, y, new Color(0, 0, 0, y == 0 ? 0.42f : 0f));
                 scanTex.Apply();

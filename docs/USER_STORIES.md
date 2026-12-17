@@ -22,6 +22,9 @@ _Nothing recorded yet._
 | ID | Date | Type | Status | Summary | Ref |
 |---|---|---|---|---|---|
 | RSB-T1 | 2026-12-16 | docs | closed | Start the permanent ticket log in the ticket database | — |
-| RSB-T2 | 2026-12-16 | feature | open | ServoBout: an original Unity 7 first-person robot-boxing game built from servobout.md - opponents assembled from separate parts, two independent fists, guards, dodges, charged rush punches, red-on-black 4-shade look with scanlines, synth sound, rounds, 10-count knockdowns, a tournament, a batch Windows build | — |
+| RSB-T2 | 2026-12-16 | feature | closed | ServoBout: an original Unity 7 first-person robot-boxing game built from servobout.md - opponents assembled from separate parts, two independent fists, guards, dodges, charged rush punches, red-on-black 4-shade look with scanlines, synth sound, rounds, 10-count knockdowns, a tournament, a batch Windows build | 7f3f41c |
 | RSB-T3 | 2026-12-16 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
-| RSB-T4 | 2026-12-16 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| RSB-T4 | 2026-12-16 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| RSB-T5 | 2026-12-17 | fix | closed | Bughunt: sweep the ServoBout source for real defects and fix each one | bughunt: pause/hit-stop input gating, per-bout AI timer reset, scanline texture leak |
+| RSB-T6 | 2026-12-17 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| RSB-T7 | 2026-12-17 | feature | open | Intake works as one: wire its features together and prove the epic's acceptance end to end | — |

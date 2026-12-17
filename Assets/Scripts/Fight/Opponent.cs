@@ -112,6 +112,14 @@ namespace ServoBout
             lean = twist = slipX = slipTarget = lidLift = 0f;
             zoneHits[0] = zoneHits[1] = 0;
             for (int i = 0; i < flash.Length; i++) flash[i] = 0f;
+            // Per-bout AI clocks: left over from the last bout they fired at once (a vent at the first bell, a stale
+            // guard switch, a stagger counted from old hits).
+            ventTimer = Random.Range(7f, 11f);
+            adaptTimer = 0f;
+            comboLeft = 0;
+            hitWindow = 0f;
+            hitsInWindow = 0;
+            slipLeft = 0f;
 
             foreach (PartSpec spec in def.Parts)
             {

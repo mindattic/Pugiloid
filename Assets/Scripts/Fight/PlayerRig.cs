@@ -232,7 +232,8 @@ namespace ServoBout
             float dt = Time.deltaTime;
             PilotInput raw = Autoplay ? Bot.Next(dt, this) : (GameInput.I != null ? GameInput.I.Pilot : default);
             MashPressed = raw.AnyPunch;
-            bool live = Controls && !Down && Time.timeScale > 0f;
+            // Gate on the pause only: a hit-stop also zeroes timeScale, and presses made during one must not be lost.
+            bool live = Controls && !Down && !(Juice.I != null && Juice.I.Paused);
             PilotInput inp = live ? raw : default;
 
             if (stun > 0f) stun -= dt;

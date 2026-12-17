@@ -111,6 +111,8 @@ namespace ServoBout
         void Update()
         {
             if (Phase == Ph.None) return;
+            // Paused: the pause menu's keys (W/S, arrows) double as punch keys and must not fill the get-up meter.
+            if (Juice.I != null && Juice.I.Paused) return;
             float dt = Time.deltaTime;
             PhaseTime += dt;
             Opponent op = Opponent.I;

@@ -25,6 +25,9 @@ namespace ServoBout
         /// <summary>The game's pause overrides hit-stop; both drive Time.timeScale from here only.</summary>
         public void SetPaused(bool p) => paused = p;
 
+        /// <summary>True only for the game's pause, not for a hit-stop (which also zeroes Time.timeScale).</summary>
+        public bool Paused => paused;
+
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
