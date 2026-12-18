@@ -122,32 +122,18 @@ namespace ServoBout
             float W = Ui.Width;
             Ui.Fill(new Rect(0, 0, W, Ui.Height), new Color(0, 0, 0, 0.82f));
             Ui.Text(new Rect(0, 22f, W, 56f), "CONTROLS", 48, Pal.Bright);
-            bool boxer = GameInput.Scheme == PadScheme.Boxer;
             float x0 = W * 0.5f - 590f;
-            Ui.Text(new Rect(x0 + 560f, 78f, 620f, 28f), "< PAD:  " + (boxer ? "BOXER" : "CLASSIC") + " >", 22, Blink(1.5f) ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
-            string[,] rows = boxer
-                ? new[,]
-                {
-                    { "", "KEYBOARD  LEFT / RIGHT", "PAD  LEFT / RIGHT" },
-                    { "JAB  /  CROSS", "W  /  I", "D-UP  /  TRIANGLE" },
-                    { "HOOK", "R  /  U", "D-LEFT  /  CIRCLE" },
-                    { "UPPERCUT TO BODY", "S  /  K", "D-DOWN  /  X" },
-                    { "BLOCK (HOLD)", "A / L   (LOW  D / J)", "L2  /  R2  (crouched: low)" },
-                    { "LEAN  /  ROLL", "Q  /  E", "L1  /  R1" },
-                    { "FOOTWORK", "ARROWS", "LEFT STICK" },
-                    { "CROUCH  /  WEIGHT", "SPACE,   Z  /  X", "RIGHT STICK  DOWN,  LEFT / RIGHT" },
-                }
-                : new[,]
-                {
-                    { "", "KEYBOARD  LEFT / RIGHT", "PAD  LEFT / RIGHT" },
-                    { "JAB  /  CROSS", "W  /  I", "L1  /  R1" },
-                    { "HOOK", "R  /  U", "-" },
-                    { "UPPERCUT TO BODY", "S  /  K", "L2  /  R2" },
-                    { "GUARD (HOLD)", "A / L   (LOW  D / J)", "EACH STICK  UP / DOWN" },
-                    { "LEAN  /  ROLL", "Q  /  E", "D-LEFT  /  D-RIGHT" },
-                    { "FOOTWORK", "ARROWS", "-" },
-                    { "CROUCH  /  WEIGHT", "SPACE,   Z  /  X", "D-DOWN  or  CIRCLE" },
-                };
+            string[,] rows =
+            {
+                { "", "KEYBOARD  LEFT / RIGHT", "PAD  LEFT / RIGHT" },
+                { "JAB  /  CROSS", "W  /  I", "D-UP  /  TRIANGLE" },
+                { "HOOK", "R  /  U", "D-LEFT  /  CIRCLE" },
+                { "UPPERCUT TO BODY", "S  /  K", "D-DOWN  /  X" },
+                { "BLOCK (HOLD)", "A / L   (LOW  D / J)", "L2  /  R2  (crouched: low)" },
+                { "LEAN  /  ROLL", "Q  /  E", "L1  /  R1" },
+                { "FOOTWORK", "ARROWS", "LEFT STICK" },
+                { "CROUCH  /  WEIGHT", "SPACE,   Z  /  X", "RIGHT STICK  DOWN,  LEFT / RIGHT" },
+            };
             for (int i = 0; i < rows.GetLength(0); i++)
             {
                 float y = 112f + i * 34f;
@@ -169,7 +155,7 @@ namespace ServoBout
             };
             for (int i = 0; i < rules.Length; i++)
                 Ui.Text(new Rect(x0, 400f + i * 30f, 1180f, 28f), rules[i], 17, i < 5 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
-            Ui.Text(new Rect(0, Ui.Height - 46f, W, 30f), "LEFT / RIGHT  PAD SCHEME      ENTER / ESC  BACK", 20, Blink() ? Pal.Bright : Pal.Mid);
+            Ui.Text(new Rect(0, Ui.Height - 46f, W, 30f), "ENTER / ESC  BACK", 20, Blink() ? Pal.Bright : Pal.Mid);
         }
 
         void DrawLadder(Game g)

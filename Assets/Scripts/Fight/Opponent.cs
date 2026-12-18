@@ -106,6 +106,7 @@ namespace ServoBout
             }
             parts.Clear();
             Def = def;
+            Posed = false;
             ResetPosition();
             MaxHp = def.Hp;
             Hp = def.Hp;
@@ -249,6 +250,31 @@ namespace ServoBout
         }
 
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
+
+        /// <summary>
+        /// The boxer gallery (RSB-T13) holds a pose for its picture: the state and its clock stop where they're put,
+        /// and the rig still settles into the pose. Pose a strike after its wind-up, so the fist sets off from there.
+        /// </summary>
+        public bool Posed { get; private set; }
+
+        public void Pose(St s, Attack a, float u, Guard g = Guard.High)
+        {
+            Posed = true;
+            Guard = g;
+            Current = a;
+            if (s == St.Strike)
+            {
+                strikeFrom = fist[a.Side];
+                strikeAim = PlayerRig.CamBase;
+            }
+            State = s;
+            StateTime = s == St.Windup ? a.Windup * u : s == St.Strike ? a.StrikeTime * u : u;
+        }
+
+        public void Unpose() => Posed = false;
+
+        /// <summary>An attack of the robot's own make (its wind-up time and damage), for the gallery.</summary>
+        public Attack Sample(AttackKind kind, int side) => Make(kind, side, 1f);
 
         /// <summary>Back to the centre of the ring, square to the pilot's corner (each round starts here).</summary>
         public void ResetPosition()
@@ -549,15 +575,16 @@ namespace ServoBout
         {
             if (Def == null || State == St.Offstage) return;
             float dt = Time.deltaTime;
-            StateTime += dt;
+            if (!Posed) StateTime += dt;
             if (hitWindow > 0f) hitWindow -= dt;
 
-            if (Active && Match.I != null && Match.I.Live) Think(dt);
+            if (Posed) { }   // the gallery holds it where it was put
+            else if (Active && Match.I != null && Match.I.Live) Think(dt);
             else if (State == St.Windup || State == St.Strike || State == St.Feint) { SetState(St.Idle); ResetAttackTimer(); }
             else if ((State == St.Recover && StateTime > recoverLen) || (State == St.Stagger && StateTime > staggerLen) || (State == St.Taunt && StateTime > 1.6f))
                 SetState(St.Idle);
 
-            if (State == St.Assembling || State == St.Rising)
+            if (!Posed && (State == St.Assembling || State == St.Rising))
             {
                 bool done = true;
                 foreach (Part p in parts) if (!p.Lost && p.Mode != 0) done = false;

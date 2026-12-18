@@ -8,7 +8,8 @@ namespace ServoBout
     /// <summary>
     /// The director (RSB-T2): title (with a demo bout running behind it), controls, the circuit ladder, bouts, the
     /// rematch screen and the champion's ending. Progress and the win/loss record are saved in PlayerPrefs. Command
-    /// line: -autoplay lets the bot pilot real bouts; -shots DIR runs the self-test, saving screenshots to DIR and quitting.
+    /// line: -autoplay lets the bot pilot real bouts; -shots DIR runs the self-test, saving screenshots to DIR and quitting;
+    /// -gallery DIR pictures every boxer and its move set to DIR and quits.
     /// </summary>
     public sealed class Game : MonoBehaviour
     {
@@ -29,10 +30,9 @@ namespace ServoBout
         public bool SelfTest => shotsDir != null;
 
         const string ReachedKey = "servobout.reached", WinsKey = "servobout.wins", LossesKey = "servobout.losses", ScanKey = "servobout.scanlines";
-        const string SchemeKey = "servobout.padscheme";
         public static string BestKey(int i) => "servobout.best." + i;
 
-        string shotsDir;
+        string shotsDir, galleryDir;
         bool autoplayFlag;
         int demoIndex;
 
@@ -43,12 +43,12 @@ namespace ServoBout
             Wins = PlayerPrefs.GetInt(WinsKey, 0);
             Losses = PlayerPrefs.GetInt(LossesKey, 0);
             Scanlines = PlayerPrefs.GetInt(ScanKey, 1) == 1;
-            GameInput.Scheme = (PadScheme)Mathf.Clamp(PlayerPrefs.GetInt(SchemeKey, (int)PadScheme.Boxer), 0, 1);
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-autoplay") autoplayFlag = true;
                 if (args[i] == "-shots" && i + 1 < args.Length) shotsDir = args[i + 1];
+                if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
         }
 
@@ -57,6 +57,7 @@ namespace ServoBout
             demoIndex = UnityEngine.Random.Range(0, Roster.All.Length);
             ToTitle();
             if (shotsDir != null) StartCoroutine(ShotScript());
+            else if (galleryDir != null) StartCoroutine(GalleryScript());
         }
 
         // ---------------------------------------------------------------- modes
@@ -77,7 +78,6 @@ namespace ServoBout
                     var items = new System.Collections.Generic.List<string> { "NEW CIRCUIT" };
                     if (Reached > 0 && Reached < Roster.All.Length) items.Add("CONTINUE  (BOUT " + (Reached + 1) + ")");
                     items.Add("CONTROLS");
-                    items.Add("PAD  " + (GameInput.Scheme == PadScheme.Boxer ? "BOXER" : "CLASSIC"));
                     items.Add("SOUND  " + (AudioHub.I.Muted ? "OFF" : "ON"));
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
@@ -171,14 +171,6 @@ namespace ServoBout
             PlayerPrefs.Save();
         }
 
-        void ToggleScheme()
-        {
-            GameInput.Scheme = GameInput.Scheme == PadScheme.Boxer ? PadScheme.Classic : PadScheme.Boxer;
-            PlayerPrefs.SetInt(SchemeKey, (int)GameInput.Scheme);
-            PlayerPrefs.Save();
-            BuildMenu();
-        }
-
         void SetPaused(bool p)
         {
             Paused = p;
@@ -198,7 +190,7 @@ namespace ServoBout
             if (gi.ToggleScanlines) { Scanlines = !Scanlines; PlayerPrefs.SetInt(ScanKey, Scanlines ? 1 : 0); }
             if (gi.TogglePixel) PixelView.I.Toggle();
             if (gi.ToggleFullscreen) Screen.fullScreen = !Screen.fullScreen;
-            if (SelfTest) return;
+            if (SelfTest || galleryDir != null) return;
 
             switch (State)
             {
@@ -207,8 +199,7 @@ namespace ServoBout
                     if (gi.Confirm) Choose(Menu);
                     break;
                 case Mode.Controls:
-                    if (gi.Left || gi.Right) { ToggleScheme(); AudioHub.I.Play(Sfx.Select, 0.5f); }
-                    else if (gi.Confirm || gi.Back) { SetMode(Mode.Title); }
+                    if (gi.Confirm || gi.Back) SetMode(Mode.Title);
                     break;
                 case Mode.Ladder:
                     if (ModeTime > 0.3f && gi.Confirm) StartBout();
@@ -255,7 +246,6 @@ namespace ServoBout
                     if (item.StartsWith("NEW")) { Current = 0; ToLadder(); }
                     else if (item.StartsWith("CONTINUE")) { Current = Reached; ToLadder(); }
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
-                    else if (item.StartsWith("PAD")) ToggleScheme();
                     else if (item.StartsWith("SOUND")) { AudioHub.I.ToggleMute(); BuildMenu(); }
                     else if (item.StartsWith("QUIT")) Application.Quit();
                     break;
@@ -379,6 +369,114 @@ namespace ServoBout
             yield return Shot("17-champion");
 
             Debug.Log("[ServoBout] self-test done");
+            Application.Quit();
+        }
+
+        // ---------------------------------------------------------------- boxer gallery (-gallery DIR)
+
+        /// <summary>
+        /// Pictures every boxer (RSB-T13): its guards from the front, three-quarter and side, each punch it throws as
+        /// the tell and the strike coming down the line at the camera, rocked, venting, celebrating and in a heap. Each
+        /// picture is the robot alone on black at about the game's own pixel density, saved as
+        /// DIR/n-name/nn-pose.png with an info.txt; tools/boxer-sheets.ps1 lays each boxer out on one sheet.
+        /// </summary>
+        IEnumerator GalleryScript()
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+            Match.I.Stop();
+            Effects.I.Clear();
+            AudioListener.volume = 0f;
+            PlayerRig.I.Autoplay = false;
+            PlayerRig.I.ResetForBout();
+            PlayerRig.I.ShowPilot(false);
+            Arena arena = FindAnyObjectByType<Arena>();
+            if (arena != null) arena.gameObject.SetActive(false);
+
+            const int Size = 320;
+            var rt = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point, antiAliasing = 1, name = "Gallery" };
+            rt.Create();
+            var camGo = new GameObject("GalleryCamera");
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            cam.fieldOfView = 38f;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 30f;
+            cam.allowHDR = false;
+            cam.allowMSAA = false;
+            cam.targetTexture = rt;
+            var tex = new Texture2D(Size, Size, TextureFormat.RGB24, false);
+            string[] kindName = { "jab", "hook", "uppercut", "body-blow" };
+
+            for (int i = 0; i < Roster.All.Length; i++)
+            {
+                RobotDef def = Roster.All[i];
+                Opponent op = Opponent.I;
+                string dir = Path.Combine(galleryDir, (i + 1) + "-" + def.Name.ToLowerInvariant());
+                Directory.CreateDirectory(dir);
+                int n = 0;
+
+                IEnumerator Snap(string label, float yaw = 0f, float settle = 0.5f, float reach = 0f)
+                {
+                    // reach: a strike seen from the side runs out toward the pilot (-Z); frame further out to keep the fist in.
+                    var look = new Vector3(0f, 1.2f, -reach * 0.5f);
+                    camGo.transform.position = look + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0.1f, -4.7f - reach);
+                    camGo.transform.LookAt(look);
+                    yield return new WaitForSecondsRealtime(settle);
+                    yield return new WaitForEndOfFrame();
+                    RenderTexture.active = rt;
+                    tex.ReadPixels(new Rect(0, 0, Size, Size), 0, 0);
+                    tex.Apply();
+                    RenderTexture.active = null;
+                    n++;
+                    File.WriteAllBytes(Path.Combine(dir, n.ToString("00") + "-" + label + ".png"), tex.EncodeToPNG());
+                }
+
+                op.Setup(def);
+                op.Assemble();
+                yield return WaitFor(() => op.State == Opponent.St.Idle, 10f);
+
+                op.Pose(Opponent.St.Idle, default, 0f, Guard.High);
+                yield return Snap("guard-high");
+                yield return Snap("guard-high-three-quarter", 40f);
+                yield return Snap("guard-high-side", 90f);
+                op.Pose(Opponent.St.Idle, default, 0f, Guard.Low);
+                yield return Snap("guard-low");
+
+                var moves = new System.Collections.Generic.List<string>();
+                for (int k = 0; k < kindName.Length; k++)
+                {
+                    if (def.Weights[k] <= 0f) continue;
+                    var kind = (AttackKind)k;
+                    Attack a = op.Sample(kind, kind == AttackKind.Jab ? 0 : 1);
+                    moves.Add(kindName[k]);
+                    op.Pose(Opponent.St.Windup, a, 0.85f);
+                    yield return Snap(kindName[k] + "-tell");
+                    op.Pose(Opponent.St.Strike, a, 0.75f);
+                    yield return Snap(kindName[k] + "-strike", 0f, 0.25f);
+                    yield return Snap(kindName[k] + "-strike-side", 90f, 0.05f, 1.4f);
+                }
+                if (def.Special == Special.Vent)
+                {
+                    op.Pose(Opponent.St.Taunt, default, 0.6f);
+                    yield return Snap("vent");
+                }
+                op.Pose(Opponent.St.Stagger, default, 0.2f);
+                yield return Snap("rocked");
+                op.Pose(Opponent.St.Victory, default, 0.5f);
+                yield return Snap("victory");
+                op.Unpose();
+                op.KnockDown();
+                yield return Snap("knocked-down", 25f, 2.2f);
+
+                File.WriteAllText(Path.Combine(dir, "info.txt"),
+                    def.Name + "\n" + def.Tagline + "\n" + (def.Special == Special.None ? "" : def.Special.ToString().ToUpperInvariant()) +
+                    "\n" + string.Join(", ", moves).ToUpperInvariant() + "\n" + def.Tip + "\n");
+                Debug.Log("[ServoBout] gallery " + def.Name + ": " + n + " pictures");
+                op.Hide();
+            }
+
+            Debug.Log("[ServoBout] gallery done");
             Application.Quit();
         }
     }

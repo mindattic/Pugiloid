@@ -6,9 +6,6 @@ namespace ServoBout
     /// <summary>The three punches each hand throws. A straight from the lead (left) hand is the jab, from the rear the cross.</summary>
     public enum PunchType { Straight, Hook, Upper }
 
-    /// <summary>How a gamepad is read. Classic: shoulder buttons punch, sticks guard. Boxer: every punch has its own button.</summary>
-    public enum PadScheme { Classic, Boxer }
-
     /// <summary>What the pilot does this frame, from a person (GameInput) or the self-play Bot.</summary>
     public struct PilotInput
     {
@@ -43,17 +40,14 @@ namespace ServoBout
     ///             right hand I cross U hook   K uppercut   L guard high   J guard low (hold)
     ///             Q / E lean (hold; the other way from a lean rolls under), arrows footwork, Space crouch,
     ///             Z / X weight onto the lead / rear foot
-    ///   Pad, Boxer   D-up jab, D-left hook, D-down uppercut; Triangle cross, Circle hook, Cross uppercut;
-    ///                L2 / R2 block (with the right stick down: block low); L1 / R1 lean and roll;
-    ///                left stick footwork; right stick up/down height, left/right weight
-    ///   Pad, Classic L1 / R1 jab and cross, L2 / R2 uppercuts, each stick guards its hand high/low,
-    ///                d-pad left/right lean, d-pad down or Circle crouch
+    ///   Pad       D-up jab, D-left hook, D-down uppercut; Triangle cross, Circle hook, Cross uppercut;
+    ///             L2 / R2 block (with the right stick down: block low); L1 / R1 lean and roll;
+    ///             left stick footwork; right stick up/down height, left/right weight
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class GameInput : MonoBehaviour
     {
         public static GameInput I { get; private set; }
-        public static PadScheme Scheme = PadScheme.Boxer;
 
         public PilotInput Pilot { get; private set; }
         public bool Confirm { get; private set; }
@@ -69,7 +63,6 @@ namespace ServoBout
         public bool TogglePixel { get; private set; }
         public bool AnyKey { get; private set; }
 
-        float ltWas, rtWas;
         float stickYWas, stickXWas;
 
         void Awake() => I = this;
@@ -122,45 +115,25 @@ namespace ServoBout
             {
                 float lt = pad.leftTrigger.ReadValue(), rt = pad.rightTrigger.ReadValue();
                 Vector2 ls = pad.leftStick.ReadValue(), rs = pad.rightStick.ReadValue();
-                if (Scheme == PadScheme.Boxer)
-                {
-                    p.Straight0 |= pad.dpad.up.wasPressedThisFrame;
-                    p.Hook0 |= pad.dpad.left.wasPressedThisFrame;
-                    p.Upper0 |= pad.dpad.down.wasPressedThisFrame;
-                    p.Straight1 |= pad.buttonNorth.wasPressedThisFrame;
-                    p.Hook1 |= pad.buttonEast.wasPressedThisFrame;
-                    p.Upper1 |= pad.buttonSouth.wasPressedThisFrame;
-                    // A trigger raises that hand's block; crouched (right stick down) it covers the body instead.
-                    bool low = rs.y < -0.45f;
-                    p.GuardHigh0 |= lt > 0.4f && !low;
-                    p.GuardLow0 |= lt > 0.4f && low;
-                    p.GuardHigh1 |= rt > 0.4f && !low;
-                    p.GuardLow1 |= rt > 0.4f && low;
-                    p.LeanLeft |= pad.leftShoulder.wasPressedThisFrame;
-                    p.LeanRight |= pad.rightShoulder.wasPressedThisFrame;
-                    p.LeanLeftHeld |= pad.leftShoulder.isPressed;
-                    p.LeanRightHeld |= pad.rightShoulder.isPressed;
-                    if (ls.sqrMagnitude > 0.04f) p.Move = Vector2.ClampMagnitude(ls, 1f);
-                    if (Mathf.Abs(rs.y) > 0.2f) p.Height = rs.y;
-                    if (Mathf.Abs(rs.x) > 0.2f) p.Weight = rs.x;
-                }
-                else
-                {
-                    p.Straight0 |= pad.leftShoulder.wasPressedThisFrame;
-                    p.Upper0 |= lt > 0.5f && ltWas <= 0.5f;
-                    p.Straight1 |= pad.rightShoulder.wasPressedThisFrame;
-                    p.Upper1 |= rt > 0.5f && rtWas <= 0.5f;
-                    p.GuardHigh0 |= ls.y > 0.45f;
-                    p.GuardLow0 |= ls.y < -0.45f;
-                    p.GuardHigh1 |= rs.y > 0.45f;
-                    p.GuardLow1 |= rs.y < -0.45f;
-                    p.LeanLeft |= pad.dpad.left.wasPressedThisFrame;
-                    p.LeanRight |= pad.dpad.right.wasPressedThisFrame;
-                    p.LeanLeftHeld |= pad.dpad.left.isPressed;
-                    p.LeanRightHeld |= pad.dpad.right.isPressed;
-                    p.Duck |= pad.dpad.down.isPressed || pad.buttonEast.isPressed;
-                }
-                ltWas = lt; rtWas = rt;
+                p.Straight0 |= pad.dpad.up.wasPressedThisFrame;
+                p.Hook0 |= pad.dpad.left.wasPressedThisFrame;
+                p.Upper0 |= pad.dpad.down.wasPressedThisFrame;
+                p.Straight1 |= pad.buttonNorth.wasPressedThisFrame;
+                p.Hook1 |= pad.buttonEast.wasPressedThisFrame;
+                p.Upper1 |= pad.buttonSouth.wasPressedThisFrame;
+                // A trigger raises that hand's block; crouched (right stick down) it covers the body instead.
+                bool low = rs.y < -0.45f;
+                p.GuardHigh0 |= lt > 0.4f && !low;
+                p.GuardLow0 |= lt > 0.4f && low;
+                p.GuardHigh1 |= rt > 0.4f && !low;
+                p.GuardLow1 |= rt > 0.4f && low;
+                p.LeanLeft |= pad.leftShoulder.wasPressedThisFrame;
+                p.LeanRight |= pad.rightShoulder.wasPressedThisFrame;
+                p.LeanLeftHeld |= pad.leftShoulder.isPressed;
+                p.LeanRightHeld |= pad.rightShoulder.isPressed;
+                if (ls.sqrMagnitude > 0.04f) p.Move = Vector2.ClampMagnitude(ls, 1f);
+                if (Mathf.Abs(rs.y) > 0.2f) p.Height = rs.y;
+                if (Mathf.Abs(rs.x) > 0.2f) p.Weight = rs.x;
 
                 confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
                 back |= pad.buttonEast.wasPressedThisFrame;

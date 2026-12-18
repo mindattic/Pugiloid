@@ -213,6 +213,18 @@ namespace ServoBout
             stun = 0.4f;
         }
 
+        /// <summary>Shows or hides the pilot's arms and chest (the boxer gallery, RSB-T13, pictures the robot alone).</summary>
+        public void ShowPilot(bool on)
+        {
+            foreach (Fist f in fists)
+            {
+                f.T.gameObject.SetActive(on);
+                f.Fore.gameObject.SetActive(on);
+                f.Upper.gameObject.SetActive(on);
+            }
+            chest.gameObject.SetActive(on);
+        }
+
         public bool GuardHigh(int side) => fists[side].GuardHigh;
         public bool GuardLow(int side) => fists[side].GuardLow;
         public bool FistBusy(int side) => fists[side].S != FS.Idle;

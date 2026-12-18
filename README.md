@@ -19,18 +19,16 @@ You see your robot's arms (fist, piston forearm and upper arm, each its own piec
 of its chest plate. Each hand throws three punches; the lead (left) hand's straight is the jab,
 the rear (right) hand's is the cross.
 
-| | Keyboard (left / right) | Pad, Boxer (default) | Pad, Classic |
-| --- | --- | --- | --- |
-| Jab / cross | W / I | D-up / Triangle | L1 / R1 |
-| Hook | R / U | D-left / Circle | - |
-| Uppercut to the body | S / K | D-down / Cross (X) | L2 / R2 |
-| Block (hold) | A / L high, D / J low | L2 / R2 (with the right stick down: low) | each stick up / down |
-| Lean (hold); the other way from a lean rolls under | Q / E | L1 / R1 | d-pad left / right |
-| Footwork | arrows | left stick | - |
-| Crouch | Space | right stick down (up stands tall) | d-pad down or Circle |
-| Weight onto the lead / rear foot | Z / X | right stick left / right | - |
-
-Pick the pad scheme on the title menu (PAD) or with left / right on the controls screen.
+| | Keyboard (left / right) | Pad (left / right) |
+| --- | --- | --- |
+| Jab / cross | W / I | D-up / Triangle |
+| Hook | R / U | D-left / Circle |
+| Uppercut to the body | S / K | D-down / Cross (X) |
+| Block (hold) | A / L high, D / J low | L2 / R2 (with the right stick down: low) |
+| Lean (hold); the other way from a lean rolls under | Q / E | L1 / R1 |
+| Footwork | arrows | left stick |
+| Crouch | Space | right stick down (up stands tall) |
+| Weight onto the lead / rear foot | Z / X | right stick left / right |
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
 V full-resolution view, F fullscreen.
 
@@ -132,6 +130,10 @@ opponent are saved between sessions.
 - `run.bat` / `run.ps1` is the standard menu: 1) Release deploys the build to
   `R:\Apps\Retro.ServoBout`, 2) Run starts the deployed copy.
 - `ServoBout.exe -autoplay` lets the built-in pilot bot fight the circuit.
+- `.\tools\boxer-sheets.ps1` runs `ServoBout.exe -gallery <dir>`, which pictures every boxer in its guards
+  (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
+  rocked, venting, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
+  with a line-up of all six in `0-lineup.png`.
 - `ServoBout.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
   Bulwark and Ninefold and saves 17 screenshots to `<dir>`. Then the game quits. Each shot logs
   its mean red level, so a build that renders a black window fails visibly.
@@ -145,5 +147,7 @@ opponent are saved between sessions.
 | `Assets/Scripts/Fight` | Roster (the six robots, part by part), the opponent's rig and AI, the pilot's fists, the bot, the match referee |
 | `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
 | `Assets/Scripts/UI` | The HUD and menus, the low-resolution pixel view |
-| `Assets/Scripts/Flow/Game.cs` | Title, ladder, bouts, saves, and the `-shots` self-test |
+| `Assets/Scripts/Flow/Game.cs` | Title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures |
+| `Assets/Scripts/Core/SpriteKit.cs`, `Assets/Shaders/ServoSprite.shader` | Every boxer part baked to a sprite sheet (16 turns x 5 tilts) and drawn as a sprite in 3D space |
+| `Assets/Boxers` | The boxer sheets (`tools/boxer-sheets.ps1`) |
 | `Assets/Editor/BuildScript.cs` | URP asset, material, scene, player settings, and the batch build |
