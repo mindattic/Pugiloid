@@ -66,7 +66,9 @@ namespace ServoBout
             lastPlayerHp = PlayerRig.I.Hp;
             AudioHub.I.PlayMusic(def.Music);
             AudioHub.I.Crowd(0.55f);
-            if (!demo) Hud.Banner(def.Name, def.Tagline, 2.6f);
+            // The demo bout behind the title calls RUSH!, EVADE, PLATE CRACKED! too; they'd flash up in a real bout
+            // started within a second of leaving the title.
+            if (!demo) { Hud.ClearTransient(); Hud.Banner(def.Name, def.Tagline, 2.6f); }
             Set(Ph.Intro);
         }
 

@@ -41,6 +41,14 @@ namespace ServoBout
             if (popups.Count > 4) popups.RemoveAt(0);
         }
 
+        /// <summary>Drops any callout and popups still showing (e.g. from the title's demo bout).</summary>
+        public static void ClearTransient()
+        {
+            callout = "";
+            calloutAt = -10f;
+            popups.Clear();
+        }
+
         static bool Blink(float rate = 2.5f) => Mathf.Repeat(Time.unscaledTime * rate, 1f) < 0.6f;
 
         void OnGUI()

@@ -206,8 +206,10 @@ namespace ServoBout
                     if (Paused)
                     {
                         MenuNav(gi);
-                        if (gi.Confirm) Choose(Menu);
-                        else if (gi.Pause || gi.Back) SetPaused(false);
+                        // Pause first: the pad's Start is both Pause and Confirm, and pressing it to resume must not
+                        // pick whatever item is highlighted (RETIRE TO TITLE would abandon the bout).
+                        if (gi.Pause || gi.Back) SetPaused(false);
+                        else if (gi.Confirm) Choose(Menu);
                     }
                     else if (gi.Pause && Match.I.Phase != Match.Ph.Result) { SetPaused(true); AudioHub.I.Play(Sfx.Select); }
                     break;
