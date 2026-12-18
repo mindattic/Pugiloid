@@ -19,7 +19,6 @@ namespace ServoBout
         bool tracking, willDefend, dodged, tryCounter;
         float react, punchCd, mashCd, lastStateTime;
         Opponent.St lastState;
-        int side;
 
         public void Reset()
         {
@@ -40,7 +39,7 @@ namespace ServoBout
                 if (mashCd <= 0f)
                 {
                     mashCd = Random.Range(0.06f, 0.1f);
-                    if (Random.value < 0.5f) p.PunchHigh0 = true; else p.PunchHigh1 = true;
+                    if (Random.value < 0.5f) p.Straight0 = true; else p.Straight1 = true;
                 }
                 return p;
             }
@@ -73,7 +72,10 @@ namespace ServoBout
                         if (!dodged && op.TimeToImpact < 0.15f)
                         {
                             dodged = true;
-                            if (Random.value < 0.5f) p.DodgeLeft = true; else p.DodgeRight = true;
+                            // Already leaned one way: roll under to the other (it lands wound for a hook).
+                            if (rig.Lean > 0.5f) p.LeanLeft = true;
+                            else if (rig.Lean < -0.5f) p.LeanRight = true;
+                            else if (Random.value < 0.5f) p.LeanLeft = true; else p.LeanRight = true;
                         }
                         break;
                 }
@@ -81,18 +83,32 @@ namespace ServoBout
             }
 
             if (Passive) return p;
+
+            // Footwork: step back in when it has drifted out of hook range.
+            if (rig.Range > PlayerRig.LongRange - 0.1f) p.Move = new Vector2(0f, 1f);
+
             punchCd -= dt;
-            if (punchCd > 0f || rig.FistBusy(side)) return p;
+            if (punchCd > 0f) return p;
             bool open = op.Vulnerable && (op.State != Opponent.St.Windup || (tryCounter && op.StateTime < op.Current.Windup * 0.5f));
             if (!open && op.State != Opponent.St.Idle) return p;
 
-            bool high;
-            if (op.PlateOn) high = false;
-            else if (op.State == Opponent.St.Idle) high = op.Guard != Guard.High;
-            else high = Random.value < 0.6f;
-            if (side == 0) { if (high) p.PunchHigh0 = true; else p.PunchLow0 = true; }
-            else { if (high) p.PunchHigh1 = true; else p.PunchLow1 = true; }
-            side = 1 - side;
+            // Throw what the stance has loaded: a wound lead side gets the left hook, a wound rear side the cross
+            // (or the rear hook round a high guard); from neutral, the jab that winds the next one.
+            int s;
+            PunchType t;
+            bool highGuard = op.State == Opponent.St.Idle && op.Guard == Guard.High;
+            bool toBody = op.PlateOn || (op.State != Opponent.St.Idle && Random.value < 0.3f);
+            if (toBody || (highGuard && Mathf.Abs(rig.Coil) < 0.35f))
+            {
+                // To the body, from whichever side is wound (an uppercut comes up under a high guard).
+                s = rig.Coil >= 0f ? 1 : 0;
+                t = PunchType.Upper;
+            }
+            else if (rig.Coil < -0.35f) { s = 0; t = PunchType.Hook; }                              // round any guard
+            else if (rig.Coil > 0.35f) { s = 1; t = highGuard ? PunchType.Hook : PunchType.Straight; }
+            else { s = 0; t = PunchType.Straight; }                                                 // the jab
+            if (rig.FistBusy(s)) return p;
+            p.Press(s, t);
             punchCd = (open ? Random.Range(0.12f, 0.22f) : Random.Range(0.35f, 0.75f)) / Mathf.Max(0.2f, Aggression);
             return p;
         }

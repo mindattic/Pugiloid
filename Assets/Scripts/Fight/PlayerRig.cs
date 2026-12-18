@@ -3,17 +3,29 @@ using UnityEngine;
 namespace ServoBout
 {
     /// <summary>
-    /// The pilot's side of the ring (RSB-T2): the camera is the robot's head and the two gauntlets in front of it are
-    /// its fists, each driven by its own keys. A fist can jab high, punch low, or hold a high or low guard; the head
-    /// can dodge left or right and duck. Blocks and evasions charge the Rush meter; when it is full, the next punch
-    /// becomes a ten-hit flurry that leaves you unguarded while it runs.
+    /// The pilot's side of the ring (RSB-T2, RSB-T10). The camera is the robot's head; in front of it are its two
+    /// arms, each built from separate pieces (fist, forearm, upper arm) on a shoulder-elbow-fist rig, with a strip of
+    /// chest plate below. Each hand throws a straight (jab / cross), a hook and an uppercut to the body, or blocks.
+    ///
+    /// Power comes from stance, not from the button. The body carries two numbers: coil (the hips and shoulders
+    /// turned, +1 rear hand loaded, -1 lead hand loaded) and weight (-1 back on the rear foot, +1 forward over the
+    /// lead). Every punch is powered by the coil and weight it starts from, and leaves the body somewhere new:
+    /// a jab turns the shoulders and loads the cross; a cross unwinds through, loads the left hook and carries the
+    /// weight forward, off centre; a left hook pivots back onto the rear foot and loads a twisting cross. Leaning
+    /// or shifting weight onto a side loads that side; leaning the other way from a lean rolls under, and a roll
+    /// lands fully loaded on the side it ends on. Footwork sets the range: a straight reaches furthest, a hook or an
+    /// uppercut needs to be close, and in close a straight is jammed. Blocks and evasions charge the Rush meter;
+    /// full, the next punch becomes a ten-hit flurry.
     /// </summary>
     public sealed class PlayerRig : MonoBehaviour
     {
         public static PlayerRig I { get; private set; }
 
+        /// <summary>The head's starting point, facing the opponent at the centre of the ring.</summary>
         public static readonly Vector3 CamBase = new Vector3(0f, 1.72f, -2.7f);
-        static readonly Vector3 LookAt = new Vector3(0f, 1.52f, 0f);
+
+        const float CoilRest = 0.2f, WeightRest = -0.1f, RollTime = 0.3f, StepSpeed = 1.6f;
+        public const float CloseRange = 2.4f, LongRange = 2.98f;
 
         public Camera Cam { get; private set; }
         public float Hp { get; private set; } = 100f;
@@ -36,36 +48,58 @@ namespace ServoBout
         public int Evades { get; private set; }
         public int TakenHits { get; private set; }
 
-        public bool Ducking => duck > 0.6f;
-        public bool Evading => dodgeT >= 0f && DodgeCurve(dodgeT) > 0.5f;
-        public float DuckAmount => duck;
+        /// <summary>-1 lead (left) hand loaded .. +1 rear (right) hand loaded.</summary>
+        public float Coil => coil;
+        /// <summary>-1 back on the rear foot .. +1 forward over the lead foot.</summary>
+        public float Weight => weight;
+        public float Lean => lean;
+        public bool OffBalance => weight > 0.55f;
+        public bool Loaded(int side) => side == 1 ? coil > 0.55f : coil < -0.55f;
+        public bool Ducking => DuckAmount > 0.6f;
+        /// <summary>Slipped off the line: the head is well out to one side (and not mid-roll, which counts as ducking).</summary>
+        public bool Evading => Mathf.Abs(lean) > 0.55f && RollDip < 0.6f;
+        public float DuckAmount => Mathf.Max(duck, RollDip);
+        /// <summary>A roll dips under and comes back up: deepest halfway across.</summary>
+        float RollDip => rollT > 0f ? Mathf.Sin((1f - rollT / RollTime) * Mathf.PI) : 0f;
+        /// <summary>The head's resting point in the world (no lean, crouch or knock): where a punch is aimed.</summary>
+        public Vector3 HeadBase => stance;
+        public float Range => Opponent.I != null ? Flat(Opponent.I.transform.position - stance).magnitude : 2.7f;
+        public string RangeName => Range < CloseRange ? "CLOSE" : Range > LongRange ? "LONG" : "MID";
 
         enum FS { Idle, Out, Hold, Back }
 
         sealed class Fist
         {
-            public Transform T;
-            public MeshRenderer R;
+            public Transform T, Fore, Upper;
+            public MeshRenderer R, RFore, RUpper;
             public FS S;
             public float T0;
-            public bool High;
+            public PunchType Type;
+            public float Load;
             public bool Resolved;
             public PunchResult Result;
             public Vector3 Pos;
             public Quaternion Rot;
             public bool GuardHigh, GuardLow;
             public float Flash;
+            public Vector3 Elbow;
         }
 
         readonly Fist[] fists = new Fist[2];
-        float duck, dodgeT = -1f, dodgeDir, stun, kickZ, kickZVel, downBlend;
+        Transform chest;
+        MeshRenderer chestR;
+        Vector3 stance = CamBase;
+        float duck, tall, lean, leanDir, leanMin, rollT, rollDir;
+        float coil = CoilRest, weight = WeightRest, measure, stepPhase;
+        float stun, kickZ, kickZVel, downBlend;
         int rushLeft;
         bool rushOn;
-        bool rushHigh;
+        PunchType rushType;
         float rushNext;
         int rushSide;
 
         static float Sx(int s) => s == 0 ? -1f : 1f;
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         void Awake()
         {
@@ -83,27 +117,55 @@ namespace ServoBout
 
             for (int s = 0; s < 2; s++)
             {
-                GameObject go = BuildGauntlet(Sx(s)).Make(s == 0 ? "LeftFist" : "RightFist", camGo.transform);
+                string n = s == 0 ? "Left" : "Right";
+                GameObject go = BuildGauntlet(Sx(s)).Make(n + "Fist", camGo.transform);
                 go.transform.localScale = Vector3.one * 0.75f;
-                fists[s] = new Fist { T = go.transform, R = go.GetComponent<MeshRenderer>() };
+                GameObject fore = BuildSegment(0.075f, 0.065f, 1, true).Make(n + "Forearm", camGo.transform);
+                GameObject upper = BuildSegment(0.09f, 0.08f, 1, false).Make(n + "UpperArm", camGo.transform);
+                fists[s] = new Fist
+                {
+                    T = go.transform, R = go.GetComponent<MeshRenderer>(),
+                    Fore = fore.transform, RFore = fore.GetComponent<MeshRenderer>(),
+                    Upper = upper.transform, RUpper = upper.GetComponent<MeshRenderer>()
+                };
                 fists[s].Pos = RestPose(s, false, false, out fists[s].Rot);
             }
-            PlaceCamera(0f, true);
+            GameObject ch = BuildChest().Make("Chest", camGo.transform);
+            chest = ch.transform;
+            chestR = ch.GetComponent<MeshRenderer>();
+            PlaceCamera(0f);
         }
+
 
         static ShapeBuilder BuildGauntlet(float sx)
         {
             var sb = new ShapeBuilder();
-            // Knuckles face +Z (away from the pilot); the forearm runs back and down out of the frame.
+            // Knuckles face +Z (away from the pilot); the cuff meets the forearm piece behind.
             sb.Box(new Vector3(0f, 0f, 0f), new Vector3(0.2f, 0.17f, 0.2f), 2);
             sb.Box(new Vector3(0f, 0.02f, 0.115f), new Vector3(0.19f, 0.1f, 0.04f), 3);
             for (int i = 0; i < 3; i++)
                 sb.Line(new Vector3(-0.07f + i * 0.07f, 0.075f, 0.14f), new Vector3(-0.07f + i * 0.07f, -0.04f, 0.14f), 1);
             sb.Box(new Vector3(-sx * 0.11f, -0.03f, 0.02f), new Vector3(0.05f, 0.08f, 0.12f), 2);   // thumb guard
             sb.Box(new Vector3(0f, -0.01f, -0.14f), new Vector3(0.18f, 0.15f, 0.08f), 1);           // cuff
-            Quaternion arm = Quaternion.Euler(22f, 0f, 0f);
-            sb.Box(new Vector3(0f, -0.08f, -0.32f), new Vector3(0.14f, 0.12f, 0.3f), arm, 1, 2);
-            sb.Box(new Vector3(0f, -0.01f, -0.3f), new Vector3(0.04f, 0.03f, 0.24f), arm, 2, 3);
+            return sb;
+        }
+
+        /// <summary>A limb piece from z = 0 to z = 1, stretched to the joint gap each frame; a forearm is a piston.</summary>
+        static ShapeBuilder BuildSegment(float w, float h, int shade, bool piston)
+        {
+            var sb = new ShapeBuilder();
+            sb.Box(new Vector3(0f, 0f, 0.5f), new Vector3(w, h, 1f), shade);
+            if (piston) sb.Box(new Vector3(0f, h * 0.5f + 0.012f, 0.5f), new Vector3(w * 0.35f, 0.024f, 0.9f), 2, 3);
+            return sb;
+        }
+
+        static ShapeBuilder BuildChest()
+        {
+            var sb = new ShapeBuilder();
+            sb.Box(Vector3.zero, new Vector3(0.56f, 0.12f, 0.08f), 1, 2);
+            sb.Box(new Vector3(0f, 0.05f, -0.03f), new Vector3(0.3f, 0.06f, 0.05f), 2, 3);
+            for (int i = -2; i <= 2; i++)
+                sb.Line(new Vector3(i * 0.1f, 0.08f, -0.052f), new Vector3(i * 0.1f, -0.08f, -0.052f), 2);
             return sb;
         }
 
@@ -119,7 +181,18 @@ namespace ServoBout
             rushOn = false;
             stun = 0f;
             Thrown = Landed = Blocks = Evades = TakenHits = 0;
+            ResetPosition();
             Bot.Reset();
+        }
+
+        /// <summary>Back to the starting mark and a neutral stance (each round starts from the centre).</summary>
+        public void ResetPosition()
+        {
+            stance = CamBase;
+            coil = CoilRest;
+            weight = WeightRest;
+            lean = leanDir = leanMin = rollT = duck = tall = measure = 0f;
+            for (int s = 0; s < 2; s++) fists[s].S = FS.Idle;
         }
 
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
@@ -129,6 +202,8 @@ namespace ServoBout
             Down = true;
             rushLeft = 0;
             rushOn = false;
+            rollT = 0f;
+            leanDir = 0f;
             Juice.I.Shake(0.12f);
             AudioHub.I.Play(Sfx.Crash, 0.8f, 1.2f);
         }
@@ -146,30 +221,38 @@ namespace ServoBout
 
         // ---------------------------------------------------------------- incoming
 
-        public DefenseResult ResolveIncoming(Attack a)
+        /// <summary>Their reach for each punch: past it, the punch falls short.</summary>
+        static float TheirReach(AttackKind k) => k == AttackKind.Jab ? 3.3f : k == AttackKind.Upper ? 2.88f : 2.95f;
+
+        /// <param name="aimedAt">Where the punch was aimed when it was thrown: stepping well off that line dodges it.</param>
+        public DefenseResult ResolveIncoming(Attack a, Vector3 aimedAt)
         {
             if (Down) return DefenseResult.Evaded;
-            bool dodging = Evading, ducked = Ducking;
-            float mult = 1f;
+            if (Range > TheirReach(a.Kind)) return Evade("OUT OF REACH");
+            float off = Flat(stance - aimedAt).magnitude;
+            if (off > (a.Kind == AttackKind.Hook ? 0.75f : 0.42f)) return Evade("STEPPED OFF");
+
+            bool slipped = Evading, ducked = Ducking;
+            float mult = OffBalance ? 1.25f : 1f;
             switch (a.Kind)
             {
                 case AttackKind.Jab:
-                    if (dodging || ducked) return Evade();
+                    if (slipped || ducked) return Evade();
                     if (GuardHigh(a.Side)) return Block(a);
                     break;
                 case AttackKind.Hook:
-                    if (ducked) return Evade();
+                    if (ducked) return Evade(rollT > 0f ? "ROLLED UNDER" : "EVADE");
                     if (GuardHigh(a.Side)) return Block(a);
-                    if (dodging) mult = 1.2f;
+                    if (slipped) mult *= 1.2f;   // a hook follows a slip
                     break;
                 case AttackKind.Upper:
-                    if (dodging) return Evade();
-                    if (ducked) mult = 1.5f;
+                    if (slipped) return Evade();
+                    if (ducked) mult *= 1.5f;
                     else if (GuardHigh(0) && GuardHigh(1)) return Block(a);
-                    else if (GuardHigh(0) || GuardHigh(1)) mult = 0.5f;
+                    else if (GuardHigh(0) || GuardHigh(1)) mult *= 0.5f;
                     break;
                 case AttackKind.Body:
-                    if (dodging) return Evade();
+                    if (slipped) return Evade();
                     if (GuardLow(a.Side)) return Block(a);
                     break;
             }
@@ -177,12 +260,12 @@ namespace ServoBout
             return DefenseResult.Hit;
         }
 
-        DefenseResult Evade()
+        DefenseResult Evade(string text = "EVADE")
         {
             Evades++;
             AddRush(0.22f);
             AudioHub.I.Play(Sfx.Dodge, 0.9f, 1.2f);
-            Hud.Popup("EVADE");
+            Hud.Popup(text);
             if (Match.I != null) Match.I.Note(evaded: true);
             return DefenseResult.Evaded;
         }
@@ -198,6 +281,8 @@ namespace ServoBout
             if (a.Kind == AttackKind.Upper) fists[1 - a.Side].Flash = 1.5f;
             if (Effects.I != null) Effects.I.Burst(fists[a.Side].T.position + Cam.transform.forward * 0.1f, 10, 2f);
             kickZVel -= 0.6f;
+            // Catch and shoot: the free hand is cocked to answer.
+            coil = Mathf.Lerp(coil, a.Side == 0 ? 0.75f : -0.75f, 0.6f);
             return DefenseResult.Blocked;
         }
 
@@ -213,6 +298,7 @@ namespace ServoBout
             stun = 0.35f;
             rushLeft = 0;
             rushOn = false;
+            weight = Mathf.Lerp(weight, -0.3f, 0.5f);   // knocked back onto the heels
             if (Effects.I != null)
                 Effects.I.Burst(Cam.transform.position + Cam.transform.forward * 0.5f + Cam.transform.right * Sx(a.Side) * 0.12f, 24, 3f);
             if (Match.I != null) Match.I.Note(playerHit: dmg);
@@ -237,22 +323,11 @@ namespace ServoBout
             PilotInput inp = live ? raw : default;
 
             if (stun > 0f) stun -= dt;
+            if (measure > 0f) measure -= dt;
 
-            // Body: dodge and duck.
-            if (dodgeT >= 0f)
-            {
-                dodgeT += dt;
-                if (dodgeT > 0.54f) dodgeT = -1f;
-            }
-            if (dodgeT < 0f && !rushOn && (inp.DodgeLeft || inp.DodgeRight))
-            {
-                dodgeT = 0f;
-                dodgeDir = inp.DodgeLeft ? -1f : 1f;
-                AudioHub.I.Play(Sfx.Dodge, 0.5f);
-            }
-            duck = Mathf.MoveTowards(duck, inp.Duck && !rushOn ? 1f : 0f, dt * 9f);
+            Footwork(inp, dt);
+            Body(inp, dt);
 
-            // Fists.
             for (int s = 0; s < 2; s++)
             {
                 Fist f = fists[s];
@@ -262,13 +337,9 @@ namespace ServoBout
 
                 if (canAct && f.S == FS.Idle)
                 {
-                    bool high = inp.PunchHigh(s), low = inp.PunchLow(s);
-                    if (high && Ducking) high = false;
-                    if (high || low)
-                    {
-                        if (RushReady) StartRush(high, s);
-                        else StartPunch(f, high);
-                    }
+                    if (inp.Straight(s)) Throw(s, PunchType.Straight);
+                    else if (inp.Hook(s)) Throw(s, PunchType.Hook);
+                    else if (inp.Upper(s)) Throw(s, PunchType.Upper);
                 }
                 TickFist(s, f, dt);
             }
@@ -280,25 +351,161 @@ namespace ServoBout
             downBlend = Mathf.MoveTowards(downBlend, kd, dt * (Down ? 2.2f : 1.4f));
             kickZVel += (-120f * kickZ - 14f * kickZVel) * dt;
             kickZ += kickZVel * dt;
-            PlaceCamera(dt, false);
+            PlaceCamera(dt);
         }
 
-        void StartPunch(Fist f, bool high)
+        Vector3 Facing()
+        {
+            Vector3 to = Opponent.I != null ? Flat(Opponent.I.transform.position - stance) : Vector3.forward;
+            return to.sqrMagnitude > 1e-4f ? to.normalized : Vector3.forward;
+        }
+
+        /// <summary>The left stick: always in a boxer's step, square to the opponent, inside the ropes.</summary>
+        void Footwork(PilotInput inp, float dt)
+        {
+            Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
+            if (m.sqrMagnitude < 0.0025f || rushOn) return;
+            Vector3 f = Facing(), right = new Vector3(f.z, 0f, -f.x);
+            float speed = StepSpeed * (OffBalance ? 0.6f : 1f) * (Ducking ? 0.5f : 1f);
+            stance += (right * m.x + f * m.y) * speed * dt;
+            stance.x = Mathf.Clamp(stance.x, -2.6f, 2.6f);
+            stance.z = Mathf.Clamp(stance.z, -3.3f, 2.4f);
+            if (Opponent.I != null)
+            {
+                Vector3 o = Opponent.I.transform.position;
+                Vector3 d = Flat(stance - o);
+                if (d.magnitude < 1.9f) { d = d.normalized * 1.9f; stance = new Vector3(o.x + d.x, stance.y, o.z + d.z); }
+            }
+            stepPhase += dt * m.magnitude * 9f;
+            // A step forward carries the weight onto the lead foot; a step back sits it on the rear.
+            weight = Mathf.MoveTowards(weight, m.y * 0.35f, dt * 1.2f);
+        }
+
+        /// <summary>Leans, rolls, crouch and the stance's drift back to rest.</summary>
+        void Body(PilotInput inp, float dt)
+        {
+            if (!rushOn && (inp.LeanLeft || inp.LeanRight))
+            {
+                float d = inp.LeanLeft ? -1f : 1f;
+                if (lean * d < -0.4f)
+                {
+                    // Already leaned the other way: swing under to this side.
+                    rollT = RollTime;
+                    rollDir = d;
+                    AudioHub.I.Play(Sfx.Dodge, 0.75f, 0.8f);
+                }
+                else AudioHub.I.Play(Sfx.Dodge, 0.5f);
+                leanDir = d;
+                leanMin = 0.34f;
+            }
+            if (leanMin > 0f) leanMin -= dt;
+            bool held = leanDir < 0f ? inp.LeanLeftHeld : leanDir > 0f && inp.LeanRightHeld;
+            if (leanDir != 0f && leanMin <= 0f && !held) leanDir = 0f;
+            lean = Mathf.MoveTowards(lean, leanDir, dt * (rollT > 0f ? 7.5f : 7f) * (OffBalance ? 0.6f : 1f));
+            if (rollT > 0f)
+            {
+                rollT -= dt;
+                if (rollT <= 0f)
+                {
+                    // Out of the roll fully wound on the side it ends on, square on both feet.
+                    coil = rollDir;
+                    weight = 0f;
+                    AudioHub.I.Play(Sfx.Clink, 0.5f, 0.7f);
+                }
+            }
+
+            float crouch = Mathf.Max(inp.Duck ? 1f : 0f, Mathf.Clamp01(-inp.Height));
+            duck = Mathf.MoveTowards(duck, rushOn ? 0f : crouch, dt * 9f);
+            tall = Mathf.MoveTowards(tall, Mathf.Clamp01(inp.Height), dt * 5f);
+
+            // The stance drifts home unless a lean or a weight shift holds it on a side.
+            if (rollT <= 0f)
+            {
+                float side = Mathf.Abs(lean) > 0.3f ? lean * 0.8f : 0f;
+                float w = Mathf.Clamp(inp.Weight, -1f, 1f);
+                if (Mathf.Abs(w) > 0.2f) side = Mathf.Clamp(side + w * 0.85f, -1f, 1f);
+                if (side != 0f) coil = Mathf.MoveTowards(coil, side, dt * 3f);
+                else coil = Mathf.MoveTowards(coil, CoilRest, dt * 0.7f);
+                if (Mathf.Abs(w) > 0.2f) weight = Mathf.MoveTowards(weight, -w * 0.5f, dt * 2f);
+                else if (inp.Move.sqrMagnitude < 0.0025f) weight = Mathf.MoveTowards(weight, WeightRest, dt * 0.45f);
+            }
+        }
+
+        // ---------------------------------------------------------------- punching
+
+        void Throw(int s, PunchType t)
+        {
+            if (RushReady) StartRush(t, s);
+            else StartPunch(fists[s], s, t);
+        }
+
+        /// <summary>How much of the body is behind this punch, from the stance it starts in (about 0.5 to 1.6).</summary>
+        float LoadFor(int s, PunchType t)
+        {
+            float load;
+            bool lead = s == 0;
+            switch (t)
+            {
+                case PunchType.Straight:
+                    load = lead ? 0.85f + 0.15f * (1f - Mathf.Abs(weight))
+                                : 0.5f + 0.9f * Mathf.Max(0f, coil) + 0.2f * Mathf.Max(0f, -weight) + (measure > 0f ? 0.25f : 0f);
+                    break;
+                case PunchType.Hook:
+                    load = lead ? 0.5f + 1.0f * Mathf.Max(0f, -coil) + 0.2f * Mathf.Max(0f, weight)
+                                : 0.5f + 0.8f * Mathf.Max(0f, coil) + 0.15f * Mathf.Max(0f, -weight);
+                    break;
+                default:
+                    load = lead ? 0.5f + 0.5f * DuckAmount + 0.5f * Mathf.Max(0f, -lean) + 0.3f * Mathf.Max(0f, -coil)
+                                : 0.5f + 0.5f * DuckAmount + 0.5f * Mathf.Max(0f, lean) + 0.3f * Mathf.Max(0f, coil);
+                    break;
+            }
+            // Already over the front foot: a rear-hand punch has nothing left to push from.
+            if (!lead && t != PunchType.Upper && OffBalance) load *= 0.7f;
+            return Mathf.Clamp(load, 0.4f, 1.7f);
+        }
+
+        /// <summary>Where the punch leaves the body: each one winds the next.</summary>
+        void Recoil(int s, PunchType t)
+        {
+            bool lead = s == 0;
+            switch (t)
+            {
+                case PunchType.Straight:
+                    if (lead) { coil = Mathf.Lerp(coil, 0.7f, 0.6f); weight = Mathf.Lerp(weight, 0.25f, 0.5f); measure = 0.7f; }
+                    else { coil = Mathf.Lerp(coil, -0.7f, 0.9f); weight = Mathf.Lerp(weight, 0.7f, 0.8f); }
+                    break;
+                case PunchType.Hook:
+                    if (lead) { coil = Mathf.Lerp(coil, 0.9f, 0.9f); weight = Mathf.Lerp(weight, -0.35f, 0.85f); }
+                    else { coil = Mathf.Lerp(coil, -0.75f, 0.9f); weight = Mathf.Lerp(weight, 0.35f, 0.6f); }
+                    break;
+                default:
+                    if (lead) { coil = Mathf.Lerp(coil, 0.5f, 0.7f); weight = Mathf.Lerp(weight, 0f, 0.5f); }
+                    else { coil = Mathf.Lerp(coil, -0.5f, 0.7f); weight = Mathf.Lerp(weight, 0.1f, 0.5f); }
+                    break;
+            }
+        }
+
+        static string Name(int s, PunchType t) =>
+            t == PunchType.Straight ? (s == 0 ? "JAB" : "CROSS") : t == PunchType.Hook ? (s == 0 ? "LEFT HOOK" : "RIGHT HOOK") : "UPPERCUT";
+
+        void StartPunch(Fist f, int s, PunchType t)
         {
             f.S = FS.Out;
             f.T0 = 0f;
-            f.High = high;
+            f.Type = t;
+            f.Load = LoadFor(s, t);
             f.Resolved = false;
+            Recoil(s, t);
             Thrown++;
-            AudioHub.I.Play(Sfx.Whoosh, 0.6f, high ? 1.15f : 0.95f);
+            AudioHub.I.Play(Sfx.Whoosh, 0.5f + f.Load * 0.2f, t == PunchType.Straight ? 1.15f : t == PunchType.Hook ? 0.9f : 1f);
         }
 
-        void StartRush(bool high, int side)
+        void StartRush(PunchType t, int side)
         {
             Rush = 0f;
             rushLeft = 10;
             rushOn = true;
-            rushHigh = high;
+            rushType = t;
             rushSide = side;
             rushNext = 0f;
             AudioHub.I.Play(Sfx.Rush);
@@ -313,7 +520,8 @@ namespace ServoBout
             if (f.S != FS.Idle) { rushNext = 0.01f; return; }
             f.S = FS.Out;
             f.T0 = 0f;
-            f.High = rushHigh;
+            f.Type = rushType;
+            f.Load = 1f;
             f.Resolved = false;
             Thrown++;
             rushLeft--;
@@ -325,25 +533,35 @@ namespace ServoBout
         void TickFist(int s, Fist f, float dt)
         {
             bool rushing = rushOn;
-            float outT = rushing ? 0.05f : 0.085f, holdT = rushing ? 0.01f : 0.05f, backT = rushing ? 0.06f : 0.16f;
+            float outT = rushing ? 0.05f : f.Type == PunchType.Hook ? 0.11f : f.Type == PunchType.Upper ? 0.1f : s == 0 ? 0.075f : 0.09f;
+            float holdT = rushing ? 0.01f : 0.05f, backT = rushing ? 0.06f : 0.16f;
             Vector3 rest = RestPose(s, f.GuardHigh, f.GuardLow, out Quaternion restRot);
             if (stun > 0f) rest += new Vector3(Sx(s) * 0.05f, -0.12f, -0.05f);
             if (Down) rest += new Vector3(Sx(s) * 0.15f, -0.5f, 0f);
 
             Vector3 target = rest;
             Quaternion rot = restRot;
+            float hookness = 0f, upness = 0f;
             if (f.S != FS.Idle)
             {
                 f.T0 += dt;
-                Vector3 hitLocal = PunchTargetLocal(s, f.High);
+                Vector3 hitLocal = PunchTargetLocal(s, f.Type);
+                Vector3 ctrl = Vector3.Lerp(rest, hitLocal, 0.5f);
+                if (f.Type == PunchType.Hook) ctrl += new Vector3(Sx(s) * 0.55f, 0.1f, -0.1f);
+                else if (f.Type == PunchType.Upper) ctrl += new Vector3(0f, -0.35f, -0.1f);
                 Quaternion punchRot = Quaternion.LookRotation(hitLocal - rest + new Vector3(0, 0, 0.3f), Vector3.up);
+                if (f.Type == PunchType.Hook) punchRot *= Quaternion.Euler(0f, 0f, -Sx(s) * 75f);
+                else if (f.Type == PunchType.Upper) punchRot *= Quaternion.Euler(0f, 0f, -Sx(s) * 90f);
+                float shape;
                 switch (f.S)
                 {
                     case FS.Out:
                     {
                         float u = Mathf.Clamp01(f.T0 / outT);
-                        target = Vector3.Lerp(rest, hitLocal, 1f - (1f - u) * (1f - u));
+                        float e = 1f - (1f - u) * (1f - u);
+                        target = Bezier(rest, ctrl, hitLocal, e);
                         rot = Quaternion.Slerp(restRot, punchRot, u);
+                        shape = u;
                         if (u >= 1f)
                         {
                             Resolve(s, f);
@@ -357,18 +575,22 @@ namespace ServoBout
                         bool bounced = f.Result == PunchResult.Blocked || f.Result == PunchResult.Armor;
                         target = bounced ? Vector3.Lerp(hitLocal, rest, 0.35f) : hitLocal;
                         rot = punchRot;
+                        shape = 1f;
                         if (f.T0 >= holdT) { f.S = FS.Back; f.T0 = 0f; }
                         break;
                     }
-                    case FS.Back:
+                    default:
                     {
                         float u = Mathf.Clamp01(f.T0 / backT);
                         target = Vector3.Lerp(hitLocal, rest, u * u * (3f - 2f * u));
                         rot = Quaternion.Slerp(punchRot, restRot, u);
+                        shape = 1f - u;
                         if (u >= 1f) f.S = FS.Idle;
                         break;
                     }
                 }
+                if (f.Type == PunchType.Hook) hookness = shape;
+                else if (f.Type == PunchType.Upper) upness = shape;
                 f.Pos = target;
                 f.Rot = rot;
             }
@@ -381,18 +603,78 @@ namespace ServoBout
 
             f.T.localPosition = f.Pos;
             f.T.localRotation = f.Rot;
+            Arm(s, f, hookness, upness);
+
             f.Flash = Mathf.MoveTowards(f.Flash, 0f, dt * 5f);
             float glow = RushReady && Mathf.Repeat(Time.time * 6f, 1f) < 0.5f ? 0.9f : 0f;
-            Tinter.Set(f.R, 1f + f.Flash + glow);
+            // The loaded hand glows: the stance is telling you which punch is ready.
+            if (Loaded(s) && f.S == FS.Idle && !Down) glow = Mathf.Max(glow, 0.25f + 0.2f * Mathf.Sin(Time.time * 9f));
+            float tint = 1f + f.Flash + glow;
+            Tinter.Set(f.R, tint);
+            Tinter.Set(f.RFore, 1f + f.Flash * 0.5f);
+            Tinter.Set(f.RUpper, 1f);
         }
+
+        static Vector3 Bezier(Vector3 a, Vector3 c, Vector3 b, float u)
+        {
+            float v = 1f - u;
+            return v * v * a + 2f * v * u * c + u * u * b;
+        }
+
+        /// <summary>Shoulder, elbow, fist: the upper arm keeps its length, the forearm is a piston that extends to the fist.</summary>
+        void Arm(int s, Fist f, float hookness, float upness)
+        {
+            float sx = Sx(s);
+            Vector3 shoulder = new Vector3(sx * 0.4f, -0.62f, -0.16f);
+            Vector3 wrist = f.Pos + f.Rot * new Vector3(0f, -0.01f, -0.13f);
+            Vector3 d = wrist - shoulder;
+            float dist = d.magnitude;
+            const float upperLen = 0.44f, foreLen = 0.46f;
+            Vector3 bend = new Vector3(sx * 0.75f, -0.65f, 0f);
+            bend = Vector3.Lerp(bend, new Vector3(sx * 0.6f, 0.55f, 0f), hookness);   // a hook lifts the elbow
+            bend = Vector3.Lerp(bend, new Vector3(sx * 0.15f, -1f, 0f), upness);      // an uppercut tucks it
+            Vector3 dn = dist > 1e-4f ? d / dist : Vector3.forward;
+            bend = (bend - dn * Vector3.Dot(bend, dn)).normalized;
+            Vector3 elbow;
+            if (dist < upperLen + foreLen)
+            {
+                float a = (upperLen * upperLen - foreLen * foreLen + dist * dist) / (2f * dist);
+                float h = Mathf.Sqrt(Mathf.Max(0f, upperLen * upperLen - a * a));
+                elbow = shoulder + dn * a + bend * h;
+            }
+            else elbow = shoulder + dn * (upperLen * 0.92f) + bend * (upperLen * 0.38f);
+            f.Elbow = elbow;
+            Segment(f.Upper, shoulder, elbow);
+            Segment(f.Fore, elbow, wrist);
+        }
+
+        static void Segment(Transform t, Vector3 a, Vector3 b)
+        {
+            Vector3 d = b - a;
+            float len = d.magnitude;
+            t.localPosition = a;
+            t.localRotation = len > 1e-5f ? Quaternion.LookRotation(d, Vector3.up) : Quaternion.identity;
+            t.localScale = new Vector3(1f, 1f, Mathf.Max(0.01f, len));
+        }
+
+        static float OurReach(int s, PunchType t) =>
+            t == PunchType.Straight ? (s == 0 ? 3.3f : 3.15f) : t == PunchType.Hook ? 2.95f : 2.88f;
 
         void Resolve(int s, Fist f)
         {
             f.Resolved = true;
             Opponent op = Opponent.I;
             bool rush = rushOn;
-            float power = (rush ? 2.6f : f.High ? 5f : 4.2f) * PowerScale;
-            PunchResult r = op != null ? op.ReceivePunch(s, f.High, power, rush) : PunchResult.Ignored;
+            float range = Range;
+            float reach = OurReach(s, f.Type) + (f.Type == PunchType.Straight ? tall * 0.1f : 0f) + (rush ? 0.3f : 0f);
+            float baseDmg = f.Type == PunchType.Straight ? (s == 0 ? 3.4f : 5f) : f.Type == PunchType.Hook ? 4.8f : 4.6f;
+            float rangeMul = range < CloseRange ? (f.Type == PunchType.Straight ? 0.75f : 1.15f) : 1f;
+            float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul) * PowerScale;
+            bool loaded = !rush && f.Load >= 1.25f;
+            PunchResult r;
+            if (op == null) r = PunchResult.Ignored;
+            else if (range > reach && op.Active) r = PunchResult.Short;
+            else r = op.ReceivePunch(s, f.Type, power, rush, loaded);
             f.Result = r;
             Vector3 at = f.T.position + f.T.forward * 0.12f;
             switch (r)
@@ -401,12 +683,14 @@ namespace ServoBout
                 case PunchResult.Counter:
                     Landed++;
                     bool counter = r == PunchResult.Counter;
-                    AudioHub.I.Play(counter ? Sfx.HeavyHit : Sfx.Hit, 1f, rush ? 1.25f : 1f);
-                    Juice.I.HitStop(counter ? 0.09f : rush ? 0.02f : 0.045f);
-                    Juice.I.Shake(counter ? 0.05f : 0.025f);
-                    if (Effects.I != null) Effects.I.Burst(at, counter ? 26 : 12, counter ? 4f : 2.6f);
+                    bool heavy = counter || loaded;
+                    AudioHub.I.Play(heavy ? Sfx.HeavyHit : Sfx.Hit, 1f, rush ? 1.25f : 1f);
+                    Juice.I.HitStop(counter ? 0.09f : loaded ? 0.075f : rush ? 0.02f : 0.045f);
+                    Juice.I.Shake(heavy ? 0.05f : 0.025f);
+                    if (Effects.I != null) Effects.I.Burst(at, heavy ? 26 : 12, heavy ? 4f : 2.6f);
                     if (counter) Hud.Popup("COUNTER!");
-                    if (!rush) AddRush(counter ? 0.12f : 0.03f);
+                    else if (loaded) Hud.Popup("POWER " + Name(s, f.Type) + "!");
+                    if (!rush) AddRush(counter ? 0.12f : loaded ? 0.06f : 0.03f);
                     if (Match.I != null) Match.I.Note(landed: true);
                     break;
                 case PunchResult.Blocked:
@@ -421,6 +705,9 @@ namespace ServoBout
                     break;
                 case PunchResult.Missed:
                     Hud.Popup("SLIPPED");
+                    break;
+                case PunchResult.Short:
+                    Hud.Popup("SHORT");
                     break;
             }
         }
@@ -439,48 +726,51 @@ namespace ServoBout
                 return new Vector3(sx * 0.17f, -0.36f, 0.55f);
             }
             float bob = Mathf.Sin(Time.time * 3f + s * 1.3f) * 0.008f;
-            rot = Quaternion.Euler(-14f, -sx * 12f, 0f);
-            return new Vector3(sx * 0.3f, -0.3f + bob, 0.7f);
+            // The loaded hand sits cocked back: the rear when coiled, the lead when wound the other way.
+            float cock = s == 1 ? Mathf.Max(0f, coil) : Mathf.Max(0f, -coil);
+            rot = Quaternion.Euler(-14f, -sx * (12f + cock * 10f), 0f);
+            return new Vector3(sx * (0.3f + cock * 0.04f), -0.3f + bob - cock * 0.02f, 0.7f - cock * 0.12f);
         }
 
-        Vector3 PunchTargetLocal(int s, bool high)
+        Vector3 PunchTargetLocal(int s, PunchType t)
         {
             Opponent op = Opponent.I;
             float sx = Sx(s);
-            Vector3 world = op != null && op.State != Opponent.St.Offstage
-                ? (high ? op.HeadPos + new Vector3(sx * 0.08f, -0.02f, -0.3f) : op.TorsoPos + new Vector3(sx * 0.14f, -0.12f, -0.4f))
-                : CamBase + new Vector3(sx * 0.1f, high ? 0f : -0.5f, 1.6f);
+            bool high = t != PunchType.Upper;
+            if (op == null || op.State == Opponent.St.Offstage)
+                return new Vector3(sx * 0.1f, high ? 0f : -0.5f, 1.6f);
+            Vector3 world = high ? op.HeadPos + op.transform.rotation * new Vector3(sx * (t == PunchType.Hook ? 0.16f : 0.08f), -0.02f, -0.3f)
+                                 : op.TorsoPos + op.transform.rotation * new Vector3(sx * 0.14f, -0.12f, -0.4f);
             Vector3 local = Cam.transform.InverseTransformPoint(world);
-            // Keep a fist from punching through the far side of a small target.
-            if (local.z > 2.4f) local *= 2.4f / local.z;
+            // Foreshortened, like every first-person boxer: the fist travels about a metre down the line to the
+            // target, so on screen it lands over the target while the arm stays the length of an arm.
+            float len = local.magnitude;
+            if (len > 0.9f) local *= 0.9f / len;
             return local;
         }
 
-        static float DodgeCurve(float t)
+        void PlaceCamera(float dt)
         {
-            if (t < 0f) return 0f;
-            if (t < 0.09f) return t / 0.09f;
-            if (t < 0.34f) return 1f;
-            return Mathf.Clamp01(1f - (t - 0.34f) / 0.2f);
-        }
+            Vector3 f = Facing(), right = new Vector3(f.z, 0f, -f.x);
+            float bob = Mathf.Sin(Time.time * 2.1f) * 0.012f + Mathf.Abs(Mathf.Sin(stepPhase)) * 0.025f;
+            Vector3 pos = stance + right * (lean * 0.6f) + Vector3.up * (-DuckAmount * 0.5f + tall * 0.06f + bob) + f * (kickZ * 0.1f + weight * 0.1f);
+            Vector3 look = (Opponent.I != null ? Flat(Opponent.I.transform.position) : Vector3.zero) + new Vector3(0f, 1.52f, 0f)
+                           + right * (lean * 0.27f) + Vector3.up * (-DuckAmount * 0.2f);
+            Quaternion rot = Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0f, coil * 3f, -lean * 7f);
 
-        void PlaceCamera(float dt, bool snap)
-        {
-            float dx = DodgeCurve(dodgeT) * dodgeDir * 0.6f;
-            float dy = -duck * 0.5f;
-            float bob = Mathf.Sin(Time.time * 2.1f) * 0.012f;
-            Vector3 pos = CamBase + new Vector3(dx, dy + bob, kickZ * 0.1f);
-            Vector3 look = LookAt + new Vector3(dx * 0.45f, dy * 0.4f, 0f);
-            Quaternion rot = Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0f, 0f, -dx * 12f);
-
-            Vector3 downPos = new Vector3(0.25f, 0.5f, -3.1f);
-            Quaternion downRot = Quaternion.LookRotation(new Vector3(0f, 2.6f, 0f) - downPos, Vector3.up) * Quaternion.Euler(0f, 0f, 18f);
+            Vector3 downPos = stance + right * 0.25f + new Vector3(0f, 0.5f - stance.y, 0f) - f * 0.4f;
+            Quaternion downRot = Quaternion.LookRotation(look + new Vector3(0f, 1.1f, 0f) - downPos, Vector3.up) * Quaternion.Euler(0f, 0f, 18f);
             float e = downBlend * downBlend * (3f - 2f * downBlend);
             pos = Vector3.Lerp(pos, downPos, e);
             rot = Quaternion.Slerp(rot, downRot, e);
 
             Cam.transform.localPosition = pos + (Juice.I != null ? Juice.I.ShakeOffset : Vector3.zero);
             Cam.transform.localRotation = rot;
+
+            // The chest plate sits at the bottom of the view and turns against the head with the coil.
+            chest.localPosition = new Vector3(-coil * 0.04f, -0.285f, 0.42f);
+            chest.localRotation = Quaternion.Euler(-8f, -coil * 12f, lean * 7f);
+            Tinter.Set(chestR, 1f);
         }
     }
 }

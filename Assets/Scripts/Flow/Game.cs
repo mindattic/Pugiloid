@@ -29,6 +29,7 @@ namespace ServoBout
         public bool SelfTest => shotsDir != null;
 
         const string ReachedKey = "servobout.reached", WinsKey = "servobout.wins", LossesKey = "servobout.losses", ScanKey = "servobout.scanlines";
+        const string SchemeKey = "servobout.padscheme";
         public static string BestKey(int i) => "servobout.best." + i;
 
         string shotsDir;
@@ -42,6 +43,7 @@ namespace ServoBout
             Wins = PlayerPrefs.GetInt(WinsKey, 0);
             Losses = PlayerPrefs.GetInt(LossesKey, 0);
             Scanlines = PlayerPrefs.GetInt(ScanKey, 1) == 1;
+            GameInput.Scheme = (PadScheme)Mathf.Clamp(PlayerPrefs.GetInt(SchemeKey, (int)PadScheme.Boxer), 0, 1);
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++)
             {
@@ -75,6 +77,7 @@ namespace ServoBout
                     var items = new System.Collections.Generic.List<string> { "NEW CIRCUIT" };
                     if (Reached > 0 && Reached < Roster.All.Length) items.Add("CONTINUE  (BOUT " + (Reached + 1) + ")");
                     items.Add("CONTROLS");
+                    items.Add("PAD  " + (GameInput.Scheme == PadScheme.Boxer ? "BOXER" : "CLASSIC"));
                     items.Add("SOUND  " + (AudioHub.I.Muted ? "OFF" : "ON"));
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
@@ -168,6 +171,14 @@ namespace ServoBout
             PlayerPrefs.Save();
         }
 
+        void ToggleScheme()
+        {
+            GameInput.Scheme = GameInput.Scheme == PadScheme.Boxer ? PadScheme.Classic : PadScheme.Boxer;
+            PlayerPrefs.SetInt(SchemeKey, (int)GameInput.Scheme);
+            PlayerPrefs.Save();
+            BuildMenu();
+        }
+
         void SetPaused(bool p)
         {
             Paused = p;
@@ -196,7 +207,8 @@ namespace ServoBout
                     if (gi.Confirm) Choose(Menu);
                     break;
                 case Mode.Controls:
-                    if (gi.Confirm || gi.Back) { SetMode(Mode.Title); }
+                    if (gi.Left || gi.Right) { ToggleScheme(); AudioHub.I.Play(Sfx.Select, 0.5f); }
+                    else if (gi.Confirm || gi.Back) { SetMode(Mode.Title); }
                     break;
                 case Mode.Ladder:
                     if (ModeTime > 0.3f && gi.Confirm) StartBout();
@@ -243,6 +255,7 @@ namespace ServoBout
                     if (item.StartsWith("NEW")) { Current = 0; ToLadder(); }
                     else if (item.StartsWith("CONTINUE")) { Current = Reached; ToLadder(); }
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
+                    else if (item.StartsWith("PAD")) ToggleScheme();
                     else if (item.StartsWith("SOUND")) { AudioHub.I.ToggleMute(); BuildMenu(); }
                     else if (item.StartsWith("QUIT")) Application.Quit();
                     break;

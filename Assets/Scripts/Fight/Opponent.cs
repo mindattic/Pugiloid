@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ServoBout
 {
     public enum Guard { High, Low, Open }
-    public enum PunchResult { Ignored, Missed, Blocked, Armor, Hit, Counter }
+    public enum PunchResult { Ignored, Missed, Short, Blocked, Armor, Hit, Counter }
     public enum DefenseResult { Hit, Blocked, Evaded }
 
     public struct Attack
@@ -44,8 +44,12 @@ namespace ServoBout
         public bool Vulnerable => State == St.Windup || State == St.Recover || State == St.Stagger || State == St.Feint || State == St.Taunt;
         public float TimeToImpact => State == St.Windup ? Current.Windup - StateTime + Current.StrikeTime
                                    : State == St.Strike ? Current.StrikeTime - StateTime : 99f;
-        public Vector3 HeadPos => apos[(int)Anchor.Head];
-        public Vector3 TorsoPos => apos[(int)Anchor.Torso];
+        // World positions: the robot turns to face the pilot and follows them round the ring.
+        public Vector3 HeadPos => transform.TransformPoint(apos[(int)Anchor.Head]);
+        public Vector3 TorsoPos => transform.TransformPoint(apos[(int)Anchor.Torso]);
+
+        /// <summary>How close it likes to work, and how fast it walks the pilot down.</summary>
+        const float PreferredRange = 2.65f, ChaseRange = 2.85f, WalkSpeed = 0.9f;
 
         sealed class Part
         {
@@ -78,7 +82,7 @@ namespace ServoBout
         int[] zoneHits = new int[2];
         Guard adaptTo;
         float plateHp;
-        Vector3 strikeFrom;
+        Vector3 strikeFrom, strikeAim;   // strikeAim: where the pilot's head was when the punch was thrown (world)
         Transform shadow;
 
         void Awake()
@@ -102,6 +106,7 @@ namespace ServoBout
             }
             parts.Clear();
             Def = def;
+            ResetPosition();
             MaxHp = def.Hp;
             Hp = def.Hp;
             PlateOn = def.Special == Special.Plate;
@@ -237,15 +242,25 @@ namespace ServoBout
 
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
 
+        /// <summary>Back to the centre of the ring, square to the pilot's corner (each round starts here).</summary>
+        public void ResetPosition()
+        {
+            transform.position = Vector3.zero;
+            transform.rotation = Quaternion.identity;
+        }
+
         // ---------------------------------------------------------------- being punched
 
-        public PunchResult ReceivePunch(int side, bool high, float power, bool rush)
+        /// <param name="loaded">The pilot's whole body was behind it (a punch thrown from a wound stance).</param>
+        public PunchResult ReceivePunch(int side, PunchType type, float power, bool rush, bool loaded)
         {
             if (!Active) return PunchResult.Ignored;
             if (State == St.Offstage || State == St.Assembling || State == St.Down || State == St.Rising || State == St.KO || State == St.Victory)
                 return PunchResult.Ignored;
+            bool high = type != PunchType.Upper;
 
-            if (State == St.Idle && !rush && Def.Slip > 0f && Random.value < Def.Slip)
+            // It sways off straights and uppercuts; a hook follows the sway.
+            if (State == St.Idle && !rush && type != PunchType.Hook && Def.Slip > 0f && Random.value < Def.Slip)
             {
                 slipTarget = side == 0 ? 0.42f : -0.42f;   // sway away from the punching fist
                 slipLeft = 0.38f;
@@ -264,7 +279,9 @@ namespace ServoBout
             // the hit still lands, but the punch comes through anyway.
             bool counter = (State == St.Windup && StateTime < Current.Windup * 0.6f) || State == St.Feint;
             bool committed = (State == St.Windup && !counter) || State == St.Strike;
-            if (guarded && !rush)
+            // A hook comes round the side of a high guard: it lands, softened.
+            bool around = guarded && type == PunchType.Hook;
+            if (guarded && !rush && !around)
             {
                 Flash(Anchor.Fist0, 0.8f);
                 Flash(Anchor.Fist1, 0.8f);
@@ -274,7 +291,7 @@ namespace ServoBout
                 return PunchResult.Blocked;
             }
 
-            float dmg = power * (counter ? 1.6f : 1f) * (State == St.Taunt ? 1.4f : 1f) * (guarded ? 0.45f : 1f);
+            float dmg = power * (counter ? 1.6f : 1f) * (State == St.Taunt ? 1.4f : 1f) * (guarded ? (around && !rush ? 0.6f : 0.45f) : 1f);
             if (!high && PlateOn)
             {
                 plateHp -= dmg;
@@ -284,14 +301,22 @@ namespace ServoBout
             Hp = Mathf.Max(0f, Hp - dmg);
 
             float k = Mathf.Clamp(power / 5f, 0.4f, 1.6f) * (counter ? 1.4f : 1f);
-            if (high)
+            float sideKick = side == 0 ? 1f : -1f;
+            if (type == PunchType.Hook)
             {
-                kickHeadVel += new Vector3((side == 0 ? 0.5f : -0.5f), 0.35f, 1.6f) * k;
+                // A hook snaps the head round sideways.
+                kickHeadVel += new Vector3(sideKick * 1.3f, 0.15f, 0.7f) * k;
+                Flash(Anchor.Head, 1.6f);
+            }
+            else if (high)
+            {
+                kickHeadVel += new Vector3(sideKick * 0.5f, 0.35f, 1.6f) * k;
                 Flash(Anchor.Head, 1.6f);
             }
             else
             {
-                kickTorsoVel += new Vector3((side == 0 ? 0.2f : -0.2f), -0.15f, 1.1f) * k;
+                // An uppercut to the body lifts the torso.
+                kickTorsoVel += new Vector3(sideKick * 0.2f, 0.25f, 1.0f) * k;
                 Flash(Anchor.Torso, 1.6f);
                 Flash(Anchor.Pelvis, 1f);
             }
@@ -314,6 +339,7 @@ namespace ServoBout
 
             if (counter) Stagger(0.65f);
             else if (!committed && (rush || State == St.Taunt)) Stagger(0.42f);
+            else if (!committed && loaded) Stagger(0.45f);   // a punch with the whole body behind it rocks it
             else if (!committed && hitsInWindow >= 3) { Stagger(0.5f); hitsInWindow = 0; }
 
             return counter ? PunchResult.Counter : PunchResult.Hit;
@@ -451,6 +477,7 @@ namespace ServoBout
                             break;
                         }
                         strikeFrom = fist[Current.Side];
+                        strikeAim = PlayerRig.I != null ? PlayerRig.I.HeadBase : PlayerRig.CamBase;
                         SetState(St.Strike);
                         AudioHub.I.Play(Sfx.Whoosh, 0.8f, 0.8f);
                     }
@@ -493,7 +520,7 @@ namespace ServoBout
 
         void Impact()
         {
-            DefenseResult r = PlayerRig.I != null ? PlayerRig.I.ResolveIncoming(Current) : DefenseResult.Evaded;
+            DefenseResult r = PlayerRig.I != null ? PlayerRig.I.ResolveIncoming(Current, strikeAim) : DefenseResult.Evaded;
             switch (r)
             {
                 case DefenseResult.Evaded: recoverLen = 0.95f; comboLeft = 0; break;
@@ -524,9 +551,35 @@ namespace ServoBout
                 if (done) { SetState(St.Idle); ResetAttackTimer(0.6f); guardTimer = 0.8f; }
             }
 
+            Stalk(dt);
             Springs(dt);
             ComputeRig(dt, false);
             DriveParts(dt);
+        }
+
+        /// <summary>Turns to face the pilot and walks them down when they step out of its range.</summary>
+        void Stalk(float dt)
+        {
+            PlayerRig pl = PlayerRig.I;
+            // In a heap or getting up, the parts are where they fell: don't swing them round.
+            if (pl == null || State == St.Down || State == St.KO || State == St.Rising || State == St.Assembling) return;
+            Vector3 to = pl.HeadBase - transform.position;
+            to.y = 0f;
+            if (to.sqrMagnitude < 1e-4f) return;
+            float yaw = Mathf.Atan2(-to.x, -to.z) * Mathf.Rad2Deg;   // its front is -Z
+            float turn = State == St.Strike ? 60f : 220f;              // committed to a punch, it turns slowly
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, yaw, 0f), turn * dt);
+
+            bool walking = Active && Match.I != null && Match.I.Live && (State == St.Idle || State == St.Windup || State == St.Recover);
+            float dist = to.magnitude;
+            if (walking && dist > ChaseRange)
+            {
+                Vector3 step = to / dist * Mathf.Min(WalkSpeed * dt, dist - PreferredRange);
+                Vector3 p = transform.position + step;
+                p.x = Mathf.Clamp(p.x, -2.4f, 2.4f);
+                p.z = Mathf.Clamp(p.z, -1.4f, 2.0f);
+                transform.position = p;
+            }
         }
 
         void Springs(float dt)
@@ -593,7 +646,7 @@ namespace ServoBout
                 if (State == St.Strike && s == Current.Side)
                 {
                     float u = Mathf.Clamp01(StateTime / Current.StrikeTime);
-                    fist[s] = StrikePath(strikeFrom, Current, Mathf.Pow(u, 1.5f));
+                    fist[s] = StrikePath(strikeFrom, transform.InverseTransformPoint(strikeAim), Current, Mathf.Pow(u, 1.5f));
                 }
                 else
                 {
@@ -663,27 +716,27 @@ namespace ServoBout
             }
         }
 
-        static Vector3 StrikePath(Vector3 from, Attack a, float u)
+        /// <param name="cam">The pilot's head when the punch was thrown, in this robot's local space (it faces -Z).</param>
+        static Vector3 StrikePath(Vector3 from, Vector3 cam, Attack a, float u)
         {
-            Vector3 cam = PlayerRig.CamBase;
             float sx = Sx(a.Side);
             Vector3 to, ctrl;
             switch (a.Kind)
             {
                 case AttackKind.Hook:
-                    to = new Vector3(-sx * 0.04f, cam.y + 0.02f, cam.z + 0.46f);
-                    ctrl = new Vector3(sx * 1.4f, cam.y + 0.05f, cam.z + 1.5f);
+                    to = new Vector3(cam.x - sx * 0.04f, cam.y + 0.02f, cam.z + 0.46f);
+                    ctrl = new Vector3(cam.x + sx * 1.4f, cam.y + 0.05f, cam.z + 1.5f);
                     break;
                 case AttackKind.Upper:
-                    to = new Vector3(sx * 0.04f, cam.y - 0.05f, cam.z + 0.44f);
-                    ctrl = new Vector3(sx * 0.1f, cam.y - 1.0f, cam.z + 0.9f);
+                    to = new Vector3(cam.x + sx * 0.04f, cam.y - 0.05f, cam.z + 0.44f);
+                    ctrl = new Vector3(cam.x + sx * 0.1f, cam.y - 1.0f, cam.z + 0.9f);
                     break;
                 case AttackKind.Body:
-                    to = new Vector3(sx * 0.2f, cam.y - 0.74f, cam.z + 0.5f);
+                    to = new Vector3(cam.x + sx * 0.2f, cam.y - 0.74f, cam.z + 0.5f);
                     ctrl = Vector3.Lerp(from, to, 0.5f) + new Vector3(sx * 0.25f, -0.2f, 0f);
                     break;
                 default:
-                    to = new Vector3(sx * 0.16f, cam.y - 0.03f, cam.z + 0.44f);
+                    to = new Vector3(cam.x + sx * 0.16f, cam.y - 0.03f, cam.z + 0.44f);
                     ctrl = Vector3.Lerp(from, to, 0.5f);
                     break;
             }
@@ -762,7 +815,7 @@ namespace ServoBout
                             {
                                 p.Clinked = true;
                                 AudioHub.I.Play(Sfx.Clink, 0.7f, 0.8f + p.Spec.Order * 0.08f);
-                                if (Effects.I != null) Effects.I.Burst(tp, 4, 1.2f);
+                                if (Effects.I != null) Effects.I.Burst(transform.TransformPoint(tp), 4, 1.2f);
                             }
                         }
                         break;

@@ -99,6 +99,9 @@ namespace ServoBout
             Round = n;
             TimeLeft = RoundLength;
             Opponent.I.Neutral();
+            // Each round starts from the centre, square on.
+            Opponent.I.ResetPosition();
+            PlayerRig.I.ResetPosition();
             if (!Demo) Hud.Banner("ROUND " + n, n == Rounds ? "FINAL ROUND" : "", 1.3f);
             Set(Ph.RoundCall);
         }

@@ -15,28 +15,66 @@ The design brief is [servobout.md](servobout.md).
 
 ## Play
 
-| | Left fist | Right fist |
-| --- | --- | --- |
-| Jab (high) | W | I / Up |
-| Body blow (low) | S | K / Down |
-| Guard high (hold) | A | L / Right |
-| Guard low (hold) | D | J / Left |
-| Gamepad | LB jab, LT body, left stick up/down guards | RB jab, RT body, right stick up/down guards |
+You see your robot's arms (fist, piston forearm and upper arm, each its own piece) and the top
+of its chest plate. Each hand throws three punches; the lead (left) hand's straight is the jab,
+the rear (right) hand's is the cross.
 
-Dodge with Q / E (also U / O, or the d-pad). Hold Space to duck (also d-pad down or B).
-Enter confirms and Esc / P pauses. Other keys: M sound, C scanlines, V full-resolution view,
-F fullscreen.
+| | Keyboard (left / right) | Pad, Boxer (default) | Pad, Classic |
+| --- | --- | --- | --- |
+| Jab / cross | W / I | D-up / Triangle | L1 / R1 |
+| Hook | R / U | D-left / Circle | - |
+| Uppercut to the body | S / K | D-down / Cross (X) | L2 / R2 |
+| Block (hold) | A / L high, D / J low | L2 / R2 (with the right stick down: low) | each stick up / down |
+| Lean (hold); the other way from a lean rolls under | Q / E | L1 / R1 | d-pad left / right |
+| Footwork | arrows | left stick | - |
+| Crouch | Space | right stick down (up stands tall) | d-pad down or Circle |
+| Weight onto the lead / rear foot | Z / X | right stick left / right | - |
+
+Pick the pad scheme on the title menu (PAD) or with left / right on the controls screen.
+Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
+V full-resolution view, F fullscreen.
+
+### Power is stance
+
+Your body carries a **coil** (shoulders and hips wound to load the rear hand or the lead hand)
+and a **weight** (back on the rear foot or forward over the lead). Every punch is powered by the
+stance it starts from and leaves you in a new one, so the order you throw them in decides how
+hard they land:
+
+- A **jab** winds the shoulders and loads the **cross** (a cross straight after a jab gets extra).
+- The **cross** unwinds through, loads the **left hook**, and carries your weight forward, off
+  centre. Two crosses in a row have nothing behind the second.
+- The **left hook** pivots you back onto the rear foot and loads a twisting **cross**:
+  jab, cross, hook, cross is the natural combination.
+- **Leaning** or shifting your **weight** onto a side winds that side. **Lean the other way from
+  a lean to roll under** a punch: you come up fully wound on that side (roll left, then the
+  left hook). A crouch or a lean powers the uppercut on that side.
+- **Block**, and the free hand is cocked to answer.
+- **Off balance** (weight far forward) your rear-hand punches lose power, you slip and step
+  slower, and their punches hit harder.
+
+The hand that's loaded glows, and the stance gauge at the bottom left shows the coil, the
+weight and the range. A punch with the whole body behind it is a **power** punch: it hits
+harder and rocks the robot.
+
+### Range
+
+The robot turns to face you and walks you down if you back off. A straight reaches furthest; a
+hook or an uppercut needs you in close, and in close a straight is jammed (less power). Out of
+reach a punch falls **short**, theirs as well as yours: their jab reaches furthest. Stepping off
+the line a punch was thrown at also dodges it.
 
 ### Reading a punch
 
 Every robot telegraphs before it swings: the fist moves to a wind-up pose, flickers bright and
 chirps. The pose tells you which punch is coming:
 
-- **Jab:** the fist is pulled straight back. Guard high on that side, or dodge or duck.
-- **Hook:** the fist is swung wide. Guard high on that side, or duck. Dodging won't escape it.
-- **Uppercut:** the fist drops to the hip. Dodge, or guard high with both fists. Ducking into it
+- **Jab:** the fist is pulled straight back. Block high on that side, or lean or duck.
+- **Hook:** the fist is swung wide. Block high on that side, or duck or roll under it. A lean
+  won't escape it.
+- **Uppercut:** the fist drops to the hip. Lean, or block high with both fists. Ducking into it
   costs half again.
-- **Body blow:** the fist is cocked low. Guard low on that side, or dodge.
+- **Body blow:** the fist is cocked low. Block low on that side, or lean.
 
 A blocked punch still does a little damage to you (12%).
 
@@ -44,6 +82,8 @@ A blocked punch still does a little damage to you (12%).
 
 - Each robot guards one height at a time. A punch to the guarded height is blocked, so aim for
   the other one. Most robots learn: if you keep hitting one height, they move their guard to it.
+  A hook comes round the side of a high guard (it lands softened), and an uppercut to the body
+  comes up under it.
 - A punch that lands early in a wind-up is a **counter**. It does 1.6x damage and knocks the
   attack away. Late in the wind-up the punch is committed: your hit lands, but so does theirs.
 - Three clean hits in quick succession stagger the robot and leave it open.
