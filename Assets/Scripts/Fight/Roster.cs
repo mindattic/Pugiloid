@@ -5,7 +5,7 @@ using UnityEngine;
 namespace ServoBout
 {
     /// <summary>Where a part rides. 0 = the screen-left side of the robot, 1 = screen-right.</summary>
-    public enum Anchor { Base, Pelvis, Torso, Head, Shoulder0, Shoulder1, Upper0, Upper1, Fore0, Fore1, Fist0, Fist1 }
+    public enum Anchor { Base, Pelvis, Torso, Head, Shoulder0, Shoulder1, Upper0, Upper1, Fore0, Fore1, Fist0, Fist1, Neck }
 
     public enum AttackKind { Jab, Hook, Upper, Body }
 
@@ -19,6 +19,9 @@ namespace ServoBout
         public bool Segment;
         public string Tag;
         public int Order;      // assembly order: lower parts snap in first
+        public float SegW;     // a segment's thickness, shade and banding, for its limb strip (RSB-T11)
+        public int SegShade;
+        public bool SegRibbed;
     }
 
     /// <summary>A robot's frame sizes, in metres. The rig computes every joint from these each frame.</summary>
@@ -67,7 +70,7 @@ namespace ServoBout
             var sb = new ShapeBuilder();
             if (sides > 0) sb.Prism(new Vector3(0, 0, 0.5f), w * 0.5f, 1f, sides, Quaternion.Euler(90, 0, 0), shade);
             else sb.Box(new Vector3(0, 0, 0.5f), new Vector3(w, h, 1f), shade);
-            Parts.Add(new PartSpec { Anchor = a, Shape = sb, Segment = true, Order = order });
+            Parts.Add(new PartSpec { Anchor = a, Shape = sb, Segment = true, Order = order, SegW = w, SegShade = shade, SegRibbed = sides == 6 });
         }
 
         public void Mirror(Anchor left, Anchor right, Action<ShapeBuilder, float> build, int order, string tag = null)
@@ -198,6 +201,12 @@ namespace ServoBout
                 sb.Box(new Vector3(0.18f, 0.34f, 0f), new Vector3(0.03f, 0.1f, 0.03f), 2);
                 sb.Box(new Vector3(0f, 0.4f, 0f), new Vector3(0.4f, 0.03f, 0.05f), 3);
             }, 2);
+            // Neck: a coil spring on a bolt.
+            d.Add(Anchor.Neck, sb =>
+            {
+                sb.Prism(Vector3.zero, 0.025f, 0.2f, 6, 2);
+                for (int i = 0; i < 5; i++) sb.Circle(new Vector3(0f, -0.08f + i * 0.04f, 0f), Vector3.right, Vector3.forward, 0.08f, 10, 3);
+            }, 3);
             // Head: an old CRT monitor with a face on the screen and rabbit-ear antennas.
             d.Add(Anchor.Head, sb =>
             {
@@ -268,6 +277,13 @@ namespace ServoBout
                 sb.Line(new Vector3(0f, 0.08f, -0.52f), new Vector3(0f, -0.02f, -0.52f), 3);
                 sb.Line(new Vector3(-0.004f, -0.05f, -0.52f), new Vector3(0.004f, -0.05f, -0.52f), 3);
             }, 2);
+            // Neck: a pipe flange with its bolt ring.
+            d.Add(Anchor.Neck, sb =>
+            {
+                sb.Prism(Vector3.zero, 0.09f, 0.18f, 10, 1);
+                sb.Prism(new Vector3(0f, 0.06f, 0f), 0.14f, 0.04f, 10, 2);
+                for (int i = 0; i < 6; i++) { float a = i / 6f * Mathf.PI * 2f; sb.Ball(new Vector3(Mathf.Cos(a) * 0.12f, 0.085f, Mathf.Sin(a) * 0.12f), 0.015f, 3, 0, 2, 4); }
+            }, 3);
             // Head: a pressure cooker - pot, locking lid, handle and whistle. The whole thing lifts when it vents.
             d.Add(Anchor.Head, sb =>
             {
@@ -342,6 +358,14 @@ namespace ServoBout
                 sb.Line(new Vector3(-0.12f, 0.08f, -0.14f), new Vector3(0.12f, 0.08f, -0.14f), 3);
                 sb.Line(new Vector3(0f, -0.04f, -0.14f), new Vector3(0f, 0.2f, -0.14f), 3);
             }, 2);
+            // Neck: a pole clamp with two bolts.
+            d.Add(Anchor.Neck, sb =>
+            {
+                sb.Box(Vector3.zero, new Vector3(0.07f, 0.2f, 0.07f), 2);
+                sb.Box(new Vector3(0f, 0f, 0f), new Vector3(0.13f, 0.06f, 0.1f), 1);
+                sb.Prism(new Vector3(-0.08f, 0f, 0f), 0.015f, 0.04f, 6, AlongX, 3);
+                sb.Prism(new Vector3(0.08f, 0f, 0f), 0.015f, 0.04f, 6, AlongX, 3);
+            }, 3);
             // Head: a three-lamp traffic signal with hooded visors; the middle lamp is lit.
             d.Add(Anchor.Head, sb =>
             {
@@ -407,6 +431,13 @@ namespace ServoBout
                 Ring(sb, new Vector3(0f, -0.06f, -0.33f), 0.16f, 3, 14);
                 Ring(sb, new Vector3(0f, -0.06f, -0.33f), 0.08f, 1, 10);
             }, 2);
+            // Neck: the fan's tilt knuckle.
+            d.Add(Anchor.Neck, sb =>
+            {
+                sb.Prism(Vector3.zero, 0.04f, 0.2f, 8, 2);
+                sb.Box(new Vector3(0f, 0.07f, 0f), new Vector3(0.14f, 0.06f, 0.08f), 1);
+                Disc(sb, new Vector3(0f, 0.07f, -0.05f), 0.035f, 0.02f, 3, 8);
+            }, 3);
             // Head: a desk fan - cage rings, a hub and blades behind the guard.
             d.Add(Anchor.Head, sb =>
             {
@@ -483,6 +514,13 @@ namespace ServoBout
                 for (int i = 0; i < 4; i++)
                     sb.Line(new Vector3(-0.3f, -0.32f + i * 0.03f, -0.315f), new Vector3(0.2f, -0.32f + i * 0.03f, -0.315f), 1);
             }, 2);
+            // Neck: a bottle jack, ram up.
+            d.Add(Anchor.Neck, sb =>
+            {
+                sb.Prism(new Vector3(0f, -0.04f, 0f), 0.11f, 0.12f, 8, 1);
+                sb.Prism(new Vector3(0f, 0.06f, 0f), 0.05f, 0.12f, 8, 2);
+                sb.Box(new Vector3(0.12f, -0.04f, 0f), new Vector3(0.1f, 0.03f, 0.03f), 3);
+            }, 3);
             // Head: a microwave behind the safe door.
             d.Add(Anchor.Head, sb =>
             {
@@ -573,6 +611,13 @@ namespace ServoBout
                     Disc(sb, c + new Vector3(0f, 0f, -0.02f), 0.035f, 0.02f, 3, 8);
                 }
             }, 2);
+            // Neck: a tripod pan head with its handle.
+            d.Add(Anchor.Neck, sb =>
+            {
+                sb.Prism(Vector3.zero, 0.07f, 0.16f, 8, 1);
+                sb.Box(new Vector3(0f, 0.07f, 0f), new Vector3(0.18f, 0.04f, 0.14f), 2);
+                sb.Line(new Vector3(0.09f, 0.07f, 0f), new Vector3(0.3f, -0.02f, 0.05f), 3);
+            }, 3);
             // Head: a studio camera - lens barrel forward, viewfinder hood, and a tally lamp crown.
             d.Add(Anchor.Head, sb =>
             {

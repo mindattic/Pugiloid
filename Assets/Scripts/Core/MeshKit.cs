@@ -20,6 +20,23 @@ namespace ServoBout
 
         public bool Empty => verts.Count == 0;
 
+        // The sprite baker (RSB-T11) rasterises these straight into a sprite sheet.
+        internal List<Vector3> Verts => verts;
+        internal List<Color32> Colors => cols;
+        internal List<int> Tris => tris;
+        internal List<int> Lines => lines;
+
+        public Bounds Bounds
+        {
+            get
+            {
+                if (verts.Count == 0) return new Bounds();
+                var b = new Bounds(verts[0], Vector3.zero);
+                foreach (Vector3 v in verts) b.Encapsulate(v);
+                return b;
+            }
+        }
+
         static int FaceShade(Vector3 normal, int baseShade)
         {
             float d = Vector3.Dot(normal, Light);

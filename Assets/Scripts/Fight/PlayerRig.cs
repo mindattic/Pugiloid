@@ -71,7 +71,7 @@ namespace ServoBout
         sealed class Fist
         {
             public Transform T, Fore, Upper;
-            public MeshRenderer R, RFore, RUpper;
+            public SpritePart R, RFore, RUpper;
             public FS S;
             public float T0;
             public PunchType Type;
@@ -87,7 +87,7 @@ namespace ServoBout
 
         readonly Fist[] fists = new Fist[2];
         Transform chest;
-        MeshRenderer chestR;
+        SpritePart chestR;
         Vector3 stance = CamBase;
         float duck, tall, lean, leanDir, leanMin, rollT, rollDir;
         float coil = CoilRest, weight = WeightRest, measure, stepPhase;
@@ -118,24 +118,31 @@ namespace ServoBout
             for (int s = 0; s < 2; s++)
             {
                 string n = s == 0 ? "Left" : "Right";
-                GameObject go = BuildGauntlet(Sx(s)).Make(n + "Fist", camGo.transform);
-                go.transform.localScale = Vector3.one * 0.75f;
-                GameObject fore = BuildSegment(0.075f, 0.065f, 1, true).Make(n + "Forearm", camGo.transform);
-                GameObject upper = BuildSegment(0.09f, 0.08f, 1, false).Make(n + "UpperArm", camGo.transform);
+                // Sprites in 3D space (RSB-T11): the gauntlet from its sheet, the forearm and bicep as limb strips.
+                GameObject go = Piece(n + "Fist", camGo.transform);
+                go.transform.localScale = Vector3.one * 0.6f;
+                GameObject fore = Piece(n + "Forearm", camGo.transform);
+                GameObject upper = Piece(n + "UpperArm", camGo.transform);
                 fists[s] = new Fist
                 {
-                    T = go.transform, R = go.GetComponent<MeshRenderer>(),
-                    Fore = fore.transform, RFore = fore.GetComponent<MeshRenderer>(),
-                    Upper = upper.transform, RUpper = upper.GetComponent<MeshRenderer>()
+                    T = go.transform, R = SpritePart.AddSheet(go, SpriteBaker.Bake(BuildGauntlet(Sx(s)), go.name, 300f)),
+                    Fore = fore.transform, RFore = SpritePart.AddStrip(fore, 0.075f, 2, false, 220f),
+                    Upper = upper.transform, RUpper = SpritePart.AddStrip(upper, 0.09f, 1, true, 220f)
                 };
                 fists[s].Pos = RestPose(s, false, false, out fists[s].Rot);
             }
-            GameObject ch = BuildChest().Make("Chest", camGo.transform);
+            GameObject ch = Piece("Chest", camGo.transform);
             chest = ch.transform;
-            chestR = ch.GetComponent<MeshRenderer>();
+            chestR = SpritePart.AddSheet(ch, SpriteBaker.Bake(BuildChest(), "Chest", 300f));
             PlaceCamera(0f);
         }
 
+        static GameObject Piece(string name, Transform parent)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            return go;
+        }
 
         static ShapeBuilder BuildGauntlet(float sx)
         {
@@ -147,15 +154,6 @@ namespace ServoBout
                 sb.Line(new Vector3(-0.07f + i * 0.07f, 0.075f, 0.14f), new Vector3(-0.07f + i * 0.07f, -0.04f, 0.14f), 1);
             sb.Box(new Vector3(-sx * 0.11f, -0.03f, 0.02f), new Vector3(0.05f, 0.08f, 0.12f), 2);   // thumb guard
             sb.Box(new Vector3(0f, -0.01f, -0.14f), new Vector3(0.18f, 0.15f, 0.08f), 1);           // cuff
-            return sb;
-        }
-
-        /// <summary>A limb piece from z = 0 to z = 1, stretched to the joint gap each frame; a forearm is a piston.</summary>
-        static ShapeBuilder BuildSegment(float w, float h, int shade, bool piston)
-        {
-            var sb = new ShapeBuilder();
-            sb.Box(new Vector3(0f, 0f, 0.5f), new Vector3(w, h, 1f), shade);
-            if (piston) sb.Box(new Vector3(0f, h * 0.5f + 0.012f, 0.5f), new Vector3(w * 0.35f, 0.024f, 0.9f), 2, 3);
             return sb;
         }
 
@@ -610,9 +608,9 @@ namespace ServoBout
             // The loaded hand glows: the stance is telling you which punch is ready.
             if (Loaded(s) && f.S == FS.Idle && !Down) glow = Mathf.Max(glow, 0.25f + 0.2f * Mathf.Sin(Time.time * 9f));
             float tint = 1f + f.Flash + glow;
-            Tinter.Set(f.R, tint);
-            Tinter.Set(f.RFore, 1f + f.Flash * 0.5f);
-            Tinter.Set(f.RUpper, 1f);
+            f.R.Tint = tint;
+            f.RFore.Tint = 1f + f.Flash * 0.5f;
+            f.RUpper.Tint = 1f;
         }
 
         static Vector3 Bezier(Vector3 a, Vector3 c, Vector3 b, float u)
@@ -729,7 +727,7 @@ namespace ServoBout
             // The loaded hand sits cocked back: the rear when coiled, the lead when wound the other way.
             float cock = s == 1 ? Mathf.Max(0f, coil) : Mathf.Max(0f, -coil);
             rot = Quaternion.Euler(-14f, -sx * (12f + cock * 10f), 0f);
-            return new Vector3(sx * (0.3f + cock * 0.04f), -0.3f + bob - cock * 0.02f, 0.7f - cock * 0.12f);
+            return new Vector3(sx * (0.32f + cock * 0.04f), -0.34f + bob - cock * 0.02f, 0.7f - cock * 0.12f);
         }
 
         Vector3 PunchTargetLocal(int s, PunchType t)
@@ -770,7 +768,7 @@ namespace ServoBout
             // The chest plate sits at the bottom of the view and turns against the head with the coil.
             chest.localPosition = new Vector3(-coil * 0.04f, -0.285f, 0.42f);
             chest.localRotation = Quaternion.Euler(-8f, -coil * 12f, lean * 7f);
-            Tinter.Set(chestR, 1f);
+            chestR.Tint = 1f;
         }
     }
 }

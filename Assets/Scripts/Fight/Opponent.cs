@@ -55,7 +55,7 @@ namespace ServoBout
         {
             public GameObject Go;
             public Transform T;
-            public MeshRenderer R;
+            public SpritePart S;
             public PartSpec Spec;
             public float FloorY;
             public int Mode;                // 0 attached, 1 free (physics), 2 blending back
@@ -70,11 +70,12 @@ namespace ServoBout
         }
 
         readonly List<Part> parts = new List<Part>();
-        readonly Vector3[] apos = new Vector3[12];
-        readonly Quaternion[] arot = new Quaternion[12];
+        const int Anchors = (int)Anchor.Neck + 1;
+        readonly Vector3[] apos = new Vector3[Anchors];
+        readonly Quaternion[] arot = new Quaternion[Anchors];
         readonly Vector3[] fist = new Vector3[2];
         readonly Vector3[] elbow = new Vector3[2];
-        readonly float[] flash = new float[12];
+        readonly float[] flash = new float[Anchors];
         Vector3 kickHead, kickHeadVel, kickTorso, kickTorsoVel;
         float lean, twist, slipX, slipTarget, slipLeft, lidLift;
         float guardTimer, attackTimer, adaptTimer, ventTimer, hitWindow, recoverLen, staggerLen;
@@ -101,7 +102,6 @@ namespace ServoBout
         {
             foreach (Part p in parts)
             {
-                Destroy(p.Go.GetComponent<MeshFilter>().sharedMesh);
                 Destroy(p.Go);
             }
             parts.Clear();
@@ -126,19 +126,27 @@ namespace ServoBout
             hitsInWindow = 0;
             slipLeft = 0f;
 
+            var bake = System.Diagnostics.Stopwatch.StartNew();
             foreach (PartSpec spec in def.Parts)
             {
                 if (spec.Segment && !def.Frame.Arms) continue;
-                GameObject go = spec.Shape.Make(def.Name + "-" + spec.Anchor + (spec.Tag != null ? "-" + spec.Tag : ""), transform);
-                var mf = go.GetComponent<MeshFilter>();
+                // Every part is a sprite in 3D space (RSB-T11): a sheet baked from its found-object design, or a
+                // limb strip stretched between two joints.
+                var go = new GameObject(def.Name + "-" + spec.Anchor + (spec.Tag != null ? "-" + spec.Tag : ""));
+                go.transform.SetParent(transform, false);
+                bool fistPart = spec.Anchor == Anchor.Fist0 || spec.Anchor == Anchor.Fist1;
+                SpritePart sp = spec.Segment
+                    ? SpritePart.AddStrip(go, spec.SegW, spec.SegShade, spec.SegRibbed, 110f)
+                    : SpritePart.AddSheet(go, SpriteBaker.Bake(spec.Shape, go.name, fistPart ? 170f : spec.Anchor == Anchor.Head ? 130f : 100f));
                 var p = new Part
                 {
-                    Go = go, T = go.transform, R = go.GetComponent<MeshRenderer>(), Spec = spec,
-                    FloorY = Mathf.Max(0.03f, Mathf.Min(mf.sharedMesh.bounds.extents.y, 0.18f))
+                    Go = go, T = go.transform, S = sp, Spec = spec,
+                    FloorY = spec.Segment ? spec.SegW * 0.5f : Mathf.Max(0.03f, Mathf.Min(spec.Shape.Bounds.extents.y, 0.18f))
                 };
                 parts.Add(p);
                 go.SetActive(false);
             }
+            Debug.Log("[ServoBout] sprites " + def.Name + ": " + parts.Count + " parts baked in " + bake.ElapsedMilliseconds + " ms");
             ComputeRig(0f, true);
             SetState(St.Offstage);
         }
@@ -609,7 +617,7 @@ namespace ServoBout
             if (State == St.Windup)
             {
                 float sx = Sx(Current.Side);
-                twistTarget = Current.Kind == AttackKind.Hook ? sx * 22f : sx * 12f;
+                twistTarget = Current.Kind == AttackKind.Hook ? sx * 34f : sx * 14f;   // wide enough to turn the sprites a frame or two
                 leanTarget = Current.Kind == AttackKind.Upper ? 10f : -4f;
             }
             else if (State == St.Strike)
@@ -636,6 +644,7 @@ namespace ServoBout
             Set(Anchor.Pelvis, pelvis, pelvisRot);
             Set(Anchor.Torso, torso, torsoRot);
             Set(Anchor.Head, head, headRot);
+            Set(Anchor.Neck, Vector3.Lerp(torso, head, 0.6f), Quaternion.Slerp(torsoRot, headRot, 0.5f));
             for (int s = 0; s < 2; s++)
             {
                 float sx = Sx(s);
@@ -824,7 +833,7 @@ namespace ServoBout
                 float tint = 1f + flash[(int)p.Spec.Anchor];
                 if (flicker > 0f && p.Spec.Anchor == Anchor.Fist0 + Current.Side) tint += flicker;
                 if (p.Spec.Tag == "plate" && PlateOn) tint += flash[(int)Anchor.Head] * 0.5f;
-                Tinter.Set(p.R, tint);
+                p.S.Tint = tint;
             }
         }
 

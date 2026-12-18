@@ -20,6 +20,7 @@ namespace ServoBout.EditorTools
         const string PipelinePath = "Assets/Settings/ServoBoutURP.asset";
         const string RendererPath = "Assets/Settings/ServoBoutURP_Renderer.asset";
         const string MaterialPath = "Assets/Resources/Materials/servo-shade-00.mat";
+        const string SpriteMaterialPath = "Assets/Resources/Materials/servo-sprite-00.mat";
 
         [MenuItem("ServoBout/Setup Project")]
         public static void Setup()
@@ -83,11 +84,17 @@ namespace ServoBout.EditorTools
 
         static void EnsureMaterial()
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(MaterialPath));
-            if (AssetDatabase.LoadAssetAtPath<Material>(MaterialPath) != null) return;
-            Shader shader = Shader.Find("ServoBout/Shade");
-            if (shader == null) { Debug.LogError("[ServoBout] shader ServoBout/Shade missing"); return; }
-            AssetDatabase.CreateAsset(new Material(shader), MaterialPath);
+            EnsureMaterial(MaterialPath, "ServoBout/Shade");
+            EnsureMaterial(SpriteMaterialPath, "ServoBout/Sprite");   // RSB-T11: the boxers' sprite parts
+        }
+
+        static void EnsureMaterial(string path, string shaderName)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) { Debug.LogError("[ServoBout] shader " + shaderName + " missing"); return; }
+            AssetDatabase.CreateAsset(new Material(shader), path);
         }
 
         static void EnsureScene()
