@@ -361,10 +361,15 @@ namespace ServoBout
                 if (p.Spec.Tag != "plate") continue;
                 Free(p, new Vector3(Random.Range(-0.6f, 0.6f), 1.5f, -1.4f), new Vector3(8f, 2f, 3f));
                 p.Lost = true;
+                // It stays on the canvas where it fell: out of the robot's frame, which turns and walks on without it.
+                p.T.SetParent(transform.parent, true);
+                p.Vel = transform.rotation * p.Vel;
+                p.Pos = p.T.localPosition;
+                p.Rot = p.T.localRotation;
             }
             AudioHub.I.Play(Sfx.Armor, 1f, 0.7f);
             AudioHub.I.Play(Sfx.Crash, 0.7f, 1.3f);
-            if (Effects.I != null) Effects.I.Burst(HeadPos + new Vector3(0, 0, -0.3f), 40, 4f);
+            if (Effects.I != null) Effects.I.Burst(transform.TransformPoint(apos[(int)Anchor.Head] + new Vector3(0, 0, -0.3f)), 40, 4f);
             Hud.Callout("PLATE CRACKED!");
             Stagger(0.8f);
         }
