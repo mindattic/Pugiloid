@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ServoBout
 {
@@ -35,6 +36,10 @@ namespace ServoBout
         string shotsDir, galleryDir;
         bool autoplayFlag;
         int demoIndex;
+        bool tour;          // --tour: the bot fights real bouts down the roster for filming; Esc or the pad's Start or Select quits
+        int tourBouts;
+        const int TourBoutsPerLoop = 3;
+        const float TourTitleSeconds = 6f, TourLadderSeconds = 3f, TourRetrySeconds = 4f;
 
         void Awake()
         {
@@ -47,6 +52,7 @@ namespace ServoBout
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-autoplay") autoplayFlag = true;
+                if (args[i] == "--tour") tour = true;
                 if (args[i] == "-shots" && i + 1 < args.Length) shotsDir = args[i + 1];
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
@@ -121,12 +127,13 @@ namespace ServoBout
             Effects.I.Clear();
             AudioHub.I.PlayMusic(3);
             AudioHub.I.Crowd(0.2f);
+            AudioHub.I.Play(Sfx.Advance);
             SetMode(Mode.Ladder);
         }
 
         void StartBout()
         {
-            PlayerRig.I.Autoplay = autoplayFlag || SelfTest;
+            PlayerRig.I.Autoplay = autoplayFlag || SelfTest || tour;
             PlayerRig.I.Bot.Passive = false;
             PlayerRig.I.Bot.Skill = 0.9f;
             Effects.I.Clear();
@@ -136,6 +143,14 @@ namespace ServoBout
 
         void OnBoutDone(bool won)
         {
+            if (tour)
+            {
+                tourBouts++;
+                Current = (Current + 1) % Roster.All.Length;
+                if (won) TourNext();
+                else SetMode(Mode.Retry);
+                return;
+            }
             if (won)
             {
                 Wins++;
@@ -183,13 +198,14 @@ namespace ServoBout
         void Update()
         {
             ModeTime += Time.unscaledDeltaTime;
+            if (tour && !SelfTest && galleryDir == null) { TourUpdate(); return; }
             GameInput gi = GameInput.I;
             if (gi == null) return;
 
-            if (gi.ToggleSound) { AudioHub.I.ToggleMute(); BuildMenu(); }
-            if (gi.ToggleScanlines) { Scanlines = !Scanlines; PlayerPrefs.SetInt(ScanKey, Scanlines ? 1 : 0); }
-            if (gi.TogglePixel) PixelView.I.Toggle();
-            if (gi.ToggleFullscreen) Screen.fullScreen = !Screen.fullScreen;
+            if (gi.ToggleSound) { AudioHub.I.ToggleMute(); BuildMenu(); AudioHub.I.Play(Sfx.Select); }
+            if (gi.ToggleScanlines) { Scanlines = !Scanlines; PlayerPrefs.SetInt(ScanKey, Scanlines ? 1 : 0); AudioHub.I.Play(Sfx.Select); }
+            if (gi.TogglePixel) { PixelView.I.Toggle(); AudioHub.I.Play(Sfx.Select); }
+            if (gi.ToggleFullscreen) { Screen.fullScreen = !Screen.fullScreen; AudioHub.I.Play(Sfx.Select); }
             if (SelfTest || galleryDir != null) return;
 
             switch (State)
@@ -199,11 +215,11 @@ namespace ServoBout
                     if (gi.Confirm) Choose(Menu);
                     break;
                 case Mode.Controls:
-                    if (gi.Confirm || gi.Back) SetMode(Mode.Title);
+                    if (gi.Confirm || gi.Back) { SetMode(Mode.Title); AudioHub.I.Play(Sfx.Back); }
                     break;
                 case Mode.Ladder:
                     if (ModeTime > 0.3f && gi.Confirm) StartBout();
-                    else if (gi.Back) ToTitle();
+                    else if (gi.Back) { ToTitle(); AudioHub.I.Play(Sfx.Back); }
                     break;
                 case Mode.Bout:
                     if (Paused)
@@ -211,7 +227,7 @@ namespace ServoBout
                         MenuNav(gi);
                         // Pause first: the pad's Start is both Pause and Confirm, and pressing it to resume must not
                         // pick whatever item is highlighted (RETIRE TO TITLE would abandon the bout).
-                        if (gi.Pause || gi.Back) SetPaused(false);
+                        if (gi.Pause || gi.Back) { SetPaused(false); AudioHub.I.Play(Sfx.Back); }
                         else if (gi.Confirm) Choose(Menu);
                     }
                     else if (gi.Pause && Match.I.Phase != Match.Ph.Result) { SetPaused(true); AudioHub.I.Play(Sfx.Select); }
@@ -224,6 +240,47 @@ namespace ServoBout
                     if (ModeTime > 2f && gi.Confirm) ToTitle();
                     break;
             }
+        }
+
+        /// <summary>
+        /// --tour: the title with its demo bout, then the ladder and a real bout (sound, crowd, the bot on the same
+        /// pilot input a player uses) against each boxer down the roster in turn; after TourBoutsPerLoop bouts, the
+        /// title again. Nothing it does is saved to the record or the best times. Esc, or the pad's Start or Select, quits.
+        /// </summary>
+        void TourUpdate()
+        {
+            Keyboard kb = Keyboard.current;
+            Gamepad pad = Gamepad.current;
+            if ((kb != null && kb.escapeKey.wasPressedThisFrame) ||
+                (pad != null && (pad.startButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame)))
+            {
+                Debug.Log("[ServoBout] tour stopped by a key press");
+                Application.Quit();
+                return;
+            }
+
+            switch (State)
+            {
+                case Mode.Title:
+                    if (ModeTime > TourTitleSeconds) TourNext();
+                    break;
+                case Mode.Ladder:
+                    if (ModeTime > TourLadderSeconds) StartBout();
+                    break;
+                case Mode.Retry:
+                    if (ModeTime > TourRetrySeconds) TourNext();
+                    break;
+            }
+        }
+
+        void TourNext()
+        {
+            if (tourBouts >= TourBoutsPerLoop)
+            {
+                tourBouts = 0;
+                ToTitle();
+            }
+            else ToLadder();
         }
 
         void MenuNav(GameInput gi)

@@ -299,8 +299,10 @@ namespace ServoBout
         void TakeHit(float dmg, Attack a)
         {
             TakenHits++;
+            bool wasHealthy = Hp > MaxHp * 0.25f;
             Hp = Mathf.Max(0f, Hp - dmg);
             AudioHub.I.Play(Sfx.Hurt);
+            if (wasHealthy && Hp > 0f && Hp <= MaxHp * 0.25f) AudioHub.I.Play(Sfx.Danger, 0.8f);
             Juice.I.Shake(0.09f + dmg * 0.004f);
             Juice.I.Flash(0.55f);
             Juice.I.HitStop(0.07f);

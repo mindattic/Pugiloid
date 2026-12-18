@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ServoBout
 {
-    public enum Sfx { Whoosh, Hit, HeavyHit, Block, Armor, Chirp, Bell, Count, Clink, Crash, Rush, Dodge, Ready, Select, Fanfare, Lose, Hurt, Cheer }
+    public enum Sfx { Whoosh, Hit, HeavyHit, Block, Armor, Chirp, Bell, Count, Clink, Crash, Rush, Dodge, Ready, Select, Fanfare, Lose, Hurt, Cheer, Back, Danger, Advance }
 
     /// <summary>
     /// Every sound is synthesized at start-up (RSB-T2) in a piezo-buzzer spirit: square waves, noise and short
@@ -227,6 +227,9 @@ namespace ServoBout
             clips[Sfx.Select] = Clip("select", Arp(new[] { 0, 12 }, 0.04f, 880f, 0.1f));
             clips[Sfx.Fanfare] = Clip("fanfare", Arp(new[] { 0, 4, 7, 12, 7, 12, 16, 19, 24, 24, 24 }, 0.1f, 392f, 0.13f));
             clips[Sfx.Lose] = Clip("lose", Arp(new[] { 12, 11, 7, 6, 3, 0, 0 }, 0.16f, 330f, 0.13f));
+            clips[Sfx.Back] = Clip("back", Arp(new[] { 12, 0 }, 0.04f, 880f, 0.1f));
+            clips[Sfx.Danger] = Clip("danger", Arp(new[] { 7, 0, 7, 0 }, 0.07f, 988f, 0.09f));
+            clips[Sfx.Advance] = Clip("advance", Arp(new[] { 0, 5, 9, 12 }, 0.06f, 523f, 0.11f));
 
             // Cheer: a burst of crowd noise with a rising swell.
             b = Buffer(1.4f); lp = 0;
