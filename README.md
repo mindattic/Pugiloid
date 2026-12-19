@@ -1,5 +1,9 @@
 # ServoBout
 
+<!-- mindattic:showcase -->
+**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/retro-servobout/)**
+<!-- /mindattic:showcase -->
+
 An original first-person robot-boxing game made in Unity 7. You pilot a fighting frame by remote,
 and its two gauntlets sit in front of you, each worked by its own keys. Across the ring, every
 opponent is stacked together from separate pieces of salvaged equipment into a rough humanoid:
