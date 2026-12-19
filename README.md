@@ -1,7 +1,7 @@
 # ServoBout
 
 <!-- mindattic:showcase -->
-**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/retro-servobout/)**
+[![Retro.ServoBout tour](https://mindattic.com/projects/retro-servobout/shots/retro-servobout-shot-00.jpg)](https://mindattic.com/projects/retro-servobout/)
 <!-- /mindattic:showcase -->
 
 An original first-person robot-boxing game made in Unity 7. You pilot a fighting frame by remote,
