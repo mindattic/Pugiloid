@@ -13,6 +13,59 @@ namespace Pugiloid
         public bool Landed => Result == PunchResult.Hit || Result == PunchResult.Counter || Result == PunchResult.Opening;
     }
 
+    /// <summary>
+    /// A run of landed punches (RSB-T18), each within reach of the last: what it adds to the next one, and what it could
+    /// be on the way to spelling.
+    /// </summary>
+    public sealed class ComboRun
+    {
+        const float Window = 1.1f, Step = 0.08f;
+        const int Cap = 6;
+        readonly List<int> landed = new List<int>();
+        float left;
+
+        /// <summary>Punches landed in a row.</summary>
+        public int Count { get; private set; }
+        /// <summary>What the run adds to the next punch on that balance (0.32 = +32%).</summary>
+        public float Bonus(float balance) => Step * Num.Min(Count, Cap) * balance;
+        public Combination Finishing(int code) => Combos.Finishing(landed, code);
+
+        public void End()
+        {
+            Count = 0;
+            left = 0f;
+            landed.Clear();
+        }
+
+        public void Tick(float dt)
+        {
+            if (left <= 0f) return;
+            left -= dt;
+            if (left <= 0f) End();
+        }
+
+        /// <summary>Another punch is on its way: the run waits for it.</summary>
+        public void Hold()
+        {
+            if (Count > 0) left = Window;
+        }
+
+        public void Landed(int code)
+        {
+            Count++;
+            left = Window;
+            landed.Add(code);
+        }
+
+        /// <summary>Ducked or rolled under: a step of the combination, once between punches, and it holds the run open.</summary>
+        public void WentUnder()
+        {
+            if (landed.Count == 0 || landed[landed.Count - 1] == Combos.Under) return;
+            landed.Add(Combos.Under);
+            Hold();
+        }
+    }
+
     public sealed class Combination
     {
         public readonly string Name;

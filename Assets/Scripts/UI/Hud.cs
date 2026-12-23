@@ -379,7 +379,7 @@ namespace Pugiloid
             float lw = 230f;
             var at = new Rect(onLeft ? x - 88f - lw : x + 88f, y - 26f, lw, 54f);
             TextAnchor to = onLeft ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            Ui.Text(new Rect(at.x, at.y, lw, 32f), Openings.Keys(s), 28, Pal.Bright, to);
+            Ui.Text(new Rect(at.x, at.y, lw, 32f), OpeningKeys.Of(s), 28, Pal.Bright, to);
             Ui.Text(new Rect(at.x, at.y + 30f, lw, 22f), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax, 20, Pal.Bright, to);
         }
 

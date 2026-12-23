@@ -4,15 +4,6 @@ using UnityEngine;
 
 namespace Pugiloid
 {
-    /// <summary>Where a part rides. 0 = the screen-left side of the robot, 1 = screen-right.</summary>
-    public enum Anchor
-    {
-        Pelvis, Waist, Torso, Neck, Head, Shoulder0, Shoulder1, Bicep0, Bicep1, Tricep0, Tricep1, Fore0, Fore1, Fist0, Fist1,
-        Thigh0, Thigh1, Knee0, Knee1, Shin0, Shin1, Ankle0, Ankle1, Foot0, Foot1
-    }
-
-    public enum AttackKind { Jab, Hook, Upper, Body }
-
     /// <summary>One separately built piece of a robot.</summary>
     public sealed class PartSpec
     {

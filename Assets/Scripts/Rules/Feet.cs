@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace Pugiloid
 {
     /// <summary>
@@ -27,7 +25,8 @@ namespace Pugiloid
         /// <summary>The average of the last four turns: -1 all to the left .. 0 centred .. +1 all to the right.</summary>
         public float Average { get; private set; }
         /// <summary>1 perfectly balanced .. 0 no base at all.</summary>
-        public float Balance => Mathf.Clamp01(1f - Mathf.Max(0f, Mathf.Abs(Average) - Slack * Forgiveness) / (Span * Forgiveness)) * (1f - shaken);
+        public float Balance => Num.Clamp01(1f - Num.Max(0f, Num.Abs(Average) - Slack * Forgiveness) / (Span * Forgiveness)) * (1f - shaken);
+        public bool OffBalance => Balance < 0.35f;
         /// <summary>The last turn is finished and the next punch has something to push from.</summary>
         public bool Planted => pivotLeft <= 0f;
         /// <summary>How far each foot is turned, for the HUD: -1 left .. +1 right.</summary>
@@ -52,7 +51,7 @@ namespace Pugiloid
             float turn = TurnOf(side, t);
             turns[next] = turn;
             next = (next + 1) % Window;
-            pivotLeft = (0.12f + 0.1f * Mathf.Abs(turn)) / Quickness;
+            pivotLeft = (0.12f + 0.1f * Num.Abs(turn)) / Quickness;
             // The punching side's foot does the pivoting; the other gives a little.
             yawTarget[side] = turn;
             yawTarget[1 - side] = turn * 0.25f;
@@ -67,7 +66,7 @@ namespace Pugiloid
         public void Slip(float dir, bool under)
         {
             float to = Average + dir * (under ? 0.3f : 0.15f);
-            if (Average * dir >= 0f) to = dir * Mathf.Max(Mathf.Abs(Average), Mathf.Min(Mathf.Abs(to), 0.25f));
+            if (Average * dir >= 0f) to = dir * Num.Max(Num.Abs(Average), Num.Min(Num.Abs(to), 0.25f));
             float add = to - Average;
             for (int i = 0; i < Window; i++) turns[i] += add;
             yawTarget[0] = yawTarget[1] = dir * (under ? 0.6f : 0.35f);
@@ -78,25 +77,25 @@ namespace Pugiloid
         public void Plant()
         {
             for (int i = 0; i < Window; i++) turns[i] *= 0.3f;
-            pivotLeft = Mathf.Min(pivotLeft, 0.05f);
+            pivotLeft = Num.Min(pivotLeft, 0.05f);
             shaken *= 0.5f;
             Measure();
         }
 
         /// <summary>Knocks the base about: a hit taken, or punches hammered faster than the feet can follow.</summary>
-        public void Shake(float amount) => shaken = Mathf.Min(0.6f, shaken + amount / Forgiveness);
+        public void Shake(float amount) => shaken = Num.Min(0.6f, shaken + amount / Forgiveness);
 
         /// <summary>Between punches the feet settle back to centre, quicker when stepping.</summary>
         public void Tick(float dt, bool stepping)
         {
             if (pivotLeft > 0f) pivotLeft -= dt;
-            shaken = Mathf.MoveTowards(shaken, 0f, dt * 0.5f);
-            float keep = Mathf.Exp(-dt * (stepping ? 1.2f : 0.4f));
+            shaken = Num.MoveTowards(shaken, 0f, dt * 0.5f);
+            float keep = Num.Exp(-dt * (stepping ? 1.2f : 0.4f));
             for (int i = 0; i < Window; i++) turns[i] *= keep;
             for (int s = 0; s < 2; s++)
             {
-                if (Planted) yawTarget[s] = Mathf.MoveTowards(yawTarget[s], 0f, dt * 1.5f);
-                yaw[s] = Mathf.Lerp(yaw[s], yawTarget[s], 1f - Mathf.Exp(-dt * 22f));
+                if (Planted) yawTarget[s] = Num.MoveTowards(yawTarget[s], 0f, dt * 1.5f);
+                yaw[s] = Num.Lerp(yaw[s], yawTarget[s], 1f - Num.Exp(-dt * 22f));
             }
             Measure();
         }

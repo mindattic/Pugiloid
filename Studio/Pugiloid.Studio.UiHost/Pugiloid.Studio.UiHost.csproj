@@ -23,6 +23,7 @@
     <Compile Include="..\..\Assets\Scripts\Fight\Roster.cs" Link="Game\Roster.cs" />
     <Compile Include="..\..\Assets\Scripts\Fight\Rigging.cs" Link="Game\Rigging.cs" />
     <Compile Include="..\..\Assets\Scripts\Fight\Workshop.cs" Link="Game\Workshop.cs" />
+    <Compile Include="..\..\Assets\Scripts\Rules\*.cs" LinkBase="Game\Rules" />
   </ItemGroup>
 
   <!-- Where the game's own build lands, for a Studio that runs from somewhere else. -->

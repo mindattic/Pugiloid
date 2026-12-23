@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace Pugiloid
 {
     /// <summary>
@@ -29,7 +27,7 @@ namespace Pugiloid
         {
             Top = Max * charge;
             thrift = 0.5f + 0.5f * charge;
-            Level = Mathf.Min(Level, Top);
+            Level = Num.Min(Level, Top);
         }
 
         public void Reset()
@@ -44,15 +42,15 @@ namespace Pugiloid
         /// </summary>
         public float Spend(float cost, float balance = 1f)
         {
-            cost *= (1.6f - 0.6f * Mathf.Clamp01(balance)) / thrift;
-            float behind = Level >= cost ? 1f : Mathf.Lerp(0.35f, 1f, Level / cost);
-            Level = Mathf.Max(0f, Level - cost);
+            cost *= (1.6f - 0.6f * Num.Clamp01(balance)) / thrift;
+            float behind = Level >= cost ? 1f : Num.Lerp(0.35f, 1f, Level / cost);
+            Level = Num.Max(0f, Level - cost);
             idle = 0f;
             return behind;
         }
 
-        public void Gain(float amount) => Level = Mathf.Min(Top, Level + amount);
-        public void Drain(float amount) => Level = Mathf.Max(0f, Level - amount);
+        public void Gain(float amount) => Level = Num.Min(Top, Level + amount);
+        public void Drain(float amount) => Level = Num.Max(0f, Level - amount);
 
         public void Tick(float dt, bool guarding)
         {

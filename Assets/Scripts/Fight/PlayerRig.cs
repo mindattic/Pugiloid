@@ -30,10 +30,8 @@ namespace Pugiloid
         /// <summary>The head's starting point, facing the opponent at the centre of the ring.</summary>
         public static readonly Vector3 CamBase = new Vector3(0f, 1.72f, -2.7f);
 
-        const float CoilRest = 0.2f, WeightRest = -0.1f, RollTime = 0.3f, StepSpeed = 1.6f;
-        const float ComboWindow = 1.1f, ComboStep = 0.08f, QueueTime = 0.3f;
-        const int ComboCap = 6;
-        public const float CloseRange = 2.4f, LongRange = 2.98f;
+        const float QueueTime = 0.3f;
+        public const float CloseRange = Punches.Close, LongRange = Punches.Long;
 
         public Camera Cam { get; private set; }
         public float Hp { get; private set; } = 100f;
@@ -65,10 +63,10 @@ namespace Pugiloid
         float daze;
         public float Balance => Feet.Balance;
         /// <summary>Punches landed in a row, each within reach of the last.</summary>
-        public int Combo { get; private set; }
+        public int Combo => run.Count;
         public int BestCombo { get; private set; }
         /// <summary>What the combo adds to the next punch at the balance held now (0.32 = +32%).</summary>
-        public float ComboBonus => ComboStep * Mathf.Min(Combo, ComboCap) * Balance;
+        public float ComboBonus => run.Bonus(Balance);
         /// <summary>The balance held over every punch thrown this bout.</summary>
         public float AverageBalance => balanceCount > 0 ? balanceSum / balanceCount : 1f;
         /// <summary>The gym keeps the Rush meter out of its lessons.</summary>
@@ -77,18 +75,16 @@ namespace Pugiloid
         public event Action<PunchReport> Punched;
 
         /// <summary>-1 lead (left) hand loaded .. +1 rear (right) hand loaded.</summary>
-        public float Coil => coil;
+        public float Coil => body.Coil;
         /// <summary>-1 back on the rear foot .. +1 forward over the lead foot.</summary>
-        public float Weight => weight;
-        public float Lean => lean;
-        public bool OffBalance => Balance < 0.35f;
-        public bool Loaded(int side) => side == 1 ? coil > 0.55f : coil < -0.55f;
-        public bool Ducking => DuckAmount > 0.6f;
+        public float Weight => body.Weight;
+        public float Lean => sway.Lean;
+        public bool OffBalance => Feet.OffBalance;
+        public bool Loaded(int side) => body.Loaded(side);
+        public bool Ducking => sway.Ducking;
         /// <summary>Slipped off the line: the head is well out to one side (and not mid-roll, which counts as ducking).</summary>
-        public bool Evading => Mathf.Abs(lean) > 0.55f && RollDip < 0.6f;
-        public float DuckAmount => Mathf.Max(duck, RollDip);
-        /// <summary>A roll dips under and comes back up: deepest halfway across.</summary>
-        float RollDip => rollT > 0f ? Mathf.Sin((1f - rollT / RollTime) * Mathf.PI) : 0f;
+        public bool Evading => sway.Evading;
+        public float DuckAmount => sway.DuckAmount;
         /// <summary>The head's resting point in the world (no lean, crouch or knock): where a punch is aimed.</summary>
         public Vector3 HeadBase => stance;
         public float Range => Opponent.I != null ? Flat(Opponent.I.transform.position - stance).magnitude : 2.7f;
@@ -118,16 +114,18 @@ namespace Pugiloid
 
         readonly Fist[] fists = new Fist[2];
         Vector3 stance = CamBase;
-        float duck, tall, lean, leanDir, leanMin, rollT, rollDir;
-        float coil = CoilRest, weight = WeightRest, measure, stepPhase;
+        // The rules every fighter shares (RSB-T42): the coil and weight, the leans and the run of landed punches.
+        readonly Stance body = new Stance();
+        readonly Sway sway = new Sway();
+        readonly ComboRun run = new ComboRun();
+        float stepPhase;
         float stun, kickZ, kickZVel, downBlend;
         int rushLeft;
         bool rushOn;
         PunchType rushType;
         float rushNext;
         int rushSide;
-        readonly List<int> landedRun = new List<int>();
-        float comboLeft, balanceSum;
+        float balanceSum;
         int balanceCount, queuedSide;
         PunchType queuedType;
         float queueLeft;
@@ -250,20 +248,12 @@ namespace Pugiloid
         public void ResetPosition()
         {
             stance = CamBase;
-            coil = CoilRest;
-            weight = WeightRest;
-            lean = leanDir = leanMin = rollT = duck = tall = measure = 0f;
+            body.Reset();
+            sway.Reset();
             for (int s = 0; s < 2; s++) fists[s].S = FS.Idle;
             Feet.Reset();
-            EndCombo();
+            run.End();
             queueLeft = 0f;
-        }
-
-        void EndCombo()
-        {
-            Combo = 0;
-            comboLeft = 0f;
-            landedRun.Clear();
         }
 
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
@@ -273,9 +263,8 @@ namespace Pugiloid
             Down = true;
             rushLeft = 0;
             rushOn = false;
-            rollT = 0f;
-            leanDir = 0f;
-            EndCombo();
+            sway.LetGo();
+            run.End();
             queueLeft = 0f;
             Juice.I.Shake(0.12f);
             Juice.I.Rumble(1f, 0.6f, 0.6f);
@@ -307,41 +296,21 @@ namespace Pugiloid
 
         // ---------------------------------------------------------------- incoming
 
-        /// <summary>Their reach for each punch: past it, the punch falls short.</summary>
-        static float TheirReach(AttackKind k) => k == AttackKind.Jab ? 3.3f : k == AttackKind.Upper ? 2.88f : 2.95f;
-
         /// <param name="aimedAt">Where the punch was aimed when it was thrown: stepping well off that line dodges it.</param>
         public DefenseResult ResolveIncoming(Attack a, Vector3 aimedAt)
         {
             if (Down) return DefenseResult.Evaded;
             if (a.Move != null) return ResolveSpecial(a, aimedAt);
-            if (Range > TheirReach(a.Kind)) return Evade("OUT OF REACH");
-            float off = Flat(stance - aimedAt).magnitude;
-            if (off > (a.Kind == AttackKind.Hook ? 0.75f : 0.42f)) return Evade("STEPPED OFF");
-
-            bool slipped = Evading, ducked = Ducking;
-            float mult = OffBalance ? 1.25f : 1f;
-            switch (a.Kind)
+            // What stops which punch is the same for everyone (RSB-T42).
+            var p = new Posture
             {
-                case AttackKind.Jab:
-                    if (slipped || ducked) return Evade();
-                    if (GuardHigh(a.Side)) return Block(a);
-                    break;
-                case AttackKind.Hook:
-                    if (ducked) return Evade(rollT > 0f ? "ROLLED UNDER" : "EVADE");
-                    if (GuardHigh(a.Side)) return Block(a);
-                    if (slipped) mult *= 1.2f;   // a hook follows a slip
-                    break;
-                case AttackKind.Upper:
-                    if (slipped) return Evade();
-                    if (ducked) mult *= 1.5f;
-                    else if (GuardHigh(0) && GuardHigh(1)) return Block(a);
-                    else if (GuardHigh(0) || GuardHigh(1)) mult *= 0.5f;
-                    break;
-                case AttackKind.Body:
-                    if (slipped) return Evade();
-                    if (GuardLow(a.Side)) return Block(a);
-                    break;
+                High0 = GuardHigh(0), High1 = GuardHigh(1), Low0 = GuardLow(0), Low1 = GuardLow(1),
+                Slipped = Evading, Ducked = Ducking, Rolling = sway.Rolling, OffBalance = OffBalance
+            };
+            switch (Defence.Judge(a.Kind, a.Side, p, Range, Punches.Reach(a.Kind), Flat(stance - aimedAt).magnitude, out float mult, out string how))
+            {
+                case DefenseResult.Evaded: return Evade(how);
+                case DefenseResult.Blocked: return Block(a);
             }
             TakeHit(a.Damage * mult, a);
             return DefenseResult.Hit;
@@ -368,22 +337,20 @@ namespace Pugiloid
                 case Answer.BlockLow: return GuardLow(0) && GuardLow(1);
                 case Answer.BlockLate: return high && Mathf.Max(fists[0].GuardFor, fists[1].GuardFor) < SpecialMove.Fresh;
                 case Answer.Lean: return Evading;
-                case Answer.LeanAway: return Evading && lean * Sx(a.Side) < 0f;      // away from the fist that's coming
+                case Answer.LeanAway: return Evading && Lean * Sx(a.Side) < 0f;      // away from the fist that's coming
                 case Answer.Duck: return Ducking;
                 case Answer.Step: return Flat(stance - aimedAt).magnitude > 0.42f || Range > a.Move.Reach;
                 default: return false;
             }
         }
 
-        /// <summary>A guard raised this late caught the punch on purpose: no chip, and a longer opening.</summary>
-        const float PerfectWindow = 0.24f;
         public bool Perfect { get; private set; }
 
         DefenseResult Evade(string text = "EVADE")
         {
             Perfect = false;
             Evades++;
-            AddRush(0.22f);
+            AddRush(Defence.RushEvade);
             Charge.Gain(Charge.Evaded);
             AudioHub.I.Play(Sfx.Dodge, 0.9f, 1.2f);
             Hud.Popup(text);
@@ -394,9 +361,9 @@ namespace Pugiloid
         DefenseResult Block(Attack a)
         {
             Blocks++;
-            Perfect = fists[a.Side].GuardFor < PerfectWindow;
-            if (!Perfect) Hp = Mathf.Max(1f, Hp - a.Damage * 0.12f / Stats.Armour);
-            AddRush(Perfect ? 0.2f : 0.14f);
+            Perfect = fists[a.Side].GuardFor < Defence.PerfectWindow;
+            if (!Perfect) Hp = Mathf.Max(1f, Hp - a.Damage * Defence.ChipThrough / Stats.Armour);
+            AddRush(Perfect ? Defence.RushPerfect : Defence.RushBlock);
             Charge.Gain(Perfect ? Charge.Perfect : Charge.Blocked);
             AudioHub.I.Play(Sfx.Block, 1f, Perfect ? 1.3f : 1f);
             if (Perfect) Hud.Popup("PERFECT BLOCK");
@@ -407,7 +374,7 @@ namespace Pugiloid
             if (Effects.I != null) Effects.I.Burst(fists[a.Side].T.position + Cam.transform.forward * 0.1f, 10, 2f);
             kickZVel -= 0.6f;
             // Catch and shoot: the free hand is cocked to answer.
-            coil = Mathf.Lerp(coil, a.Side == 0 ? 0.75f : -0.75f, 0.6f);
+            body.Caught(a.Side);
             return DefenseResult.Blocked;
         }
 
@@ -426,14 +393,14 @@ namespace Pugiloid
             Juice.I.Flash(0.55f);
             Juice.I.HitStop(0.07f);
             Juice.I.Rumble(0.9f, 0.5f, 0.25f);
-            EndCombo();
+            run.End();
             Feet.Shake(0.5f);
             queueLeft = 0f;
             kickZVel -= 2.2f;
-            stun = 0.35f;
+            stun = Defence.Rocked;
             rushLeft = 0;
             rushOn = false;
-            weight = Mathf.Lerp(weight, -0.3f, 0.5f);   // knocked back onto the heels
+            body.Rocked();
             if (Effects.I != null)
                 Effects.I.Burst(Cam.transform.position + Cam.transform.forward * 0.5f + Cam.transform.right * Sx(a.Side) * 0.12f, 24, 3f);
             if (Match.I != null) Match.I.Note(playerHit: dmg);
@@ -461,16 +428,12 @@ namespace Pugiloid
             if (stun > 0f) stun -= dt;
             daze = Mathf.MoveTowards(daze, 0f, dt * 0.09f * Stats.Clear);
             Charge.Tick(dt, fists[0].GuardHigh || fists[0].GuardLow || fists[1].GuardHigh || fists[1].GuardLow);
-            if (measure > 0f) measure -= dt;
+            body.Tick(dt);
 
             Footwork(inp, dt);
             Body(inp, dt);
             Feet.Tick(dt, !rushOn && inp.Move.sqrMagnitude > 0.04f);
-            if (comboLeft > 0f)
-            {
-                comboLeft -= dt;
-                if (comboLeft <= 0f) EndCombo();
-            }
+            run.Tick(dt);
             if (live && !rushOn) Queue(inp);
             else queueLeft = 0f;
 
@@ -515,7 +478,7 @@ namespace Pugiloid
             Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
             if (m.sqrMagnitude < 0.0025f || rushOn) return;
             Vector3 f = Facing(), right = new Vector3(f.z, 0f, -f.x);
-            float speed = StepSpeed * Stats.Speed * (OffBalance ? 0.6f : 1f) * (Ducking ? 0.5f : 1f);
+            float speed = Fighter.StepSpeed * Stats.Speed * (OffBalance ? 0.6f : 1f) * (Ducking ? 0.5f : 1f);
             stance += (right * m.x + f * m.y) * speed * dt;
             stance.x = Mathf.Clamp(stance.x, -2.6f, 2.6f);
             stance.z = Mathf.Clamp(stance.z, -3.3f, 2.4f);
@@ -526,70 +489,22 @@ namespace Pugiloid
                 if (d.magnitude < 1.9f) { d = d.normalized * 1.9f; stance = new Vector3(o.x + d.x, stance.y, o.z + d.z); }
             }
             stepPhase += dt * m.magnitude * 9f;
-            // A step forward carries the weight onto the lead foot; a step back sits it on the rear.
-            weight = Mathf.MoveTowards(weight, m.y * 0.35f, dt * 1.2f);
+            body.Step(m.y, dt);
         }
 
         /// <summary>Leans, rolls, crouch and the stance's drift back to rest.</summary>
         void Body(PilotInput inp, float dt)
         {
-            if (!rushOn && (inp.LeanLeft || inp.LeanRight))
+            Swayed did = sway.Tick(new SwayInput
             {
-                float d = inp.LeanLeft ? -1f : 1f;
-                if (lean * d < -0.4f)
-                {
-                    // Already leaned the other way: swing under to this side.
-                    rollT = RollTime;
-                    rollDir = d;
-                    AudioHub.I.Play(Sfx.Dodge, 0.75f, 0.8f);
-                }
-                else AudioHub.I.Play(Sfx.Dodge, 0.5f);
-                leanDir = d;
-                leanMin = 0.34f;
-                Feet.Slip(d, rollT > 0f);
-                if (rollT > 0f) WentUnder();
-            }
-            if (leanMin > 0f) leanMin -= dt;
-            bool held = leanDir < 0f ? inp.LeanLeftHeld : leanDir > 0f && inp.LeanRightHeld;
-            if (leanDir != 0f && leanMin <= 0f && !held) leanDir = 0f;
-            lean = Mathf.MoveTowards(lean, leanDir, dt * (rollT > 0f ? 7.5f : 7f) * (OffBalance ? 0.6f : 1f));
-            if (rollT > 0f)
-            {
-                rollT -= dt;
-                if (rollT <= 0f)
-                {
-                    // Out of the roll fully wound on the side it ends on, square on both feet.
-                    coil = rollDir;
-                    weight = 0f;
-                    AudioHub.I.Play(Sfx.Clink, 0.5f, 0.7f);
-                }
-            }
-
-            float crouch = Mathf.Max(inp.Duck ? 1f : 0f, Mathf.Clamp01(-inp.Height));
-            bool wasDown = duck > 0.6f;
-            duck = Mathf.MoveTowards(duck, rushOn ? 0f : crouch, dt * 9f);
-            if (!wasDown && duck > 0.6f) WentUnder();
-            tall = Mathf.MoveTowards(tall, Mathf.Clamp01(inp.Height), dt * 5f);
-
-            // The stance drifts home unless a lean or a weight shift holds it on a side.
-            if (rollT <= 0f)
-            {
-                float side = Mathf.Abs(lean) > 0.3f ? lean * 0.8f : 0f;
-                float w = Mathf.Clamp(inp.Weight, -1f, 1f);
-                if (Mathf.Abs(w) > 0.2f) side = Mathf.Clamp(side + w * 0.85f, -1f, 1f);
-                if (side != 0f) coil = Mathf.MoveTowards(coil, side, dt * 3f);
-                else coil = Mathf.MoveTowards(coil, CoilRest, dt * 0.7f);
-                if (Mathf.Abs(w) > 0.2f) weight = Mathf.MoveTowards(weight, -w * 0.5f, dt * 2f);
-                else if (inp.Move.sqrMagnitude < 0.0025f) weight = Mathf.MoveTowards(weight, WeightRest, dt * 0.45f);
-            }
-        }
-
-        /// <summary>Ducked or rolled under: a step of the combination, once between punches, and it holds the combo open.</summary>
-        void WentUnder()
-        {
-            if (landedRun.Count == 0 || landedRun[landedRun.Count - 1] == Combos.Under) return;
-            landedRun.Add(Combos.Under);
-            if (Combo > 0) comboLeft = ComboWindow;
+                LeanLeft = inp.LeanLeft, LeanRight = inp.LeanRight, LeanLeftHeld = inp.LeanLeftHeld, LeanRightHeld = inp.LeanRightHeld,
+                Crouch = Mathf.Max(inp.Duck ? 1f : 0f, Mathf.Clamp01(-inp.Height)), Tall = Mathf.Clamp01(inp.Height),
+                Push = inp.Weight, Stepping = inp.Move.sqrMagnitude >= 0.0025f
+            }, rushOn, body, Feet, dt);
+            if ((did & Swayed.Rolled) != 0) AudioHub.I.Play(Sfx.Dodge, 0.75f, 0.8f);
+            if ((did & Swayed.Leaned) != 0) AudioHub.I.Play(Sfx.Dodge, 0.5f);
+            if ((did & Swayed.RolledOut) != 0) AudioHub.I.Play(Sfx.Clink, 0.5f, 0.7f);
+            if ((did & Swayed.WentUnder) != 0) run.WentUnder();
         }
 
         // ---------------------------------------------------------------- punching
@@ -620,61 +535,14 @@ namespace Pugiloid
             else StartPunch(fists[s], s, t);
         }
 
-        /// <summary>How much of the body is behind this punch, from the stance it starts in (about 0.5 to 1.6).</summary>
-        float LoadFor(int s, PunchType t)
-        {
-            float load;
-            bool lead = s == 0;
-            switch (t)
-            {
-                case PunchType.Straight:
-                    load = lead ? 0.85f + 0.15f * (1f - Mathf.Abs(weight))
-                                : 0.5f + 0.9f * Mathf.Max(0f, coil) + 0.2f * Mathf.Max(0f, -weight) + (measure > 0f ? 0.25f : 0f);
-                    break;
-                case PunchType.Hook:
-                    load = lead ? 0.5f + 1.0f * Mathf.Max(0f, -coil) + 0.2f * Mathf.Max(0f, weight)
-                                : 0.5f + 0.8f * Mathf.Max(0f, coil) + 0.15f * Mathf.Max(0f, -weight);
-                    break;
-                default:
-                    load = lead ? 0.5f + 0.5f * DuckAmount + 0.5f * Mathf.Max(0f, -lean) + 0.3f * Mathf.Max(0f, -coil)
-                                : 0.5f + 0.5f * DuckAmount + 0.5f * Mathf.Max(0f, lean) + 0.3f * Mathf.Max(0f, coil);
-                    break;
-            }
-            return Mathf.Clamp(load, 0.4f, 1.7f);
-        }
-
-        /// <summary>Where the punch leaves the body: each one winds the next.</summary>
-        void Recoil(int s, PunchType t)
-        {
-            bool lead = s == 0;
-            switch (t)
-            {
-                case PunchType.Straight:
-                    if (lead) { coil = Mathf.Lerp(coil, 0.7f, 0.6f); weight = Mathf.Lerp(weight, 0.25f, 0.5f); measure = 0.7f; }
-                    else { coil = Mathf.Lerp(coil, -0.7f, 0.9f); weight = Mathf.Lerp(weight, 0.7f, 0.8f); }
-                    break;
-                case PunchType.Hook:
-                    if (lead) { coil = Mathf.Lerp(coil, 0.9f, 0.9f); weight = Mathf.Lerp(weight, -0.35f, 0.85f); }
-                    else { coil = Mathf.Lerp(coil, -0.75f, 0.9f); weight = Mathf.Lerp(weight, 0.35f, 0.6f); }
-                    break;
-                default:
-                    if (lead) { coil = Mathf.Lerp(coil, 0.5f, 0.7f); weight = Mathf.Lerp(weight, 0f, 0.5f); }
-                    else { coil = Mathf.Lerp(coil, -0.5f, 0.7f); weight = Mathf.Lerp(weight, 0.1f, 0.5f); }
-                    break;
-            }
-        }
-
-        static string Name(int s, PunchType t) =>
-            t == PunchType.Straight ? (s == 0 ? "JAB" : "CROSS") : t == PunchType.Hook ? (s == 0 ? "LEFT HOOK" : "RIGHT HOOK") : "UPPERCUT";
-
         void StartPunch(Fist f, int s, PunchType t)
         {
             f.S = FS.Out;
             f.T0 = 0f;
             f.Type = t;
-            f.Load = LoadFor(s, t);
+            f.Load = body.LoadFor(s, t, DuckAmount, Lean);
             f.Resolved = false;
-            Recoil(s, t);
+            body.Recoil(s, t);
             // The turn counts from this punch on: repeating a side costs the repeat, not the punch after it.
             Feet.Turn(s, t);
             f.Balance = Balance;
@@ -682,7 +550,7 @@ namespace Pugiloid
             f.Combo = Mathf.Lerp(0.7f, 1f, f.Balance) * (1f + ComboBonus) * f.Behind;
             balanceSum += f.Balance;
             balanceCount++;
-            if (Combo > 0) comboLeft = ComboWindow;
+            run.Hold();
             Thrown++;
             AudioHub.I.Play(Sfx.Whoosh, 0.5f + f.Load * 0.2f, t == PunchType.Straight ? 1.15f : t == PunchType.Hook ? 0.9f : 1f);
         }
@@ -690,7 +558,7 @@ namespace Pugiloid
         void StartRush(PunchType t, int side)
         {
             Rush = 0f;
-            EndCombo();
+            run.End();
             rushLeft = 10;
             rushOn = true;
             rushType = t;
@@ -722,7 +590,7 @@ namespace Pugiloid
         {
             bool rushing = rushOn;
             float outT = rushing ? 0.05f : f.Type == PunchType.Hook ? 0.11f : f.Type == PunchType.Upper ? 0.1f : s == 0 ? 0.075f : 0.09f;
-            float holdT = rushing ? 0.01f : 0.05f, backT = rushing ? 0.06f : 0.16f;
+            float holdT = rushing ? 0.01f : Punches.Hold, backT = rushing ? 0.06f : Punches.Back;
             if (!rushing) { outT /= Stats.Speed; holdT /= Stats.Speed; backT /= Stats.Speed; }
             Vector3 rest = RestPose(s, f.GuardHigh, f.GuardLow, out Quaternion restRot);
             if (stun > 0f) rest += new Vector3(Sx(s) * 0.05f, -0.12f, -0.05f);
@@ -857,20 +725,17 @@ namespace Pugiloid
             t.localScale = new Vector3(1f, Mathf.Max(0.05f, d.magnitude / ArmLen), 1f);
         }
 
-        static float OurReach(int s, PunchType t) =>
-            t == PunchType.Straight ? (s == 0 ? 3.3f : 3.15f) : t == PunchType.Hook ? 2.95f : 2.88f;
-
         void Resolve(int s, Fist f)
         {
             f.Resolved = true;
             Opponent op = Opponent.I;
             bool rush = rushOn;
             float range = Range;
-            float reach = OurReach(s, f.Type) + (f.Type == PunchType.Straight ? tall * 0.1f : 0f) + (rush ? 0.3f : 0f);
-            float baseDmg = f.Type == PunchType.Straight ? (s == 0 ? 3.4f : 5f) : f.Type == PunchType.Hook ? 4.8f : 4.6f;
-            float rangeMul = range < CloseRange ? (f.Type == PunchType.Straight ? 0.75f : 1.15f) : 1f;
+            float reach = Punches.Reach(s, f.Type) + (f.Type == PunchType.Straight ? sway.Tall * 0.1f : 0f) + (rush ? 0.3f : 0f);
+            float baseDmg = Punches.Damage(s, f.Type);
+            float rangeMul = Punches.RangeMul(range, f.Type);
             int code = Combos.Code(s, f.Type);
-            Combination combination = rush || f.Balance < Feet.GoodBalance || f.Behind < 1f ? null : Combos.Finishing(landedRun, code);
+            Combination combination = rush || f.Balance < Feet.GoodBalance || f.Behind < 1f ? null : run.Finishing(code);
             float finish = combination != null ? 1f + combination.Bonus * f.Balance : 1f;
             float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish) * PowerScale * Stats.Power;
             bool big = combination != null && combination.Punches.Length >= 3;
@@ -900,10 +765,8 @@ namespace Pugiloid
                     }
                     if (!rush)
                     {
-                        Combo++;
+                        run.Landed(code);
                         BestCombo = Mathf.Max(BestCombo, Combo);
-                        comboLeft = ComboWindow;
-                        landedRun.Add(code);
                     }
                     // Each hit of a combo rings a little higher.
                     AudioHub.I.Play(heavy ? Sfx.HeavyHit : Sfx.Hit, 1f, rush ? 1.25f : 1f + 0.035f * Mathf.Min(Combo - 1, 8));
@@ -914,7 +777,7 @@ namespace Pugiloid
                     if (Effects.I != null) Effects.I.Burst(at, heavy ? 26 : 12, heavy ? 4f : 2.6f);
                     if (counter) Hud.Popup("COUNTER!");
                     if (combination != null) Hud.Popup(combination.Name + (big ? "!" : ""));
-                    else if (loaded && !counter && !opening) Hud.Popup("POWER " + Name(s, f.Type) + "!");
+                    else if (loaded && !counter && !opening) Hud.Popup("POWER " + Punches.NameOf(s, f.Type) + "!");
                     if (!rush) AddRush(counter ? 0.12f : opening ? 0.045f : loaded ? 0.06f : 0.03f);
                     if (Match.I != null) Match.I.Note(landed: true);
                     break;
@@ -930,11 +793,11 @@ namespace Pugiloid
                     break;
                 case PunchResult.Missed:
                     Hud.Popup("SLIPPED");
-                    EndCombo();
+                    run.End();
                     break;
                 case PunchResult.Short:
                     Hud.Popup("SHORT");
-                    EndCombo();
+                    run.End();
                     break;
             }
             if (!rush) Punched?.Invoke(new PunchReport { Side = s, Type = f.Type, Result = r, Balance = f.Balance, Combination = combination?.Name });
@@ -955,7 +818,7 @@ namespace Pugiloid
             }
             float bob = Mathf.Sin(Time.time * 3f + s * 1.3f) * 0.008f;
             // Hands up in front of the chin, the lead a little ahead. The loaded hand is drawn back and turned in.
-            float cock = s == 1 ? Mathf.Max(0f, coil) : Mathf.Max(0f, -coil);
+            float cock = s == 1 ? Mathf.Max(0f, body.Coil) : Mathf.Max(0f, -body.Coil);
             rot = Quaternion.Euler(-34f - cock * 6f, -sx * (20f + cock * 8f), -sx * 14f);
             return new Vector3(sx * (0.215f + cock * 0.03f), (s == 0 ? -0.175f : -0.195f) + bob - cock * 0.015f, (s == 0 ? 0.64f : 0.6f) - cock * 0.07f);
         }
@@ -981,12 +844,12 @@ namespace Pugiloid
         {
             Vector3 f = Facing(), right = new Vector3(f.z, 0f, -f.x);
             float bob = Mathf.Sin(Time.time * 2.1f) * 0.012f + Mathf.Abs(Mathf.Sin(stepPhase)) * 0.025f;
-            Vector3 pos = stance + right * (lean * 0.6f) + Vector3.up * (-DuckAmount * 0.5f + tall * 0.06f + bob) + f * (kickZ * 0.1f + weight * 0.1f);
+            Vector3 pos = stance + right * (Lean * 0.6f) + Vector3.up * (-DuckAmount * 0.5f + sway.Tall * 0.06f + bob) + f * (kickZ * 0.1f + body.Weight * 0.1f);
             Vector3 look = (Opponent.I != null ? Flat(Opponent.I.transform.position) : Vector3.zero) + new Vector3(0f, 1.52f, 0f)
-                           + right * (lean * 0.27f) + Vector3.up * (-DuckAmount * 0.2f);
+                           + right * (Lean * 0.27f) + Vector3.up * (-DuckAmount * 0.2f);
             // Losing the base tips the horizon the way the feet have turned, and it wavers.
             float tip = -Feet.Average * 5f + (1f - Balance) * Mathf.Sin(Time.time * 5f) * 1.2f;
-            Quaternion rot = Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0f, coil * 3f, -lean * 7f + tip);
+            Quaternion rot = Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0f, body.Coil * 3f, -Lean * 7f + tip);
 
             Vector3 downPos = stance + right * 0.25f + new Vector3(0f, 0.5f - stance.y, 0f) - f * 0.4f;
             Quaternion downRot = Quaternion.LookRotation(look + new Vector3(0f, 1.1f, 0f) - downPos, Vector3.up) * Quaternion.Euler(0f, 0f, 18f);

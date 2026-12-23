@@ -25,6 +25,8 @@ namespace Pugiloid
     public static class PartStats
     {
         public const float Least = 0.75f, Most = 1.35f;
+        /// <summary>The slot that only a face-plated fighter can fill.</summary>
+        public const string Plate = "Plate";
 
         // What a whole robot of one fighter's parts is worth against RIVET, in percent: power, speed, armour, charge,
         // balance, then how fast its head clears.
@@ -71,7 +73,7 @@ namespace Pugiloid
 
         static string[] AllSlots()
         {
-            var all = new List<string>(Enum.GetNames(typeof(Anchor))) { Workshop.Plate };
+            var all = new List<string>(Enum.GetNames(typeof(Anchor))) { Plate };
             return all.ToArray();
         }
 
@@ -84,7 +86,7 @@ namespace Pugiloid
             string who = plan.@base;
             if (plan.parts != null)
                 foreach (SlotChoice c in plan.parts)
-                    if (c != null && c.slot == slot) who = string.IsNullOrEmpty(c.from) ? "" : Workshop.Fighter(c.from) != null ? c.from : plan.@base;
+                    if (c != null && c.slot == slot) who = string.IsNullOrEmpty(c.from) ? "" : IsFighter(c.from) ? c.from : plan.@base;
             return who ?? "";
         }
 
@@ -92,7 +94,7 @@ namespace Pugiloid
         public static RobotStats Of(RobotPlan plan)
         {
             var sum = new float[6];
-            if (plan != null && Workshop.Fighter(plan.@base) != null)
+            if (plan != null && IsFighter(plan.@base))
                 foreach (string slot in Slots) Add(sum, slot, DonorOf(plan, slot));
             return new RobotStats
             {
@@ -106,20 +108,22 @@ namespace Pugiloid
             if (!Job.TryGetValue(stem, out float[] job)) return;
             float share = stem == slot ? 0.01f : 0.005f;     // one of a pair does half the job
             float[] who;
-            if (slot == Workshop.Plate) who = HasPlate(donor) ? CharacterOf(donor) : Nothing;     // most robots never had one
+            if (slot == Plate) who = HasPlate(donor) ? CharacterOf(donor) : Nothing;     // most robots never had one
             else who = donor == "" ? Missing : CharacterOf(donor);
             for (int i = 0; i < sum.Length; i++) sum[i] += who[i] * job[i] * share;
         }
 
         static float[] CharacterOf(string fighter) => Character.TryGetValue(fighter, out float[] c) ? c : Nothing;
 
-        static bool HasPlate(string fighter)
-        {
-            RobotDef d = Workshop.Fighter(fighter);
-            if (d != null)
-                foreach (PartSpec p in d.Parts) if (Workshop.SlotOf(p) == Workshop.Plate) return true;
-            return false;
-        }
+        /// <summary>Only BULWARK is built with a face plate (Roster).</summary>
+        static bool HasPlate(string fighter) => string.Equals(fighter, "BULWARK", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>One of the ten on the roster. Every one of them has a character above.</summary>
+        public static bool IsFighter(string name) => name != null && Character.ContainsKey(name);
+
+        /// <summary>Whether a plan can name this slot.</summary>
+        public static bool IsSlot(string slot) => Array.IndexOf(Slots, slot) >= 0;
+        public static int SlotCount => Slots.Length;
 
         static float Total(float percent) => Math.Max(Least, Math.Min(Most, 1f + percent * 0.01f));
 
@@ -130,7 +134,7 @@ namespace Pugiloid
             {
                 case "Head": return "Armour, and how fast you clear";
                 case "Neck": return "Armour, and how fast you clear";
-                case Workshop.Plate: return "Extra armour";
+                case Plate: return "Extra armour";
                 case "Torso": return "The battery, and armour";
                 case "Waist": return "Charge, armour and balance";
                 case "Pelvis": return "Charge, balance and armour";

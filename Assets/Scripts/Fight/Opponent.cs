@@ -4,8 +4,6 @@ using UnityEngine;
 namespace Pugiloid
 {
     public enum Guard { High, Low, Open }
-    public enum PunchResult { Ignored, Missed, Short, Blocked, Armor, Hit, Counter, Opening }
-    public enum DefenseResult { Hit, Blocked, Evaded }
 
     public struct Attack
     {
@@ -635,7 +633,7 @@ namespace Pugiloid
         {
             float wMul = kind == AttackKind.Jab ? 1f : kind == AttackKind.Hook ? 1.15f : kind == AttackKind.Upper ? 1.3f : 1.05f;
             float dMul = kind == AttackKind.Jab ? 1f : kind == AttackKind.Hook ? 1.3f : kind == AttackKind.Upper ? 1.6f : 1.1f;
-            float strike = kind == AttackKind.Hook ? 0.17f : kind == AttackKind.Upper ? 0.16f : 0.13f;
+            float strike = Punches.StrikeTime(kind);
             return new Attack { Kind = kind, Side = side, Windup = Def.Windup * wMul * windupScale, StrikeTime = strike, Damage = Def.Damage * dMul };
         }
 

@@ -3,9 +3,6 @@ using UnityEngine.InputSystem;
 
 namespace Pugiloid
 {
-    /// <summary>The three punches each hand throws. A straight from the lead (left) hand is the jab, from the rear the cross.</summary>
-    public enum PunchType { Straight, Hook, Upper }
-
     /// <summary>What the pilot does this frame, from a person (GameInput) or the self-play Bot.</summary>
     public struct PilotInput
     {

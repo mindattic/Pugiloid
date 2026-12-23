@@ -49,7 +49,7 @@ namespace Pugiloid
         static string OpenKeys()
         {
             Spot s = Opponent.I.OpenSpot;
-            return s == Spot.None ? "BLOCK OR SLIP, THEN ANSWER" : Openings.NameOf(s) + "   " + Openings.Keys(s);
+            return s == Spot.None ? "BLOCK OR SLIP, THEN ANSWER" : Openings.NameOf(s) + "   " + OpeningKeys.Of(s);
         }
 
         void Awake()

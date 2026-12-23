@@ -3,27 +3,6 @@ using System.Collections.Generic;
 
 namespace Pugiloid
 {
-    /// <summary>One slot of a reassembled robot: which fighter its part comes off. An empty From leaves the slot bare.</summary>
-    [Serializable]
-    public sealed class SlotChoice
-    {
-        public string slot;
-        public string from;
-    }
-
-    /// <summary>
-    /// A robot put together in Robot Studio (RSB-T23), as saved to disk. It fights like its base fighter; slots that aren't
-    /// listed keep the base's own part. Plain public fields, so Unity's JsonUtility and .NET read the same file.
-    /// </summary>
-    [Serializable]
-    public sealed class RobotPlan
-    {
-        public string schema = "pugiloid.robot/1";
-        public string name;
-        public string @base;
-        public List<SlotChoice> parts = new List<SlotChoice>();
-    }
-
     /// <summary>
     /// Builds robots out of other robots' parts. A part brings its own proportions with it: a chest sets where the shoulders
     /// and neck sit, a pelvis how wide the hips are, legs how tall the robot stands.
@@ -31,7 +10,7 @@ namespace Pugiloid
     public static class Workshop
     {
         /// <summary>The slot that only a face-plated fighter can fill.</summary>
-        public const string Plate = "Plate";
+        public const string Plate = PartStats.Plate;
 
         /// <summary>A part's slot name: its anchor, or "Plate" for the face plate.</summary>
         public static string SlotOf(PartSpec p) => p.Tag == "plate" ? Plate : p.Anchor.ToString();
