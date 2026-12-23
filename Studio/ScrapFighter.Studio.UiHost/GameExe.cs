@@ -3,19 +3,19 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 
-namespace Pugiloid.Studio.UiHost;
+namespace ScrapFighter.Studio.UiHost;
 
 /// <summary>What the Studio knows about the game on this machine.</summary>
 public sealed record GameBuild(string? Exe, string Message, bool Ready);
 
-/// <summary>Finds the newest build of Pugiloid and starts it on a saved robot.</summary>
+/// <summary>Finds the newest build of Scrap Fighter and starts it on a saved robot.</summary>
 public static class GameExe
 {
     /// <summary>The deployed copy, and the repo's own Unity build. A deploy names the exe after the repo.</summary>
     public static IEnumerable<string> Places()
     {
-        yield return @"R:\Apps\Pugiloid\Pugiloid.exe";
-        if (Repo() is { } repo) yield return Path.Combine(repo, "Build", "Windows", "Pugiloid.exe");
+        yield return @"R:\Apps\ScrapFighter\ScrapFighter.exe";
+        if (Repo() is { } repo) yield return Path.Combine(repo, "Build", "Windows", "ScrapFighter.exe");
     }
 
     static string? Repo() => typeof(GameExe).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()

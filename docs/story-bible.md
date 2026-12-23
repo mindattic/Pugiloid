@@ -1,6 +1,6 @@
 # Scrap Fighter: the story bible
 
-The one source for names, facts and events (RSB-T47). The Prose universe `pugiloid` and the game's story both follow it.
+The one source for names, facts and events (RSB-T47). The Prose universe `scrapfighter` and the game's story both follow it.
 
 ## The world
 

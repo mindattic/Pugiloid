@@ -1,9 +1,9 @@
 #nullable enable
 using System.Buffers.Binary;
-using Pugiloid.Studio.Contract;
+using ScrapFighter.Studio.Contract;
 using UnityEngine;
 
-namespace Pugiloid.Studio.UiHost;
+namespace ScrapFighter.Studio.UiHost;
 
 /// <summary>
 /// The one place Unity's left-handed space becomes three.js's right-handed one: Z is flipped. A point or a normal is

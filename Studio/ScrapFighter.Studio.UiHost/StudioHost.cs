@@ -1,8 +1,8 @@
 #nullable enable
 using MindAttic.Components.Electron.Host;
-using Pugiloid.Studio.Contract;
+using ScrapFighter.Studio.Contract;
 
-namespace Pugiloid.Studio.UiHost;
+namespace ScrapFighter.Studio.UiHost;
 
 /// <summary>What the UiHost was started with. A tour builds and swaps but never writes, deletes or starts the game.</summary>
 public sealed record StudioOptions(string Folder, string? Game, bool ReadOnly)
@@ -26,7 +26,7 @@ public sealed class StudioHost(StudioOptions options, IElectronState state, ILog
 
     public void Start()
     {
-        state.Set(PugiloidStudioStatePaths.StudioCatalog, new StudioCatalogState(
+        state.Set(ScrapFighterStudioStatePaths.StudioCatalog, new StudioCatalogState(
             [.. Roster.All.Select(d => new FighterInfo(d.Name, d.Tagline))],
             Catalog.Groups,
             [.. Catalog.Slots.Select(s => new SlotInfo(s.Id, s.Label, s.Group, s.Twin, s.From))]));
@@ -223,7 +223,7 @@ public sealed class StudioHost(StudioOptions options, IElectronState state, ILog
     void PublishRobot()
     {
         Robot r = bench.Robot;
-        state.Set(PugiloidStudioStatePaths.StudioRobot, new StudioRobotState(
+        state.Set(ScrapFighterStudioStatePaths.StudioRobot, new StudioRobotState(
             r.Name, r.Base, bench.File, bench.Dirty,
             [.. Catalog.Slots.Select(s => new SlotState(s.Id, r.From[s.Id], Catalog.Original(r.Base, s.Id)))],
             Wire.Parts(r), bench.UndoLabel, bench.RedoLabel));
@@ -234,7 +234,7 @@ public sealed class StudioHost(StudioOptions options, IElectronState state, ILog
         string? problem = null;
         List<SavedFile> files = [];
         if (!Try(() => files = library.List(), out string why)) problem = $"{library.Folder} can't be read: {why}";
-        state.Set(PugiloidStudioStatePaths.StudioLibrary, new StudioLibraryState(library.Folder,
+        state.Set(ScrapFighterStudioStatePaths.StudioLibrary, new StudioLibraryState(library.Folder,
             [.. files.Select(f => new SavedRobot(f.File, f.Name, f.Robot?.Base ?? "", f.Robot?.Plan().parts.Count ?? 0, f.SavedUtc.ToString("O"), f.Problem))],
             problem));
     }
@@ -242,7 +242,7 @@ public sealed class StudioHost(StudioOptions options, IElectronState state, ILog
     GameBuild RefreshGame()
     {
         GameBuild game = GameExe.Find(options.Game);
-        state.Set(PugiloidStudioStatePaths.StudioGame, new StudioGameState(game.Exe, game.Message, game.Ready));
+        state.Set(ScrapFighterStudioStatePaths.StudioGame, new StudioGameState(game.Exe, game.Message, game.Ready));
         return game;
     }
 

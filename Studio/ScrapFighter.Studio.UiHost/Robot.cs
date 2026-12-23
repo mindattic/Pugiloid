@@ -1,5 +1,5 @@
 #nullable enable
-namespace Pugiloid.Studio.UiHost;
+namespace ScrapFighter.Studio.UiHost;
 
 /// <summary>How a robot designed in the game's workshop fights (RSB-T46). The Studio only builds bodies, so it carries this through as it found it.</summary>
 public sealed record Fighting(string Moves, string Special, string Quirk, int Toughness, int Speed, int Aggression, int Specials)

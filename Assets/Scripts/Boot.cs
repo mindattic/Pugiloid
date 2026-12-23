@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// Builds the whole game at start-up (RSB-T2): the scene is empty, so there's no hand-made scene or prefab state to
@@ -16,7 +16,7 @@ namespace Pugiloid
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
-            var root = new GameObject("Pugiloid");
+            var root = new GameObject("ScrapFighter");
             root.AddComponent<GameInput>();
             root.AddComponent<AudioHub>();
             root.AddComponent<Juice>();

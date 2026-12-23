@@ -1,7 +1,7 @@
 using UnityEngine;
-using M = Pugiloid.MetalBuilder;
+using M = ScrapFighter.MetalBuilder;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// The pilot's own arms (RSB-T26). They fill the bottom of the view a hand's width from the camera, so they carry far

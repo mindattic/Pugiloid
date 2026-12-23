@@ -19,14 +19,14 @@ const backendArgs = ["--robots", "--game"].flatMap((name) => {
 nativeTheme.themeSource = "dark";
 
 void createApp({
-  name: "pugiloid-studio",
-  title: "Pugiloid Robot Studio",
+  name: "scrapfighter-studio",
+  title: "Scrap Fighter Robot Studio",
   bridgeRole: "electron",
   window: { width: 1600, height: 960, minWidth: 1120, minHeight: 680, backgroundColor: "#000000" },
   backend: {
-    appName: "Pugiloid.Studio",
-    exeName: "Pugiloid.Studio.UiHost.exe",
+    appName: "ScrapFighter.Studio",
+    exeName: "ScrapFighter.Studio.UiHost.exe",
     args: backendArgs,
-    devPath: "../Pugiloid.Studio.UiHost/bin/Debug/net10.0/Pugiloid.Studio.UiHost.exe",
+    devPath: "../ScrapFighter.Studio.UiHost/bin/Debug/net10.0/ScrapFighter.Studio.UiHost.exe",
   },
 });

@@ -1,7 +1,7 @@
-# Pugiloid
+# Scrap Fighter
 
 <!-- mindattic:showcase -->
-[![Pugiloid tour](https://mindattic.com/projects/retro-servobout/shots/retro-servobout-shot-00.jpg)](https://mindattic.com/projects/retro-servobout/)
+[![Scrap Fighter tour](https://mindattic.com/projects/retro-servobout/shots/retro-servobout-shot-00.jpg)](https://mindattic.com/projects/retro-servobout/)
 <!-- /mindattic:showcase -->
 
 An original first-person robot-boxing game made in Unity 7. The red-on-black look is a nod to the Virtual Boy; everything else is its own. You pilot a boxing machine by remote,
@@ -331,25 +331,25 @@ The screens for it are still being built. How it works, how to run it and how to
 
 ## Build and run
 
-- `.\build.ps1` builds the Windows player to `Build\Windows\Pugiloid.exe` with Unity 7
+- `.\build.ps1` builds the Windows player to `Build\Windows\ScrapFighter.exe` with Unity 7
   (`7000.0.0b1`) in batch mode. `.\build.ps1 -Target Setup` only sets the project up.
 - `run.bat` / `run.ps1` is the standard menu: 1) Release deploys the build to
-  `R:\Apps\Pugiloid`, 2) Run starts the deployed copy.
-- `Pugiloid.exe -autoplay` lets the built-in pilot bot fight the circuit. Its bouts win no parts and stay off the record.
-- `Pugiloid.exe -robot <file.json>` fights a robot saved in the workshop or Robot Studio: one bout, off the record.
-- `Pugiloid.exe -fight <name>` is one bout against that fighter (`-fight vesper`), off the record. Add `-autoplay` to watch the bot.
-- `Pugiloid.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
-- `Pugiloid.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
+  `R:\Apps\ScrapFighter`, 2) Run starts the deployed copy.
+- `ScrapFighter.exe -autoplay` lets the built-in pilot bot fight the circuit. Its bouts win no parts and stay off the record.
+- `ScrapFighter.exe -robot <file.json>` fights a robot saved in the workshop or Robot Studio: one bout, off the record.
+- `ScrapFighter.exe -fight <name>` is one bout against that fighter (`-fight vesper`), off the record. Add `-autoplay` to watch the bot.
+- `ScrapFighter.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
+- `ScrapFighter.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
   random ones to look at if you have none. Nothing done in that session is saved.
-- `Pugiloid.exe -story <n>` starts the story at settlement n (0 the opening, 11 the ending). `-scene <name>` plays one scene, such as
+- `ScrapFighter.exe -story <n>` starts the story at settlement n (0 the opening, 11 the ending). `-scene <name>` plays one scene, such as
   `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the season page and
   `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
   `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that and leaves the file shut. None of these save anything.
-- `.\tools\boxer-sheets.ps1` runs `Pugiloid.exe -gallery <dir>`, which pictures every boxer in its guards
+- `.\tools\boxer-sheets.ps1` runs `ScrapFighter.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   its special, rocked, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
   with a line-up of all ten in `0-lineup.png`.
-- `Pugiloid.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
+- `ScrapFighter.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
   Bulwark and Sovereign and saves 18 screenshots to `<dir>`. Then the game quits. Each shot logs
   its mean red level, so a build that renders a black window fails visibly.
 

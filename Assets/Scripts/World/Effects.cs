@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// Impact sparks and steam (RSB-T2): short streaks drawn as one line mesh rebuilt each frame. A spark starts at

@@ -1,4 +1,4 @@
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// Everything said in the story (RSB-T49), and how each matter is settled. Names, facts and events come from

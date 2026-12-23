@@ -10,69 +10,69 @@ using System.Threading;
 using System.Threading.Tasks;
 using MindAttic.Components.Electron.Host;
 
-namespace Pugiloid.Studio.Contract;
+namespace ScrapFighter.Studio.Contract;
 
-/// <summary>The PugiloidStudio host methods. Register an implementation in DI and map it with MapHostMethods&lt;IPugiloidStudioMethods&gt;().</summary>
-public interface IPugiloidStudioMethods
+/// <summary>The ScrapFighterStudio host methods. Register an implementation in DI and map it with MapHostMethods&lt;IScrapFighterStudioMethods&gt;().</summary>
+public interface IScrapFighterStudioMethods
 {
     /// <summary>Every part of one fighter. They never change while the Studio runs.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioFighterMeshes)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioFighterMeshes)]
     Task<StudioFighterMeshesResult> StudioFighterMeshesAsync(StudioFighterMeshesParams parameters, CancellationToken cancellationToken);
 
     /// <summary>How a fighter or a saved robot stands, for its picture. No parts when there is no such robot.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioPreview)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioPreview)]
     Task<StudioPreviewResult> StudioPreviewAsync(StudioPreviewParams parameters, CancellationToken cancellationToken);
 
     /// <summary>Starts again from a fighter as it stands. Drops unsaved changes: ask first.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotNew)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotNew)]
     Task<Said> StudioRobotNewAsync(StudioRobotNewParams parameters, CancellationToken cancellationToken);
 
     /// <summary>Drops unsaved changes: ask first.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotOpen)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotOpen)]
     Task<Said> StudioRobotOpenAsync(StudioRobotOpenParams parameters, CancellationToken cancellationToken);
 
     /// <summary>Refused when the name can't be a file name. Saving then renames the file too.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotRename)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotRename)]
     Task<Said> StudioRobotRenameAsync(StudioRobotRenameParams parameters, CancellationToken cancellationToken);
 
     /// <summary>exists: nothing was written; ask, then call again with overwrite.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotSave)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotSave)]
     Task<StudioRobotSaveResult> StudioRobotSaveAsync(StudioRobotSaveParams parameters, CancellationToken cancellationToken);
 
     /// <summary>Copies the saved file under a free name.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotDuplicate)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotDuplicate)]
     Task<Said> StudioRobotDuplicateAsync(StudioRobotDuplicateParams parameters, CancellationToken cancellationToken);
 
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotDelete)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotDelete)]
     Task<Said> StudioRobotDeleteAsync(StudioRobotDeleteParams parameters, CancellationToken cancellationToken);
 
     /// <summary>Starts the game on the open robot's file. Refused while it has unsaved changes: save first.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotFight)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotFight)]
     Task<Said> StudioRobotFightAsync(Nothing parameters, CancellationToken cancellationToken);
 
     /// <summary>One undo step.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioPartSet)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioPartSet)]
     Task<Said> StudioPartSetAsync(StudioPartSetParams parameters, CancellationToken cancellationToken);
 
     /// <summary>Puts the base fighter's own part back.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioPartReset)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioPartReset)]
     Task<Said> StudioPartResetAsync(StudioPartResetParams parameters, CancellationToken cancellationToken);
 
     /// <summary>Puts every original part back.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotReassemble)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotReassemble)]
     Task<Said> StudioRobotReassembleAsync(Nothing parameters, CancellationToken cancellationToken);
 
     /// <summary>Takes every part off.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotStrip)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotStrip)]
     Task<Said> StudioRobotStripAsync(Nothing parameters, CancellationToken cancellationToken);
 
     /// <summary>A random fighter's part in every slot, the same on both sides.</summary>
-    [HostMethod(PugiloidStudioMethodNames.StudioRobotRandomise)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioRobotRandomise)]
     Task<Said> StudioRobotRandomiseAsync(Nothing parameters, CancellationToken cancellationToken);
 
-    [HostMethod(PugiloidStudioMethodNames.StudioHistoryUndo)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioHistoryUndo)]
     Task<Said> StudioHistoryUndoAsync(Nothing parameters, CancellationToken cancellationToken);
 
-    [HostMethod(PugiloidStudioMethodNames.StudioHistoryRedo)]
+    [HostMethod(ScrapFighterStudioMethodNames.StudioHistoryRedo)]
     Task<Said> StudioHistoryRedoAsync(Nothing parameters, CancellationToken cancellationToken);
 }

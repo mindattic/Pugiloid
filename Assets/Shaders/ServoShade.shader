@@ -1,7 +1,7 @@
-// The one shader every 3D thing in Pugiloid draws with (RSB-T2). Meshes carry their shade in the vertex colour's
+// The one shader every 3D thing in Scrap Fighter draws with (RSB-T2). Meshes carry their shade in the vertex colour's
 // red channel; _Tint multiplies it (a hit flash pushes it past 1). The fragment snaps the result to the four
 // display levels - black, #550000, #AA0000, #FF0000 - so nothing on screen can ever be any other colour.
-Shader "Pugiloid/Shade"
+Shader "ScrapFighter/Shade"
 {
     Properties
     {

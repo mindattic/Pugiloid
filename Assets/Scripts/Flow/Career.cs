@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// Which fighters have been beaten and how fast (RSB-T38), saved by name so the ladder can grow or change order without
@@ -10,7 +10,7 @@ namespace Pugiloid
     /// </summary>
     public static class Career
     {
-        const string BeatenKey = "pugiloid.beaten", OldReachedKey = "pugiloid.reached", OldBestKey = "pugiloid.best.";
+        const string BeatenKey = "scrapfighter.beaten", OldReachedKey = "scrapfighter.reached", OldBestKey = "scrapfighter.best.";
         static readonly string[] OldOrder = { "RIVET", "FURNACE", "STILETTO", "CYCLONE", "BULWARK", "SOVEREIGN" };
         static HashSet<string> beaten;
 

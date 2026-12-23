@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>Where a story has got to. Each is somewhere it can be left and picked up again.</summary>
     public enum Step { Opening, Before, Reading, After, Lost, Appeal, Season, Ending, Done }
@@ -27,7 +27,7 @@ namespace Pugiloid
     /// </summary>
     public static class StorySave
     {
-        const string Key = "pugiloid.story";
+        const string Key = "scrapfighter.story";
 
         /// <summary>Nothing is written this session: the bot is playing, or it's for pictures.</summary>
         public static bool ReadOnly;
@@ -43,7 +43,7 @@ namespace Pugiloid
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[Pugiloid] the story's save can't be read, so it starts again: " + e.Message);
+                Debug.LogWarning("[ScrapFighter] the story's save can't be read, so it starts again: " + e.Message);
                 return null;
             }
         }

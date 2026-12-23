@@ -1,4 +1,4 @@
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>What a punch is, whoever throws it (RSB-T42): its reach, its weight and its timing.</summary>
     public static class Punches

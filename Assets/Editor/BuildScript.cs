@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace Pugiloid.EditorTools
+namespace ScrapFighter.EditorTools
 {
     /// <summary>
     /// Project setup and batch builds (RSB-T2). Unity 7 has no built-in pipeline, so this makes the URP asset (no HDR,
@@ -17,12 +17,12 @@ namespace Pugiloid.EditorTools
     public static class BuildScript
     {
         const string ScenePath = "Assets/Scenes/Main.unity";
-        const string PipelinePath = "Assets/Settings/PugiloidURP.asset";
-        const string RendererPath = "Assets/Settings/PugiloidURP_Renderer.asset";
+        const string PipelinePath = "Assets/Settings/ScrapFighterURP.asset";
+        const string RendererPath = "Assets/Settings/ScrapFighterURP_Renderer.asset";
         const string MaterialPath = "Assets/Resources/Materials/servo-shade-00.mat";
         const string MetalMaterialPath = "Assets/Resources/Materials/servo-metal-00.mat";
 
-        [MenuItem("Pugiloid/Setup Project")]
+        [MenuItem("ScrapFighter/Setup Project")]
         public static void Setup()
         {
             EnsurePipeline();
@@ -30,7 +30,7 @@ namespace Pugiloid.EditorTools
             EnsureScene();
             ApplyPlayerSettings();
             AssetDatabase.SaveAssets();
-            Debug.Log("[Pugiloid] project set up");
+            Debug.Log("[ScrapFighter] project set up");
         }
 
         public static void SetupAndExit()
@@ -39,14 +39,14 @@ namespace Pugiloid.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
-        [MenuItem("Pugiloid/Build Windows")]
+        [MenuItem("ScrapFighter/Build Windows")]
         public static void BuildWindows()
         {
             // -buildOut DIR builds somewhere else, for when a running copy holds the usual one.
             string[] args = System.Environment.GetCommandLineArgs();
             int at = System.Array.IndexOf(args, "-buildOut");
             string dir = at >= 0 && at + 1 < args.Length ? args[at + 1] : "Build/Windows";
-            Build(BuildTarget.StandaloneWindows64, dir + "/Pugiloid.exe");
+            Build(BuildTarget.StandaloneWindows64, dir + "/ScrapFighter.exe");
         }
 
         static void Build(BuildTarget target, string outPath)
@@ -61,7 +61,7 @@ namespace Pugiloid.EditorTools
                 options = BuildOptions.None
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
-            Debug.Log("[Pugiloid] build " + report.summary.result + " -> " + outPath + " (" + report.summary.totalSize + " bytes)");
+            Debug.Log("[ScrapFighter] build " + report.summary.result + " -> " + outPath + " (" + report.summary.totalSize + " bytes)");
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
@@ -91,8 +91,8 @@ namespace Pugiloid.EditorTools
 
         static void EnsureMaterial()
         {
-            EnsureMaterial(MaterialPath, "Pugiloid/Shade");
-            EnsureMaterial(MetalMaterialPath, "Pugiloid/Metal");   // RSB-T22: the robots' armour
+            EnsureMaterial(MaterialPath, "ScrapFighter/Shade");
+            EnsureMaterial(MetalMaterialPath, "ScrapFighter/Metal");   // RSB-T22: the robots' armour
         }
 
         static void EnsureMaterial(string path, string shaderName)
@@ -100,7 +100,7 @@ namespace Pugiloid.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
             Shader shader = Shader.Find(shaderName);
-            if (shader == null) { Debug.LogError("[Pugiloid] shader " + shaderName + " missing"); return; }
+            if (shader == null) { Debug.LogError("[ScrapFighter] shader " + shaderName + " missing"); return; }
             AssetDatabase.CreateAsset(new Material(shader), path);
         }
 
@@ -118,13 +118,13 @@ namespace Pugiloid.EditorTools
         static void ApplyPlayerSettings()
         {
             PlayerSettings.companyName = "MindAttic";
-            PlayerSettings.productName = "Pugiloid";
+            PlayerSettings.productName = "Scrap Fighter";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = true;
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.mindattic.pugiloid");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.mindattic.scrapfighter");
             PlayerSettings.bundleVersion = "0.1.0";
         }
     }

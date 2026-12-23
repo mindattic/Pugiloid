@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>One cross-section of a loft: its height, half-width, half-depth and how far its centre is pushed off the axis.</summary>
     public struct Ring
@@ -12,7 +12,7 @@ namespace Pugiloid
 
     /// <summary>
     /// Builds sculpted armour (RSB-T22): lofted bodies with chamfered sections, bevelled plates cut to any outline, and
-    /// rods. Every face is flat and carries its own normal, so the Pugiloid/Metal shader lights each facet like cut
+    /// rods. Every face is flat and carries its own normal, so the ScrapFighter/Metal shader lights each facet like cut
     /// steel, and each solid also carries a smoothed normal its black outline is pushed out along. A face's colour is
     /// its material: red = how light the paint is, green = how much it glows, blue = how polished it is.
     /// </summary>

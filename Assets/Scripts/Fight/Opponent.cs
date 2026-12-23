@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     public enum Guard { High, Low, Open }
 
@@ -255,7 +255,7 @@ namespace Pugiloid
                 parts.Add(p);
                 go.SetActive(false);
             }
-            Debug.Log("[Pugiloid] " + def.Name + ": " + parts.Count + " parts built in " + built.ElapsedMilliseconds + " ms");
+            Debug.Log("[ScrapFighter] " + def.Name + ": " + parts.Count + " parts built in " + built.ElapsedMilliseconds + " ms");
             ComputeRig(0f, true);
             SetState(St.Offstage);
         }
@@ -749,7 +749,7 @@ namespace Pugiloid
                         strikeFrom = rig.Fist[Current.Side];
                         strikeFromOther = rig.Fist[1 - Current.Side];
                         // A charge was aimed when it began; anything else goes where the pilot is now.
-                        if (paid.Right != Pugiloid.Answer.Step) strikeAim = PlayerRig.I != null ? PlayerRig.I.HeadBase : PlayerRig.CamBase;
+                        if (paid.Right != ScrapFighter.Answer.Step) strikeAim = PlayerRig.I != null ? PlayerRig.I.HeadBase : PlayerRig.CamBase;
                         SetState(St.Strike);
                         AudioHub.I.Play(Sfx.Whoosh, 0.8f, 0.8f);
                     }
@@ -880,7 +880,7 @@ namespace Pugiloid
             }
             if (m.Tell.Steam && Effects.I != null && Random.value < 0.35f)
                 Effects.I.Steam(HeadPos + new Vector3(Random.Range(-0.2f, 0.2f), -0.1f, 0f));
-            if (m.Right != Pugiloid.Answer.HoldStill || StateTime < Current.Windup) return true;
+            if (m.Right != ScrapFighter.Answer.HoldStill || StateTime < Current.Windup) return true;
             // Nobody took the bait: it reaches for a punch that isn't there.
             Charge.Spend(m.Cost);
             AudioHub.I.Play(Sfx.Whoosh, 0.9f, 0.7f);
@@ -898,11 +898,11 @@ namespace Pugiloid
             bool high = type != PunchType.Upper, waiting = State == St.Windup;
             bool waited = coldFor <= 0f;                 // one punch, picked; not one of a flurry
             if (!rush) coldFor = 0.9f;
-            if (waiting && m.Right == Pugiloid.Answer.HoldStill && StateTime > SpecialMove.Grace)
+            if (waiting && m.Right == ScrapFighter.Answer.HoldStill && StateTime > SpecialMove.Grace)
             {
                 Attack trap = Current;
                 trap.Side = 1 - side;                    // round the arm that was thrown
-                trap.Right = Pugiloid.Answer.None;
+                trap.Right = ScrapFighter.Answer.None;
                 trap.Damage *= Charge.Spend(m.Cost);
                 Current = trap;
                 strikeFrom = rig.Fist[trap.Side];
@@ -916,7 +916,7 @@ namespace Pugiloid
                 Flash(Anchor.Head, 1.2f);
                 return PunchResult.Armor;
             }
-            bool stops = waiting && !rush && waited && m.Right == Pugiloid.Answer.HitBody && !high && StateTime < Current.Windup * SpecialMove.StopBefore;
+            bool stops = waiting && !rush && waited && m.Right == ScrapFighter.Answer.HitBody && !high && StateTime < Current.Windup * SpecialMove.StopBefore;
             float dmg = power * WearRate * (rush ? 1f : stops ? 1.6f : Openings.Chip);
             Hp = Mathf.Max(0f, Hp - dmg);
             Charge.Drain(high ? Charge.HeadBlow : Charge.BodyBlow);
@@ -944,7 +944,7 @@ namespace Pugiloid
             DefenseResult r = PlayerRig.I != null ? PlayerRig.I.ResolveIncoming(Current, strikeAim) : DefenseResult.Evaded;
             if (r == DefenseResult.Hit) clean = false;
             hitsLeft--;
-            if (hitsLeft > 0 && Current.Right != Pugiloid.Answer.None)
+            if (hitsLeft > 0 && Current.Right != ScrapFighter.Answer.None)
             {
                 // Round again with the other fist.
                 Attack next = Current;
@@ -1098,7 +1098,7 @@ namespace Pugiloid
             to.y = 0f;
             if (to.sqrMagnitude < 1e-4f) return;
             float yaw = Mathf.Atan2(-to.x, -to.z) * Mathf.Rad2Deg;   // its front is -Z
-            float turn = Current.Right == Pugiloid.Answer.Step && Special != null ? 12f : State == St.Strike ? 60f : 220f;   // committed to a punch, it turns slowly
+            float turn = Current.Right == ScrapFighter.Answer.Step && Special != null ? 12f : State == St.Strike ? 60f : 220f;   // committed to a punch, it turns slowly
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, yaw, 0f), turn * dt);
 
             // It doesn't walk through a special: where it stood when it began is where it comes from.

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>Two-bone limbs (RSB-T22): where an elbow or a knee goes, and how a limb is turned to lie between its joints.</summary>
     public static class Rigging

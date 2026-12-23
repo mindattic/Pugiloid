@@ -1,6 +1,6 @@
 import { BackSide, Color, FrontSide, ShaderMaterial } from "three";
 
-// The game's Pugiloid/Metal shader for three.js: the same key, fill, highlight and rim in view space, in the same steps
+// The game's ScrapFighter/Metal shader for three.js: the same key, fill, highlight and rim in view space, in the same steps
 // of red, and the same black hull behind. `picked` turns the metal from red to white-hot; `flash` is a part seating.
 
 const metalVertex = /* glsl */ `

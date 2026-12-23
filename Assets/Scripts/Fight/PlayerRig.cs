@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// The pilot's side of the ring (RSB-T2, RSB-T10). The camera is the robot's head; in front of it are its two

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>One piece of armour in the scene (RSB-T22): a MetalBuilder's shape as a mesh, with its own hit flash.</summary>
     public sealed class MetalPart : MonoBehaviour

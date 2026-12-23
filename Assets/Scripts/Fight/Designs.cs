@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// Opponents people design (RSB-T46). A plan says whose parts it wears and, if it likes, whose moves, special and quirk it

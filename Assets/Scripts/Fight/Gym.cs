@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// The gym (RSB-T19): short lessons against a robot that stands open, one idea at a time - each punch and the way it

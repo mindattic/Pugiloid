@@ -3,7 +3,7 @@
 // material: r = how light the paint is, g = glows, b = how polished. The second pass draws each solid's back faces
 // pushed out along its smoothed normal (uv1) in black, so every plate stands clear of the one behind it. The arena
 // and the HUD keep the game's four shades. _Tint above 1 is a hit flash.
-Shader "Pugiloid/Metal"
+Shader "ScrapFighter/Metal"
 {
     Properties
     {

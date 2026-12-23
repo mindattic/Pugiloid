@@ -3,7 +3,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// What the game and the room server say to each other (RSB-T43), written and read in one place so that both ends are

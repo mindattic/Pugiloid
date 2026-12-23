@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
-namespace Pugiloid.Studio.UiHost;
+namespace ScrapFighter.Studio.UiHost;
 
 /// <summary>One file in the robots folder; Robot is null when Problem says why it can't be used.</summary>
 public sealed record SavedFile(string File, string Name, Robot? Robot, DateTime SavedUtc, string? Problem);
@@ -15,7 +15,7 @@ public sealed record SavedFile(string File, string Name, Robot? Robot, DateTime 
 public sealed class RobotLibrary(string folder)
 {
     public const int MaxName = 24;
-    const string Schema = "pugiloid.robot/1", Extension = ".json";
+    const string Schema = "scrapfighter.robot/1", Extension = ".json";
     const long MaxBytes = 64 * 1024;
 
     static readonly JsonSerializerOptions Json = new() { IncludeFields = true, WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -23,7 +23,7 @@ public sealed class RobotLibrary(string folder)
         ["CON", "PRN", "AUX", "NUL", .. Enumerable.Range(0, 10).SelectMany(i => new[] { $"COM{i}", $"LPT{i}" })], StringComparer.OrdinalIgnoreCase);
 
     public static string DefaultFolder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "Pugiloid", "Robots");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "ScrapFighter", "Robots");
 
     public string Folder { get; } = folder;
 

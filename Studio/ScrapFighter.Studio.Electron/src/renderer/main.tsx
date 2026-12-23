@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import contract from "../../contract";
 import { StudioFrame } from "./StudioFrame";
 
-const app = defineApp({ name: "Pugiloid Robot Studio" });
+const app = defineApp({ name: "Scrap Fighter Robot Studio" });
 const root = document.querySelector("#root");
 if (!root) throw new Error("index.html has no #root.");
 

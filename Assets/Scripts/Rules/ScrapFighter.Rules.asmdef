@@ -1,6 +1,6 @@
 {
-    "name": "Pugiloid.Rules",
-    "rootNamespace": "Pugiloid",
+    "name": "ScrapFighter.Rules",
+    "rootNamespace": "ScrapFighter",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

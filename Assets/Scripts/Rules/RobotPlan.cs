@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>One slot of a reassembled robot: which fighter its part comes off. An empty From leaves the slot bare.</summary>
     [Serializable]
@@ -19,7 +19,7 @@ namespace Pugiloid
     [Serializable]
     public sealed class RobotPlan
     {
-        public string schema = "pugiloid.robot/1";
+        public string schema = "scrapfighter.robot/1";
         public string name;
         public string @base;
         public List<SlotChoice> parts = new List<SlotChoice>();

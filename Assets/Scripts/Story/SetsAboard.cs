@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
-using M = Pugiloid.MetalBuilder;
-using R = Pugiloid.Ring;
+using M = ScrapFighter.MetalBuilder;
+using R = ScrapFighter.Ring;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>The rest of the ship (RSB-T49): the workshop, the Council gallery, the hull window and the lander's hatch.</summary>
     public static partial class Sets

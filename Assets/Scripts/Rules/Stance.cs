@@ -1,6 +1,6 @@
 using System;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// The coil and the weight (RSB-T10): what's behind a punch comes from the stance it starts in, and every punch leaves

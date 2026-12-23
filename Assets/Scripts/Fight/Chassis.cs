@@ -1,7 +1,7 @@
 using UnityEngine;
-using M = Pugiloid.MetalBuilder;
+using M = ScrapFighter.MetalBuilder;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     public enum Head { Contender, Furnace, Blade, Racer, Siege, Crown, Horned, Raptor, Fork, Cowl }
 

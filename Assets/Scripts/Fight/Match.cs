@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// One bout (RSB-T2): the robot assembles, then three one-minute rounds. A robot that runs out of armour is knocked

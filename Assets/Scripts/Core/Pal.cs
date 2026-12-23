@@ -1,10 +1,10 @@
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// The four-shade palette (RSB-T2): void black and three reds. The arena's meshes carry a shade index in their vertex
-    /// colour and the Pugiloid/Shade shader snaps to these levels; the HUD draws with the same four colours. The robots' armour is lit in finer steps of the same red.
+    /// colour and the ScrapFighter/Shade shader snaps to these levels; the HUD draws with the same four colours. The robots' armour is lit in finer steps of the same red.
     /// </summary>
     public static class Pal
     {
@@ -37,7 +37,7 @@ namespace Pugiloid
                 metal = Resources.Load<Material>("Materials/servo-metal-00");
                 if (metal == null)
                 {
-                    Shader s = Shader.Find("Pugiloid/Metal");
+                    Shader s = Shader.Find("ScrapFighter/Metal");
                     metal = new Material(s != null ? s : Shader.Find("Universal Render Pipeline/Unlit"));
                 }
                 return metal;
@@ -52,7 +52,7 @@ namespace Pugiloid
                 shared = Resources.Load<Material>("Materials/servo-shade-00");
                 if (shared == null)
                 {
-                    Shader s = Shader.Find("Pugiloid/Shade");
+                    Shader s = Shader.Find("ScrapFighter/Shade");
                     shared = s != null ? new Material(s) : new Material(Shader.Find("Universal Render Pipeline/Unlit"));
                 }
                 return shared;

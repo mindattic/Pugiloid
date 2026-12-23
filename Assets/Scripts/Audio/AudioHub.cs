@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     public enum Sfx { Whoosh, Hit, HeavyHit, Block, Armor, Chirp, Bell, Count, Clink, Crash, Rush, Dodge, Ready, Select, Fanfare, Lose, Hurt, Cheer, Back, Danger, Advance }
 
@@ -15,7 +15,7 @@ namespace Pugiloid
         public static AudioHub I { get; private set; }
         const int Rate = 22050;
         const float TwoPi = Mathf.PI * 2f;
-        const string MuteKey = "pugiloid.mute";
+        const string MuteKey = "scrapfighter.mute";
 
         readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
         readonly Dictionary<int, AudioClip> music = new Dictionary<int, AudioClip>();

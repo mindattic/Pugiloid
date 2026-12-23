@@ -1,4 +1,4 @@
-/* Pugiloid's look on the kit's tokens: the game is red on black, and the kit has no red theme yet. These are the only
+/* Scrap Fighter's look on the kit's tokens: the game is red on black, and the kit has no red theme yet. These are the only
    colours the Studio names; when the kit gains such a theme, main.tsx picks it and this file goes. */
 :root[data-theme="noir"] {
   --ma-chrome: #0a0303;

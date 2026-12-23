@@ -1,10 +1,10 @@
 #nullable enable
-using Pugiloid.Studio.Contract;
+using ScrapFighter.Studio.Contract;
 
-namespace Pugiloid.Studio.UiHost;
+namespace ScrapFighter.Studio.UiHost;
 
 /// <summary>The contract's methods (contract.ts in the Electron app) over <see cref="StudioHost"/>.</summary>
-public sealed class AppMethods(StudioHost studio) : IPugiloidStudioMethods
+public sealed class AppMethods(StudioHost studio) : IScrapFighterStudioMethods
 {
     public Task<StudioFighterMeshesResult> StudioFighterMeshesAsync(StudioFighterMeshesParams p, CancellationToken cancel) =>
         Task.Run(() => new StudioFighterMeshesResult([.. (Workshop.Fighter(p.Fighter)?.Parts ?? []).Select(Wire.Mesh)]), cancel);

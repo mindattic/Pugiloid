@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>One person standing in a scene: where they are, where they're looking, how lit they are.</summary>
     public sealed class Actor

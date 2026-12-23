@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// The low-resolution display (RSB-T2): the 3D view renders to a small target about 240-270 lines high, scaled up by
@@ -10,7 +10,7 @@ namespace Pugiloid
     public sealed class PixelView : MonoBehaviour
     {
         public static PixelView I { get; private set; }
-        const string Key = "pugiloid.pixel";
+        const string Key = "scrapfighter.pixel";
 
         public bool On { get; private set; } = true;
         public RenderTexture Texture => rt;

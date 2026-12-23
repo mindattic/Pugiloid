@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// Hit-stop and screen shake (RSB-T2). Hit-stop freezes game time for a few frames on a solid impact; shake is a

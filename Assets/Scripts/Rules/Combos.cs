@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>What one of the pilot's punches came to, for whoever is keeping score of them (the gym).</summary>
     public struct PunchReport

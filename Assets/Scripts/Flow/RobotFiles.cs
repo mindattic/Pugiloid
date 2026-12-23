@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>One file in the robots folder. Plan is null when Problem says why it can't be used.</summary>
     public sealed class RobotFile
@@ -22,11 +22,11 @@ namespace Pugiloid
     public static class RobotFiles
     {
         public const int MaxName = 24;
-        const string Schema = "pugiloid.robot/1", Extension = ".json";
+        const string Schema = "scrapfighter.robot/1", Extension = ".json";
         const long MaxBytes = 64 * 1024;
         const int MostFiles = 200;
 
-        public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "Pugiloid", "Robots");
+        public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "ScrapFighter", "Robots");
 
         /// <summary>Newest first.</summary>
         public static readonly List<RobotFile> All = new List<RobotFile>();
@@ -53,7 +53,7 @@ namespace Pugiloid
             catch (Exception e)
             {
                 FolderProblem = "The robots folder can't be read";
-                Debug.LogError("[Pugiloid] " + Folder + ": " + e.Message);
+                Debug.LogError("[ScrapFighter] " + Folder + ": " + e.Message);
             }
         }
 
@@ -114,7 +114,7 @@ namespace Pugiloid
             catch (Exception e)
             {
                 problem = "The file can't be read";
-                Debug.LogError("[Pugiloid] " + path + ": " + e.Message);
+                Debug.LogError("[ScrapFighter] " + path + ": " + e.Message);
             }
             return null;
         }
@@ -193,7 +193,7 @@ namespace Pugiloid
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError("[Pugiloid] can't save " + path + ": " + e.Message);
+                    Debug.LogError("[ScrapFighter] can't save " + path + ": " + e.Message);
                     return "It couldn't be saved";
                 }
             }
@@ -228,7 +228,7 @@ namespace Pugiloid
                 try { File.Delete(f.Path); }
                 catch (Exception e)
                 {
-                    Debug.LogError("[Pugiloid] can't delete " + f.Path + ": " + e.Message);
+                    Debug.LogError("[ScrapFighter] can't delete " + f.Path + ": " + e.Message);
                     return "It couldn't be deleted";
                 }
             }

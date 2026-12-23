@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// Builds robots out of other robots' parts. A part brings its own proportions with it: a chest sets where the shoulders

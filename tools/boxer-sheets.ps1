@@ -9,7 +9,7 @@
 param(
     [string]$Raw,
     [string]$Out = (Join-Path $PSScriptRoot '..\Assets\Boxers'),
-    [string]$Exe = (Join-Path $PSScriptRoot '..\Build\Windows\Pugiloid.exe'),
+    [string]$Exe = (Join-Path $PSScriptRoot '..\Build\Windows\ScrapFighter.exe'),
     [int]$Columns = 5,
     [int]$Scale = 2
 )
@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 if (-not $Raw) {
-    $Raw = Join-Path ([IO.Path]::GetTempPath()) ('pugiloid-gallery-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+    $Raw = Join-Path ([IO.Path]::GetTempPath()) ('scrapfighter-gallery-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
     if (-not (Test-Path $Exe)) { throw "No build at ${Exe}: run .\build.ps1 first." }
     Write-Host "Running the gallery into $Raw ..."
     $p = Start-Process $Exe -ArgumentList @('-gallery', "`"$Raw`"", '-logFile', "`"$Raw\player.log`"") -PassThru
@@ -110,7 +110,7 @@ if ($lineup.Count -gt 0) {
     $gap = 12; $label = 44
     $w = $lineup.Count * $cell + ($lineup.Count + 1) * $gap
     $bmp, $g = New-Canvas $w ($cell + $label + 2 * $gap + 60)
-    Draw-Text $g 'PUGILOID  -  THE CIRCUIT' $fontBig $bright $gap 8 ($w - 2 * $gap) 52 'Center'
+    Draw-Text $g 'SCRAP FIGHTER  -  THE CIRCUIT' $fontBig $bright $gap 8 ($w - 2 * $gap) 52 'Center'
     for ($i = 0; $i -lt $lineup.Count; $i++) {
         $x = $gap + $i * ($cell + $gap)
         $img = [Drawing.Image]::FromFile($lineup[$i].Shot)

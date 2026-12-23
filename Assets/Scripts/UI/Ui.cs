@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// IMGUI helpers on a 720-high virtual canvas (RSB-T2). Everything is drawn in the four reds: text gets a black

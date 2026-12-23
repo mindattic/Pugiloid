@@ -14,7 +14,7 @@
     <ProjectReference Include="..\ScrapFighter.Server\ScrapFighter.Server.csproj" />
     <!-- The bots play through the game's own client. -->
     <Compile Include="..\..\Assets\Scripts\Net\NetClient.cs" Link="Net\NetClient.cs" />
-    <Using Include="Pugiloid" />
+    <Using Include="ScrapFighter" />
     <Using Include="ScrapFighter.Server" />
   </ItemGroup>
 

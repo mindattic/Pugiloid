@@ -3,7 +3,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// The workshop (RSB-T35): the pilot's own robot on a stand, its slots down the left as Robot Studio groups them, whose

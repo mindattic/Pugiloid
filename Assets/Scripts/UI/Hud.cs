@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// Every screen's 2D layer (RSB-T2), in the same four reds as the ring: the title and its menu, the circuit ladder,
@@ -102,10 +102,11 @@ namespace Pugiloid
             float W = Ui.Width;
             Ui.Fill(new Rect(0, 0, W, Ui.Height), new Color(0, 0, 0, 0.35f));
             Ui.Band(92f, 200f, 0.8f);
-            Ui.Text(new Rect(0, 104f + 5f, W, 120f), "PUGILOID", 112, Pal.Dark);
-            Ui.Text(new Rect(0, 104f, W, 120f), "PUGILOID", 112, Pal.Bright);
-            Ui.Text(new Rect(0, 222f, W, 40f), "REMOTE ROBOT BOXING CIRCUIT", 28, Pal.Mid);
+            Ui.Text(new Rect(0, 104f + 5f, W, 120f), "SCRAP FIGHTER", 112, Pal.Dark);
+            Ui.Text(new Rect(0, 104f, W, 120f), "SCRAP FIGHTER", 112, Pal.Bright);
+            Ui.Text(new Rect(0, 222f, W, 40f), "BUILT FROM SCRAP.  NOBODY BLEEDS.", 28, Pal.Mid);
             int n = g.MenuItems.Length;      // room for one more line than there is now
+            Ui.Fill(new Rect(W * 0.5f - 300f, 292f, 600f, Ui.Height - 292f), new Color(0, 0, 0, 0.72f));   // or the robot behind shines through the words
             DrawMenu(g, n > 8 ? 272f : 312f, n > 9 ? 20 : n > 8 ? 22 : n > 7 ? 24 : 28);
             Ui.Text(new Rect(0, Ui.Height - 74f, W, 30f), "RECORD  " + g.Wins + " W  -  " + g.Losses + " L", 20, Pal.Mid);
             Ui.Text(new Rect(0, Ui.Height - 44f, W, 30f), "M SOUND   C SCANLINES   V PIXELS   F FULLSCREEN", 18, Pal.Dark);

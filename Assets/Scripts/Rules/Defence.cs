@@ -1,4 +1,4 @@
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>What a fighter is doing about it at the moment a punch arrives.</summary>
     public struct Posture

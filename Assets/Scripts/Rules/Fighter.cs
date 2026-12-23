@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>What a pilot is holding down, as one number on the wire.</summary>
     [Flags]

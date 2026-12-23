@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// A copy of the server's clock (RSB-T43). Each ping says what time it was there and how long the quickest message takes;

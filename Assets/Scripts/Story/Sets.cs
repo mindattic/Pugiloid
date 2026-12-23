@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using M = Pugiloid.MetalBuilder;
-using R = Pugiloid.Ring;
+using M = ScrapFighter.MetalBuilder;
+using R = ScrapFighter.Ring;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>What a piece of a set does while a scene plays.</summary>
     public enum PieceKind { Still, Lamp, Crowd, Star, Door, Flame, Glare }

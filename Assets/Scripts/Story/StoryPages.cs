@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>What the story draws over its pictures (RSB-T49): words, names, prompts, the log, the season and the menus.</summary>
     public sealed partial class StoryMode

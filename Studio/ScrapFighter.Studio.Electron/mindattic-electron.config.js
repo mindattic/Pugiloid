@@ -1,10 +1,10 @@
 /** Options for `mindattic-electron` (build, dev, release); everything left out is the kit's default. */
 export default {
-  appName: "Pugiloid.Studio",
+  appName: "ScrapFighter.Studio",
   main: { bundle: [/^@mindattic\//] },
   builder: {
-    appId: "com.mindattic.pugiloid.studio",
+    appId: "com.mindattic.scrapfighter.studio",
     icon: "build/icon.ico",
-    config: { productName: "Pugiloid Robot Studio", executableName: "Pugiloid.Studio.Electron" },
+    config: { productName: "Scrap Fighter Robot Studio", executableName: "ScrapFighter.Studio.Electron" },
   },
 };

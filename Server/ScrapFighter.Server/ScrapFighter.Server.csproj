@@ -24,7 +24,7 @@
   <ItemGroup>
     <Compile Include="..\..\Assets\Scripts\Rules\*.cs" LinkBase="Rules" />
     <!-- The game's sources are still in its old namespace. -->
-    <Using Include="Pugiloid" />
+    <Using Include="ScrapFighter" />
   </ItemGroup>
 
 </Project>

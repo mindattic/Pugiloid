@@ -1,5 +1,5 @@
 #nullable enable
-namespace Pugiloid.Studio.UiHost;
+namespace ScrapFighter.Studio.UiHost;
 
 /// <summary>One place a part can go, and which fighters have a part for it.</summary>
 public sealed record SlotDef(string Id, string Label, string Group, string? Twin, string[] From);

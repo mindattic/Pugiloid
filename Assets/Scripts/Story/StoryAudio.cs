@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pugiloid
+namespace ScrapFighter
 {
     /// <summary>
     /// The story's sounds (RSB-T49), made at start-up like the rest of the game's: a soft tick for each speaker as their
