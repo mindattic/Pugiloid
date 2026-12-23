@@ -1,7 +1,7 @@
 using UnityEngine;
-using M = ServoBout.MetalBuilder;
+using M = Pugiloid.MetalBuilder;
 
-namespace ServoBout
+namespace Pugiloid
 {
     public enum Head { Contender, Furnace, Blade, Racer, Siege, Crown }
 

@@ -1,10 +1,10 @@
 #nullable enable
-using ServoBout.Studio.Contract;
+using Pugiloid.Studio.Contract;
 
-namespace ServoBout.Studio.UiHost;
+namespace Pugiloid.Studio.UiHost;
 
 /// <summary>The contract's methods (contract.ts in the Electron app) over <see cref="StudioHost"/>.</summary>
-public sealed class AppMethods(StudioHost studio) : IServoBoutStudioMethods
+public sealed class AppMethods(StudioHost studio) : IPugiloidStudioMethods
 {
     public Task<StudioFighterMeshesResult> StudioFighterMeshesAsync(StudioFighterMeshesParams p, CancellationToken cancel) =>
         Task.Run(() => new StudioFighterMeshesResult([.. (Workshop.Fighter(p.Fighter)?.Parts ?? []).Select(Wire.Mesh)]), cancel);

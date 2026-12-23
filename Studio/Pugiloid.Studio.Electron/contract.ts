@@ -66,8 +66,8 @@ const Said = t
 const Nothing = t.object({}).named("Nothing");
 
 export default defineContract({
-  name: "ServoBoutStudio",
-  namespace: "ServoBout.Studio.Contract",
+  name: "PugiloidStudio",
+  namespace: "Pugiloid.Studio.Contract",
   methods: {
     "studio.fighter.meshes": {
       params: t.object({ fighter: t.string() }),

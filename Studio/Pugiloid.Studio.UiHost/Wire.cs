@@ -1,9 +1,9 @@
 #nullable enable
 using System.Buffers.Binary;
-using ServoBout.Studio.Contract;
+using Pugiloid.Studio.Contract;
 using UnityEngine;
 
-namespace ServoBout.Studio.UiHost;
+namespace Pugiloid.Studio.UiHost;
 
 /// <summary>
 /// The one place Unity's left-handed space becomes three.js's right-handed one: Z is flipped. A point or a normal is

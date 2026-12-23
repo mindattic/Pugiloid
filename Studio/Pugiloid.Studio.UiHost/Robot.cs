@@ -1,5 +1,5 @@
 #nullable enable
-namespace ServoBout.Studio.UiHost;
+namespace Pugiloid.Studio.UiHost;
 
 /// <summary>A robot as the Studio holds it: every slot named, with the fighter its part comes off (empty = bare).</summary>
 public sealed record Robot(string Name, string Base, IReadOnlyDictionary<string, string> From)

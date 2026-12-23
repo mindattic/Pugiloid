@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace ServoBout
+namespace Pugiloid
 {
     /// <summary>The three punches each hand throws. A straight from the lead (left) hand is the jab, from the rear the cross.</summary>
     public enum PunchType { Straight, Hook, Upper }
@@ -68,7 +68,7 @@ namespace ServoBout
         /// <summary>Tab, or the pad's Select: past this gym lesson.</summary>
         public bool Skip { get; private set; }
 
-        const string SticksKey = "servobout.padsticks";
+        const string SticksKey = "pugiloid.padsticks";
         /// <summary>The pad's punches: flicked on the two sticks, or pressed on the D-pad and buttons.</summary>
         public bool StickPunches { get; private set; }
 

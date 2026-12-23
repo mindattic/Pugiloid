@@ -1,6 +1,6 @@
 {
-  "name": "servobout.studio.electron",
-  "productName": "ServoBout Robot Studio",
+  "name": "pugiloid.studio.electron",
+  "productName": "Pugiloid Robot Studio",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "contract": "mindattic-contract contract.ts --out ../ServoBout.Studio.UiHost/Contract"
+    "contract": "mindattic-contract contract.ts --out ../Pugiloid.Studio.UiHost/Contract"
   },
   "devDependencies": {
     "@mindattic/electron-bridge": "file:kit/mindattic-electron-bridge-1.0.0-2ecf7ef.tgz",

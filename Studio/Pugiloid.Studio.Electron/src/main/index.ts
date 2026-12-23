@@ -19,14 +19,14 @@ const backendArgs = ["--robots", "--game"].flatMap((name) => {
 nativeTheme.themeSource = "dark";
 
 void createApp({
-  name: "servobout-studio",
-  title: "ServoBout Robot Studio",
+  name: "pugiloid-studio",
+  title: "Pugiloid Robot Studio",
   bridgeRole: "electron",
   window: { width: 1600, height: 960, minWidth: 1120, minHeight: 680, backgroundColor: "#000000" },
   backend: {
-    appName: "ServoBout.Studio",
-    exeName: "ServoBout.Studio.UiHost.exe",
+    appName: "Pugiloid.Studio",
+    exeName: "Pugiloid.Studio.UiHost.exe",
     args: backendArgs,
-    devPath: "../ServoBout.Studio.UiHost/bin/Debug/net10.0/ServoBout.Studio.UiHost.exe",
+    devPath: "../Pugiloid.Studio.UiHost/bin/Debug/net10.0/Pugiloid.Studio.UiHost.exe",
   },
 });

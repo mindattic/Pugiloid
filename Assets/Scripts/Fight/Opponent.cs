@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ServoBout
+namespace Pugiloid
 {
     public enum Guard { High, Low, Open }
     public enum PunchResult { Ignored, Missed, Short, Blocked, Armor, Hit, Counter, Opening }
@@ -220,7 +220,7 @@ namespace ServoBout
                 parts.Add(p);
                 go.SetActive(false);
             }
-            Debug.Log("[ServoBout] " + def.Name + ": " + parts.Count + " parts built in " + built.ElapsedMilliseconds + " ms");
+            Debug.Log("[Pugiloid] " + def.Name + ": " + parts.Count + " parts built in " + built.ElapsedMilliseconds + " ms");
             ComputeRig(0f, true);
             SetState(St.Offstage);
         }

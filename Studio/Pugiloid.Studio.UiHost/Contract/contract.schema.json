@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:mindattic:contract:ServoBoutStudio",
-  "title": "ServoBoutStudio contract",
+  "$id": "urn:mindattic:contract:PugiloidStudio",
+  "title": "PugiloidStudio contract",
   "methods": {
     "studio.fighter.meshes": {
       "description": "Every part of one fighter. They never change while the Studio runs.",

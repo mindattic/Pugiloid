@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ServoBout
+namespace Pugiloid
 {
     /// <summary>
     /// Builds every mesh in the game from a few solids (RSB-T2). Each solid adds flat-shaded faces (submesh 0,

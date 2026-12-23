@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ServoBout
+namespace Pugiloid
 {
     /// <summary>
     /// The pilot's feet, and the balance they keep (RSB-T18). Every punch turns the body on a foot: right-hand punches

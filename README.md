@@ -1,10 +1,10 @@
-# ServoBout
+# Pugiloid
 
 <!-- mindattic:showcase -->
-[![Retro.ServoBout tour](https://mindattic.com/projects/retro-servobout/shots/retro-servobout-shot-00.jpg)](https://mindattic.com/projects/retro-servobout/)
+[![Pugiloid tour](https://mindattic.com/projects/retro-servobout/shots/retro-servobout-shot-00.jpg)](https://mindattic.com/projects/retro-servobout/)
 <!-- /mindattic:showcase -->
 
-An original first-person robot-boxing game made in Unity 7. You pilot a boxing machine by remote,
+An original first-person robot-boxing game made in Unity 7. The red-on-black look is a nod to the Virtual Boy; everything else is its own. You pilot a boxing machine by remote,
 and its two gauntlets sit in front of you, each worked by its own keys. Across the ring stand six
 purpose-built fighters: athletic, angular machines in sculpted armour, with lit visors and glowing cores.
 They step, turn their shoulders into punches and drive in behind them. Each is made of separate parts that fly in
@@ -15,7 +15,7 @@ Everything is red on black. The ring and the HUD use four shades (`#000000`, `#5
 the armour is lit in finer steps of the same red. The picture is drawn at about 360 lines and scaled up with
 scanlines on top. All meshes, art and sound are generated in code at start-up, and the project imports no assets.
 
-The design brief is [servobout.md](servobout.md).
+The design brief is [docs/design-brief.md](docs/design-brief.md).
 
 ## Play
 
@@ -191,18 +191,18 @@ opponent are saved between sessions.
 
 ## Build and run
 
-- `.\build.ps1` builds the Windows player to `Build\Windows\ServoBout.exe` with Unity 7
+- `.\build.ps1` builds the Windows player to `Build\Windows\Pugiloid.exe` with Unity 7
   (`7000.0.0b1`) in batch mode. `.\build.ps1 -Target Setup` only sets the project up.
 - `run.bat` / `run.ps1` is the standard menu: 1) Release deploys the build to
-  `R:\Apps\Retro.ServoBout`, 2) Run starts the deployed copy.
-- `ServoBout.exe -autoplay` lets the built-in pilot bot fight the circuit.
-- `ServoBout.exe -robot <file.json>` fights a robot saved in Robot Studio: one bout, off the record.
-- `ServoBout.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
-- `.\tools\boxer-sheets.ps1` runs `ServoBout.exe -gallery <dir>`, which pictures every boxer in its guards
+  `R:\Apps\Pugiloid`, 2) Run starts the deployed copy.
+- `Pugiloid.exe -autoplay` lets the built-in pilot bot fight the circuit.
+- `Pugiloid.exe -robot <file.json>` fights a robot saved in Robot Studio: one bout, off the record.
+- `Pugiloid.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
+- `.\tools\boxer-sheets.ps1` runs `Pugiloid.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   rocked, venting, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
   with a line-up of all six in `0-lineup.png`.
-- `ServoBout.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
+- `Pugiloid.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
   Bulwark and Sovereign and saves 18 screenshots to `<dir>`. Then the game quits. Each shot logs
   its mean red level, so a build that renders a black window fails visibly.
 

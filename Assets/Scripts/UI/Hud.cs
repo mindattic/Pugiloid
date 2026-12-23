@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ServoBout
+namespace Pugiloid
 {
     /// <summary>
     /// Every screen's 2D layer (RSB-T2), in the same four reds as the ring: the title and its menu, the circuit ladder,
@@ -95,8 +95,8 @@ namespace ServoBout
             float W = Ui.Width;
             Ui.Fill(new Rect(0, 0, W, Ui.Height), new Color(0, 0, 0, 0.35f));
             Ui.Band(92f, 200f, 0.8f);
-            Ui.Text(new Rect(0, 104f + 5f, W, 120f), "SERVOBOUT", 112, Pal.Dark);
-            Ui.Text(new Rect(0, 104f, W, 120f), "SERVOBOUT", 112, Pal.Bright);
+            Ui.Text(new Rect(0, 104f + 5f, W, 120f), "PUGILOID", 112, Pal.Dark);
+            Ui.Text(new Rect(0, 104f, W, 120f), "PUGILOID", 112, Pal.Bright);
             Ui.Text(new Rect(0, 222f, W, 40f), "REMOTE ROBOT BOXING CIRCUIT", 28, Pal.Mid);
             DrawMenu(g, 318f, 28);
             Ui.Text(new Rect(0, Ui.Height - 74f, W, 30f), "RECORD  " + g.Wins + " W  -  " + g.Losses + " L", 20, Pal.Mid);

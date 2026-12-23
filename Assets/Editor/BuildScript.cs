@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace ServoBout.EditorTools
+namespace Pugiloid.EditorTools
 {
     /// <summary>
     /// Project setup and batch builds (RSB-T2). Unity 7 has no built-in pipeline, so this makes the URP asset (no HDR,
@@ -17,12 +17,12 @@ namespace ServoBout.EditorTools
     public static class BuildScript
     {
         const string ScenePath = "Assets/Scenes/Main.unity";
-        const string PipelinePath = "Assets/Settings/ServoBoutURP.asset";
-        const string RendererPath = "Assets/Settings/ServoBoutURP_Renderer.asset";
+        const string PipelinePath = "Assets/Settings/PugiloidURP.asset";
+        const string RendererPath = "Assets/Settings/PugiloidURP_Renderer.asset";
         const string MaterialPath = "Assets/Resources/Materials/servo-shade-00.mat";
         const string MetalMaterialPath = "Assets/Resources/Materials/servo-metal-00.mat";
 
-        [MenuItem("ServoBout/Setup Project")]
+        [MenuItem("Pugiloid/Setup Project")]
         public static void Setup()
         {
             EnsurePipeline();
@@ -30,7 +30,7 @@ namespace ServoBout.EditorTools
             EnsureScene();
             ApplyPlayerSettings();
             AssetDatabase.SaveAssets();
-            Debug.Log("[ServoBout] project set up");
+            Debug.Log("[Pugiloid] project set up");
         }
 
         public static void SetupAndExit()
@@ -39,8 +39,8 @@ namespace ServoBout.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
-        [MenuItem("ServoBout/Build Windows")]
-        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Build/Windows/ServoBout.exe");
+        [MenuItem("Pugiloid/Build Windows")]
+        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Build/Windows/Pugiloid.exe");
 
         static void Build(BuildTarget target, string outPath)
         {
@@ -54,7 +54,7 @@ namespace ServoBout.EditorTools
                 options = BuildOptions.None
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
-            Debug.Log("[ServoBout] build " + report.summary.result + " -> " + outPath + " (" + report.summary.totalSize + " bytes)");
+            Debug.Log("[Pugiloid] build " + report.summary.result + " -> " + outPath + " (" + report.summary.totalSize + " bytes)");
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
@@ -84,8 +84,8 @@ namespace ServoBout.EditorTools
 
         static void EnsureMaterial()
         {
-            EnsureMaterial(MaterialPath, "ServoBout/Shade");
-            EnsureMaterial(MetalMaterialPath, "ServoBout/Metal");   // RSB-T22: the robots' armour
+            EnsureMaterial(MaterialPath, "Pugiloid/Shade");
+            EnsureMaterial(MetalMaterialPath, "Pugiloid/Metal");   // RSB-T22: the robots' armour
         }
 
         static void EnsureMaterial(string path, string shaderName)
@@ -93,7 +93,7 @@ namespace ServoBout.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
             Shader shader = Shader.Find(shaderName);
-            if (shader == null) { Debug.LogError("[ServoBout] shader " + shaderName + " missing"); return; }
+            if (shader == null) { Debug.LogError("[Pugiloid] shader " + shaderName + " missing"); return; }
             AssetDatabase.CreateAsset(new Material(shader), path);
         }
 
@@ -111,13 +111,13 @@ namespace ServoBout.EditorTools
         static void ApplyPlayerSettings()
         {
             PlayerSettings.companyName = "MindAttic";
-            PlayerSettings.productName = "ServoBout";
+            PlayerSettings.productName = "Pugiloid";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = true;
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.mindattic.servobout");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.mindattic.pugiloid");
             PlayerSettings.bundleVersion = "0.1.0";
         }
     }

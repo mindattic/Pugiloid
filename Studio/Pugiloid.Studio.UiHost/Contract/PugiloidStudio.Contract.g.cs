@@ -8,7 +8,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace ServoBout.Studio.Contract;
+namespace Pugiloid.Studio.Contract;
 
 public sealed record StudioFighterMeshesParams(
     [property: JsonPropertyName("fighter")] string Fighter);
@@ -164,7 +164,7 @@ public sealed record StudioGameState(
     [property: JsonPropertyName("ready")] bool Ready);
 
 /// <summary>The wire name of each method.</summary>
-public static class ServoBoutStudioMethodNames
+public static class PugiloidStudioMethodNames
 {
     public const string StudioFighterMeshes = "studio.fighter.meshes";
     public const string StudioPreview = "studio.preview";
@@ -185,7 +185,7 @@ public static class ServoBoutStudioMethodNames
 }
 
 /// <summary>Each state path.</summary>
-public static class ServoBoutStudioStatePaths
+public static class PugiloidStudioStatePaths
 {
     public const string StudioCatalog = "studio.catalog";
     public const string StudioRobot = "studio.robot";
@@ -194,6 +194,6 @@ public static class ServoBoutStudioStatePaths
 }
 
 /// <summary>Each event name, without the event. prefix (ElectronEvents.Publish takes it so).</summary>
-public static class ServoBoutStudioEventNames
+public static class PugiloidStudioEventNames
 {
 }

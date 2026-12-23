@@ -4,7 +4,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace ServoBout
+namespace Pugiloid
 {
     /// <summary>
     /// The director (RSB-T2): title (with a demo bout running behind it), controls, the circuit ladder, bouts, the
@@ -30,8 +30,8 @@ namespace ServoBout
         public float ModeTime { get; private set; }
         public bool SelfTest => shotsDir != null;
 
-        const string ReachedKey = "servobout.reached", WinsKey = "servobout.wins", LossesKey = "servobout.losses", ScanKey = "servobout.scanlines";
-        public static string BestKey(int i) => "servobout.best." + i;
+        const string ReachedKey = "pugiloid.reached", WinsKey = "pugiloid.wins", LossesKey = "pugiloid.losses", ScanKey = "pugiloid.scanlines";
+        public static string BestKey(int i) => "pugiloid.best." + i;
 
         string shotsDir, galleryDir;
         bool autoplayFlag, gymFlag, controlsFlag;
@@ -181,12 +181,12 @@ namespace ServoBout
             try
             {
                 RobotDef d = Workshop.Make(JsonUtility.FromJson<RobotPlan>(File.ReadAllText(path)));
-                if (d == null) Debug.LogError("[ServoBout] no such base fighter in " + path);
+                if (d == null) Debug.LogError("[Pugiloid] no such base fighter in " + path);
                 return d;
             }
             catch (Exception e)
             {
-                Debug.LogError("[ServoBout] can't read the robot " + path + ": " + e.Message);
+                Debug.LogError("[Pugiloid] can't read the robot " + path + ": " + e.Message);
                 return null;
             }
         }
@@ -255,7 +255,7 @@ namespace ServoBout
             ModeTime += Time.unscaledDeltaTime;
             // A filmed run says where it hitched.
             if (tour && Time.unscaledDeltaTime > 0.25f)
-                Debug.Log("[ServoBout] slow frame " + Time.unscaledDeltaTime.ToString("0.00") + "s at " + Time.realtimeSinceStartup.ToString("0.0") + "s, " + State);
+                Debug.Log("[Pugiloid] slow frame " + Time.unscaledDeltaTime.ToString("0.00") + "s at " + Time.realtimeSinceStartup.ToString("0.0") + "s, " + State);
             if (tour && !SelfTest && galleryDir == null) { TourUpdate(); return; }
             GameInput gi = GameInput.I;
             if (gi == null) return;
@@ -313,7 +313,7 @@ namespace ServoBout
             if ((kb != null && kb.escapeKey.wasPressedThisFrame) ||
                 (pad != null && (pad.startButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame)))
             {
-                Debug.Log("[ServoBout] tour stopped by a key press");
+                Debug.Log("[Pugiloid] tour stopped by a key press");
                 Application.Quit();
                 return;
             }
@@ -397,7 +397,7 @@ namespace ServoBout
             double mean = sum / (px.Length / 7.0);
             Directory.CreateDirectory(shotsDir);
             File.WriteAllBytes(Path.Combine(shotsDir, name + ".png"), tex.EncodeToPNG());
-            Debug.Log("[ServoBout] shot " + name + " " + tex.width + "x" + tex.height + " mean red " + mean.ToString("0.0") +
+            Debug.Log("[Pugiloid] shot " + name + " " + tex.width + "x" + tex.height + " mean red " + mean.ToString("0.0") +
                       " mode=" + State + " phase=" + Match.I.Phase + " opp=" + Opponent.I.State + " oppHp=" + Opponent.I.Hp.ToString("0") +
                       " hp=" + PlayerRig.I.Hp.ToString("0") + (mean < 2.0 ? "  SCREEN IS BLACK" : "  ok"));
             Destroy(tex);
@@ -493,7 +493,7 @@ namespace ServoBout
             yield return new WaitForSecondsRealtime(0.8f);
             yield return Shot("18-gym");
 
-            Debug.Log("[ServoBout] self-test done");
+            Debug.Log("[Pugiloid] self-test done");
             Application.Quit();
         }
 
@@ -597,11 +597,11 @@ namespace ServoBout
                 File.WriteAllText(Path.Combine(dir, "info.txt"),
                     def.Name + "\n" + def.Tagline + "\n" + (def.Special == Special.None ? "" : def.Special.ToString().ToUpperInvariant()) +
                     "\n" + string.Join(", ", moves).ToUpperInvariant() + "\n" + def.Tip + "\n");
-                Debug.Log("[ServoBout] gallery " + def.Name + ": " + n + " pictures");
+                Debug.Log("[Pugiloid] gallery " + def.Name + ": " + n + " pictures");
                 op.Hide();
             }
 
-            Debug.Log("[ServoBout] gallery done");
+            Debug.Log("[Pugiloid] gallery done");
             Application.Quit();
         }
     }

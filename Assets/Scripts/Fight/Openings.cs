@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ServoBout
+namespace Pugiloid
 {
     /// <summary>Where a robot has left itself open. Left and right are the pilot's: the hand that reaches it.</summary>
     public enum Spot { None, Face, Chin, HeadLeft, HeadRight, BodyLeft, BodyRight }
