@@ -283,8 +283,19 @@ namespace ServoBout
             Opponent.I.Active = false;
             Opponent.I.Neutral();
             PlayerRig.I.Controls = false;
-            if (!Demo) Hud.Banner("END OF ROUND " + Round, "", 2.2f);
+            if (!Demo) Hud.Banner("END OF ROUND " + Round, Round < Rounds ? CornerAdvice(PlayerRig.I) : "", 2.6f);
             Set(Ph.RoundEnd);
+        }
+
+        /// <summary>The corner's one thing to fix, from how the bout has gone so far.</summary>
+        static string CornerAdvice(PlayerRig pl)
+        {
+            if (pl.Thrown < 8) return "Let your hands go";
+            if (pl.AverageBalance < 0.65f) return "You're doubling up one side. Left, right, left";
+            if (pl.TakenHits > pl.Blocks + pl.Evades) return "Watch which way the fist winds up, then move";
+            if (pl.Landed < pl.Thrown * 0.4f) return "You're hitting its guard. Go to the other height";
+            if (pl.BestCombo < 4) return "Don't stop at two. Jab, cross, left hook";
+            return "Good feet. Keep cycling your hands";
         }
 
         void Decision()

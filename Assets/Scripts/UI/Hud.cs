@@ -75,6 +75,11 @@ namespace ServoBout
                     DrawMenu(g, 520f, 34);
                     break;
                 case Game.Mode.Champion: DrawChampion(g); break;
+                case Game.Mode.Gym:
+                    DrawGym();
+                    DrawOverlays();
+                    if (g.Paused) DrawPause(g);
+                    break;
             }
 
             float flash = Juice.I != null ? Juice.I.FlashAlpha : 0f;
@@ -93,7 +98,7 @@ namespace ServoBout
             Ui.Text(new Rect(0, 104f + 5f, W, 120f), "SERVOBOUT", 112, Pal.Dark);
             Ui.Text(new Rect(0, 104f, W, 120f), "SERVOBOUT", 112, Pal.Bright);
             Ui.Text(new Rect(0, 222f, W, 40f), "REMOTE ROBOT BOXING CIRCUIT", 28, Pal.Mid);
-            DrawMenu(g, 326f, 30);
+            DrawMenu(g, 318f, 28);
             Ui.Text(new Rect(0, Ui.Height - 74f, W, 30f), "RECORD  " + g.Wins + " W  -  " + g.Losses + " L", 20, Pal.Mid);
             Ui.Text(new Rect(0, Ui.Height - 44f, W, 30f), "M SOUND   C SCANLINES   V PIXELS   F FULLSCREEN", 18, Pal.Dark);
         }
@@ -122,39 +127,43 @@ namespace ServoBout
             float W = Ui.Width;
             Ui.Fill(new Rect(0, 0, W, Ui.Height), new Color(0, 0, 0, 0.82f));
             Ui.Text(new Rect(0, 22f, W, 56f), "CONTROLS", 48, Pal.Bright);
-            float x0 = W * 0.5f - 590f;
+            float x0 = W * 0.5f - 600f;
+            bool sticks = GameInput.I != null && GameInput.I.StickPunches;
             string[,] rows =
             {
-                { "", "KEYBOARD  LEFT / RIGHT", "PAD  LEFT / RIGHT" },
-                { "JAB  /  CROSS", "W  /  I", "D-UP  /  TRIANGLE" },
-                { "HOOK", "R  /  U", "D-LEFT  /  CIRCLE" },
-                { "UPPERCUT TO BODY", "S  /  K", "D-DOWN  /  X" },
-                { "BLOCK (HOLD)", "A / L   (LOW  D / J)", "L2  /  R2  (crouched: low)" },
-                { "LEAN  /  ROLL", "Q  /  E", "L1  /  R1" },
-                { "FOOTWORK", "ARROWS", "LEFT STICK" },
-                { "CROUCH  /  WEIGHT", "SPACE,   Z  /  X", "RIGHT STICK  DOWN,  LEFT / RIGHT" },
+                { "LEFT / RIGHT", "KEYBOARD", "PAD: BUTTONS", "PAD: STICKS" },
+                { "JAB  /  CROSS", "W  /  I", "D-UP  /  TRIANGLE", "FLICK UP" },
+                { "HOOK", "R  /  U", "D-LEFT  /  CIRCLE", "FLICK SIDEWAYS" },
+                { "UPPERCUT TO BODY", "S  /  K", "D-DOWN  /  X", "FLICK DOWN" },
+                { "BLOCK (HOLD)", "A / L   (LOW  D / J)", "L2  /  R2  (crouched: low)", "L2  /  R2  (crouched: low)" },
+                { "LEAN  /  ROLL", "Q  /  E", "L1  /  R1", "L1  /  R1" },
+                { "FOOTWORK", "ARROWS", "LEFT STICK", "D-PAD" },
+                { "CROUCH", "SPACE", "RIGHT STICK DOWN", "X" },
+                { "WEIGHT", "Z  /  X", "RIGHT STICK LEFT / RIGHT", "SQUARE  /  CIRCLE" },
             };
             for (int i = 0; i < rows.GetLength(0); i++)
             {
-                float y = 112f + i * 34f;
-                Color c = i == 0 ? Pal.Bright : Pal.Mid;
-                Ui.Text(new Rect(x0, y, 250f, 32f), rows[i, 0], 19, Pal.Bright, TextAnchor.MiddleLeft);
-                Ui.Text(new Rect(x0 + 250f, y, 310f, 32f), rows[i, 1], 19, c, TextAnchor.MiddleLeft);
-                Ui.Text(new Rect(x0 + 560f, y, 620f, 32f), rows[i, 2], 19, c, TextAnchor.MiddleLeft);
+                float y = 88f + i * 30f;
+                Ui.Text(new Rect(x0, y, 230f, 28f), rows[i, 0], 18, Pal.Bright, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x0 + 230f, y, 260f, 28f), rows[i, 1], 18, i == 0 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x0 + 490f, y, 350f, 28f), rows[i, 2], 18, i == 0 || !sticks ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x0 + 850f, y, 350f, 28f), rows[i, 3], 18, i == 0 || sticks ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
             }
 
             string[] rules =
             {
-                "POWER IS STANCE. A jab winds the cross; the cross carries you forward and winds the left hook; the hook",
-                "pivots you back onto the rear foot and winds a twisting cross. The wound hand glows. Throw it.",
-                "Lean or shift weight onto a side to wind it. Lean the other way from a lean to ROLL UNDER a punch:",
-                "you come up fully wound on that side. Block, and the free hand is cocked to answer. Off balance, you're open.",
-                "Range: a straight reaches furthest; a hook or uppercut needs you close; in close a straight is jammed.",
-                "Their tells: pulled straight back JAB, swung wide HOOK (duck or roll), dropped to the hip UPPERCUT (lean,",
-                "or block with both), cocked low BODY BLOW (block low or lean). Hit early in a wind-up to COUNTER.",
+                "BALANCE. A right-hand punch turns your feet left, a left-hand punch turns them right. Balance is the average.",
+                "Cycle your hands and it stays centred. Throw one side again and again and it goes: weak punches, open chin.",
+                "COMBOS. Every punch landed in a row adds power, and the bonus is worth as much as your balance.",
+                "ONE-TWO-THREE-TWO  jab, cross, left hook, cross          DOUBLE JAB, CROSS  jab, jab, cross",
+                "FOUR CORNERS  left hook, right hook, left uppercut, right          DIG AND HOOK  uppercut, other-hand hook",
+                "WINDING. Each punch winds the other hand, and the wound hand glows. A lean or a roll winds that side too.",
+                "RANGE. A straight reaches furthest. A hook or uppercut needs you close, where a straight is jammed.",
+                "THEIR TELLS. Pulled straight back JAB, swung wide HOOK (duck or roll), dropped to the hip UPPERCUT (lean, or",
+                "block with both), cocked low BODY BLOW (block low or lean). Hit early in a wind-up to COUNTER.",
             };
             for (int i = 0; i < rules.Length; i++)
-                Ui.Text(new Rect(x0, 400f + i * 30f, 1180f, 28f), rules[i], 17, i < 5 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x0, 374f + i * 31f, 1200f, 28f), rules[i], 17, i < 5 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(0, Ui.Height - 46f, W, 30f), "ENTER / ESC  BACK", 20, Blink() ? Pal.Bright : Pal.Mid);
         }
 
@@ -248,6 +257,7 @@ namespace ServoBout
                     ready && Blink(5f) ? Pal.Bright : Pal.Mid);
             Ui.Segments(rr, pl.Rush, 10, ready && !Blink(5f) ? Pal.Mid : Pal.Bright, Pal.Dark);
             DrawStance(pl);
+            DrawCombo(pl);
 
             // The count.
             if (m.Phase == Match.Ph.OppDown || m.Phase == Match.Ph.PlayerDown)
@@ -267,30 +277,73 @@ namespace ServoBout
             }
         }
 
-        /// <summary>Bottom left: which hand the body has wound, where the weight sits, and the range.</summary>
+        /// <summary>
+        /// Bottom left: the feet as they turn, the average of their turns (balance is keeping it in the lit middle), which
+        /// hand is wound, and the range.
+        /// </summary>
         static void DrawStance(PlayerRig pl)
         {
-            float x = 24f, y = Ui.Height - 104f, w = 250f;
-            Ui.Fill(new Rect(x - 8f, y - 6f, w + 16f, 96f), new Color(0, 0, 0, 0.5f));
-            Ui.Text(new Rect(x, y, w, 22f), "STANCE", 16, Pal.Mid, TextAnchor.MiddleLeft);
+            float x = 24f, y = Ui.Height - 142f, gx = x + 104f, w = 230f;
+            Ui.Fill(new Rect(x - 8f, y - 6f, 350f, 134f), new Color(0, 0, 0, 0.88f));
+            Ui.Frame(new Rect(x - 8f, y - 6f, 350f, 134f), Pal.Dark);
+            Feet feet = pl.Feet;
+            Color foot = pl.OffBalance ? (Blink(6f) ? Pal.Bright : Pal.Dark) : feet.Planted ? Pal.Bright : Pal.Mid;
+            // An orthodox stance: the lead (left) foot ahead, the rear one behind and to the right.
+            Ui.Foot(new Vector2(x + 24f, y + 42f), 12f + feet.Yaw(0) * 48f, foot);
+            Ui.Foot(new Vector2(x + 62f, y + 82f), 28f + feet.Yaw(1) * 48f, foot);
+
+            string state = pl.OffBalance ? "OFF BALANCE" : "BALANCE";
+            Ui.Text(new Rect(gx, y, w, 22f), state, 16, pl.OffBalance && Blink(6f) ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(gx, y, w, 22f), Mathf.RoundToInt(pl.Balance * 100f) + "%", 18, pl.Balance >= Feet.GoodBalance ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
+            var turn = new Rect(gx, y + 28f, w, 12f);
+            Gauge(turn, Mathf.Clamp(feet.Average / 0.75f, -1f, 1f), "LEFT", "RIGHT", false, false, 0.4f);
+            Gauge(new Rect(gx, y + 66f, w, 12f), pl.Coil, "LEAD WOUND", "REAR WOUND", pl.Loaded(0), pl.Loaded(1));
             string range = pl.RangeName;
-            Ui.Text(new Rect(x, y, w, 22f), "RANGE  " + range, 16, range == "MID" ? Pal.Mid : Pal.Bright, TextAnchor.MiddleRight);
-            Gauge(new Rect(x, y + 28f, w, 12f), pl.Coil, "LEAD", "REAR", pl.Loaded(0), pl.Loaded(1));
-            Gauge(new Rect(x, y + 60f, w, 12f), pl.Weight, "BACK", "FRONT", false, pl.OffBalance);
-            if (pl.OffBalance) Ui.Text(new Rect(x, y + 72f, w, 18f), "OFF BALANCE", 14, Blink(6f) ? Pal.Bright : Pal.Mid);
+            Ui.Text(new Rect(gx, y + 102f, w, 22f), "RANGE  " + range, 16, range == "MID" ? Pal.Mid : Pal.Bright, TextAnchor.MiddleLeft);
+        }
+
+        /// <summary>Bottom right: the punches landed in a row and what they add at this balance.</summary>
+        static void DrawCombo(PlayerRig pl)
+        {
+            if (pl.Combo < 2) return;
+            float w = 260f, x = Ui.Width - 24f - w, y = Ui.Height - 116f;
+            Ui.Fill(new Rect(x - 8f, y - 6f, w + 16f, 104f), new Color(0, 0, 0, 0.88f));
+            Ui.Frame(new Rect(x - 8f, y - 6f, w + 16f, 104f), Pal.Dark);
+            Ui.Text(new Rect(x, y, w, 56f), pl.Combo + " HITS", 48, Pal.Bright, TextAnchor.MiddleRight);
+            Ui.Text(new Rect(x, y + 60f, w, 28f), "POWER +" + Mathf.RoundToInt(pl.ComboBonus * 100f) + "%", 22,
+                    pl.Balance >= Feet.GoodBalance ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
+        }
+
+        /// <summary>The gym: the lesson across the top, the pilot's readouts below.</summary>
+        void DrawGym()
+        {
+            Gym gym = Gym.I;
+            float W = Ui.Width;
+            Ui.Fill(new Rect(0, 0, W, 150f), new Color(0, 0, 0, 0.7f));
+            Ui.Fill(new Rect(0, 150f, W, 2f), Pal.Dark);
+            Ui.Text(new Rect(24f, 8f, 400f, 26f), gym.Header, 18, Pal.Mid, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(W - 524f, 8f, 500f, 26f), "TAB / SELECT  SKIP     ESC / START  PAUSE", 16, Pal.Mid, TextAnchor.MiddleRight);
+            Ui.Text(new Rect(0, 26f, W, 44f), gym.Title, 36, gym.Passed && Blink(5f) ? Pal.Mid : Pal.Bright);
+            Ui.Text(new Rect(0, 68f, W, 26f), gym.Body, 18, Pal.Mid);
+            Ui.Text(new Rect(0, 92f, W, 28f), gym.Keys, 20, Pal.Bright);
+            if (gym.Goal > 0)
+                Ui.Segments(new Rect(W * 0.5f - 150f, 126f, 300f, 14f), gym.Progress / (float)gym.Goal, gym.Goal, Pal.Bright, Pal.Dark);
+            DrawStance(PlayerRig.I);
+            DrawCombo(PlayerRig.I);
         }
 
         /// <summary>A centred track from -1 to +1 with a marker; an end lights when that side is wound.</summary>
-        static void Gauge(Rect r, float v, string left, string right, bool leftLit, bool rightLit)
+        static void Gauge(Rect r, float v, string left, string right, bool leftLit, bool rightLit, float middle = 0f)
         {
             Ui.Fill(r, new Color(0.33f, 0f, 0f, 0.5f));
+            if (middle > 0f) Ui.Fill(new Rect(r.center.x - r.width * middle * 0.5f, r.y, r.width * middle, r.height), Pal.Mid);
             Ui.Fill(new Rect(r.center.x - 1f, r.y - 2f, 2f, r.height + 4f), Pal.Dark);
             if (leftLit) Ui.Fill(new Rect(r.x, r.y, r.width * 0.22f, r.height), Pal.Mid);
             if (rightLit) Ui.Fill(new Rect(r.xMax - r.width * 0.22f, r.y, r.width * 0.22f, r.height), Pal.Mid);
             float mx = r.x + (Mathf.Clamp(v, -1f, 1f) * 0.5f + 0.5f) * r.width;
             Ui.Fill(new Rect(mx - 5f, r.y - 3f, 10f, r.height + 6f), Pal.Bright);
-            Ui.Text(new Rect(r.x, r.yMax + 1f, r.width, 16f), left, 12, leftLit ? Pal.Bright : Pal.Dark, TextAnchor.UpperLeft);
-            Ui.Text(new Rect(r.x, r.yMax + 1f, r.width, 16f), right, 12, rightLit ? Pal.Bright : Pal.Dark, TextAnchor.UpperRight);
+            Ui.Text(new Rect(r.x, r.yMax + 1f, r.width, 16f), left, 14, leftLit ? Pal.Bright : Pal.Mid, TextAnchor.UpperLeft);
+            Ui.Text(new Rect(r.x, r.yMax + 1f, r.width, 16f), right, 14, rightLit ? Pal.Bright : Pal.Mid, TextAnchor.UpperRight);
         }
 
         static void Pips(float x, float y, int count, bool fromRight)
@@ -348,7 +401,8 @@ namespace ServoBout
             Ui.Text(new Rect(0, 336f, W, 30f), m.ResultSub.ToUpperInvariant(), 22, Pal.Mid);
             string stats = "LANDED " + pl.Landed + "/" + pl.Thrown + "    BLOCKS " + pl.Blocks + "    EVADES " + pl.Evades + "    TIME " + Clock(m.FightSeconds);
             Ui.Text(new Rect(0, 380f, W, 30f), stats, 20, Pal.Mid);
-            if (prompt && m.PhaseTime > 1.6f) Ui.Text(new Rect(0, 430f, W, 30f), "ENTER  CONTINUE", 20, Blink() ? Pal.Bright : Pal.Dark);
+            Ui.Text(new Rect(0, 408f, W, 30f), "BEST COMBO " + pl.BestCombo + "    BALANCE " + Mathf.RoundToInt(pl.AverageBalance * 100f) + "%", 20, Pal.Bright);
+            if (prompt && m.PhaseTime > 1.6f) Ui.Text(new Rect(0, 446f, W, 30f), "ENTER  CONTINUE", 20, Blink() ? Pal.Bright : Pal.Dark);
         }
 
         void DrawPause(Game g)

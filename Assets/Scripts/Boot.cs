@@ -26,6 +26,7 @@ namespace ServoBout
             new GameObject("Pilot").AddComponent<PlayerRig>().transform.SetParent(root.transform, false);
             root.AddComponent<PixelView>();
             root.AddComponent<Match>();
+            root.AddComponent<Gym>();
             root.AddComponent<Game>();
             root.AddComponent<Hud>();
         }

@@ -39,6 +39,19 @@ namespace ServoBout
         public bool PlateOn { get; private set; }
         /// <summary>The AI only acts while the match says the bout is live.</summary>
         public bool Active { get; set; }
+        /// <summary>The gym's robot (RSB-T19): a Dummy stands open and never swings, a Sparring one fights; neither wears down.</summary>
+        public bool Dummy { get; private set; }
+        public bool Sparring { get; private set; }
+
+        public void SetGym(bool dummy, bool sparring)
+        {
+            Dummy = dummy;
+            Sparring = sparring;
+            Guard = dummy ? Guard.Open : Guard.High;
+            Neutral();
+        }
+
+        bool Fighting => Active && (Sparring || (Match.I != null && Match.I.Live));
 
         public bool Busy => State == St.Assembling || State == St.Rising;
         public bool Vulnerable => State == St.Windup || State == St.Recover || State == St.Stagger || State == St.Feint || State == St.Taunt;
@@ -48,6 +61,8 @@ namespace ServoBout
         public Vector3 HeadPos => transform.TransformPoint(apos[(int)Anchor.Head]);
         public Vector3 TorsoPos => transform.TransformPoint(apos[(int)Anchor.Torso]);
 
+        /// <summary>How much armour a punch's power wears off: set so a robot takes a few good combinations to put down.</summary>
+        const float WearRate = 0.4f;
         /// <summary>How close it likes to work, and how fast it walks the pilot down.</summary>
         const float PreferredRange = 2.65f, ChaseRange = 2.85f, WalkSpeed = 0.9f;
 
@@ -80,6 +95,7 @@ namespace ServoBout
         float lean, twist, slipX, slipTarget, slipLeft, lidLift;
         float guardTimer, attackTimer, adaptTimer, ventTimer, hitWindow, recoverLen, staggerLen;
         int comboLeft, hitsInWindow;
+        float rockedFor, steadyLeft;     // how long it's been kept rocked, and how long it can't be again
         int[] zoneHits = new int[2];
         Guard adaptTo;
         float plateHp;
@@ -107,6 +123,8 @@ namespace ServoBout
             parts.Clear();
             Def = def;
             Posed = false;
+            Dummy = Sparring = false;
+            rockedFor = steadyLeft = 0f;
             ResetPosition();
             MaxHp = def.Hp;
             Hp = def.Hp;
@@ -325,14 +343,14 @@ namespace ServoBout
                 return PunchResult.Blocked;
             }
 
-            float dmg = power * (counter ? 1.6f : 1f) * (State == St.Taunt ? 1.4f : 1f) * (guarded ? (around && !rush ? 0.6f : 0.45f) : 1f);
+            float dmg = power * WearRate * (counter ? 1.6f : 1f) * (State == St.Taunt ? 1.4f : 1f) * (guarded ? (around && !rush ? 0.6f : 0.45f) : 1f);
             if (!high && PlateOn)
             {
                 plateHp -= dmg;
                 Flash(Anchor.Head, 0.6f);
                 if (plateHp <= 0f) BreakPlate();
             }
-            Hp = Mathf.Max(0f, Hp - dmg);
+            Hp = Dummy || Sparring ? MaxHp : Mathf.Max(0f, Hp - dmg);
 
             float k = Mathf.Clamp(power / 5f, 0.4f, 1.6f) * (counter ? 1.4f : 1f);
             float sideKick = side == 0 ? 1f : -1f;
@@ -371,7 +389,7 @@ namespace ServoBout
             hitsInWindow++;
             hitWindow = 1.2f;
 
-            if (counter) Stagger(0.65f);
+            if (counter) Stagger(0.65f, true);
             else if (!committed && (rush || State == St.Taunt)) Stagger(0.42f);
             else if (!committed && loaded) Stagger(0.45f);   // a punch with the whole body behind it rocks it
             else if (!committed && hitsInWindow >= 3) { Stagger(0.5f); hitsInWindow = 0; }
@@ -397,11 +415,28 @@ namespace ServoBout
             AudioHub.I.Play(Sfx.Crash, 0.7f, 1.3f);
             if (Effects.I != null) Effects.I.Burst(transform.TransformPoint(apos[(int)Anchor.Head] + new Vector3(0, 0, -0.3f)), 40, 4f);
             Hud.Callout("PLATE CRACKED!");
-            Stagger(0.8f);
+            Stagger(0.8f, true);
         }
 
-        void Stagger(float seconds)
+        /// <summary>Rocks it. Kept rocked too long it covers up and swings back, so no combination goes on for ever.</summary>
+        void Stagger(float seconds, bool certain = false)
         {
+            if (!certain && !Dummy)
+            {
+                if (steadyLeft > 0f) return;
+                if (rockedFor > 2.2f)
+                {
+                    rockedFor = 0f;
+                    steadyLeft = 1.2f;
+                    comboLeft = 0;
+                    Guard = Guard.High;
+                    guardTimer = 1f;
+                    attackTimer = 0.35f;
+                    SetState(St.Idle);
+                    Hud.Popup("IT COVERS UP");
+                    return;
+                }
+            }
             staggerLen = seconds;
             comboLeft = 0;
             SetState(St.Stagger);
@@ -577,9 +612,12 @@ namespace ServoBout
             float dt = Time.deltaTime;
             if (!Posed) StateTime += dt;
             if (hitWindow > 0f) hitWindow -= dt;
+            if (steadyLeft > 0f) steadyLeft -= dt;
+            if (State == St.Stagger) rockedFor += dt;
+            else rockedFor = Mathf.Max(0f, rockedFor - dt * 1.5f);
 
             if (Posed) { }   // the gallery holds it where it was put
-            else if (Active && Match.I != null && Match.I.Live) Think(dt);
+            else if (Fighting) Think(dt);
             else if (State == St.Windup || State == St.Strike || State == St.Feint) { SetState(St.Idle); ResetAttackTimer(); }
             else if ((State == St.Recover && StateTime > recoverLen) || (State == St.Stagger && StateTime > staggerLen) || (State == St.Taunt && StateTime > 1.6f))
                 SetState(St.Idle);
@@ -610,7 +648,7 @@ namespace ServoBout
             float turn = State == St.Strike ? 60f : 220f;              // committed to a punch, it turns slowly
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, yaw, 0f), turn * dt);
 
-            bool walking = Active && Match.I != null && Match.I.Live && (State == St.Idle || State == St.Windup || State == St.Recover);
+            bool walking = Fighting && (State == St.Idle || State == St.Windup || State == St.Recover);
             float dist = to.magnitude;
             if (walking && dist > ChaseRange)
             {

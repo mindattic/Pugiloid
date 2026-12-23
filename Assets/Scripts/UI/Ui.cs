@@ -84,6 +84,18 @@ namespace ServoBout
             }
         }
 
+        /// <summary>A footprint seen from above, toes up the screen, turned by degrees (clockwise).</summary>
+        public static void Foot(Vector2 at, float degrees, Color color)
+        {
+            Matrix4x4 old = GUI.matrix;
+            GUI.matrix = old * Matrix4x4.TRS(at, Quaternion.Euler(0f, 0f, degrees), Vector3.one);
+            Fill(new Rect(-8f, -24f, 16f, 6f), color);
+            Fill(new Rect(-10f, -18f, 20f, 20f), color);
+            Fill(new Rect(-7f, 2f, 14f, 8f), color);
+            Fill(new Rect(-8f, 13f, 16f, 12f), color);
+            GUI.matrix = old;
+        }
+
         /// <summary>Darkens a band behind a banner so text reads over the scene.</summary>
         public static void Band(float y, float h, float alpha = 0.75f)
         {

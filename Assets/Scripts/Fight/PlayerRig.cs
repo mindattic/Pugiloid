@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ServoBout
@@ -16,6 +18,10 @@ namespace ServoBout
     /// lands fully loaded on the side it ends on. Footwork sets the range: a straight reaches furthest, a hook or an
     /// uppercut needs to be close, and in close a straight is jammed. Blocks and evasions charge the Rush meter;
     /// full, the next punch becomes a ten-hit flurry.
+    ///
+    /// On top of that sits balance (RSB-T18, see Feet): the average of how far each punch turned the feet. Punches
+    /// landed in a row build a combo, and its bonus is worth as much as the balance it's thrown on. A punch pressed
+    /// early waits for the feet to plant, so a combination can be played ahead of the hands.
     /// </summary>
     public sealed class PlayerRig : MonoBehaviour
     {
@@ -25,6 +31,8 @@ namespace ServoBout
         public static readonly Vector3 CamBase = new Vector3(0f, 1.72f, -2.7f);
 
         const float CoilRest = 0.2f, WeightRest = -0.1f, RollTime = 0.3f, StepSpeed = 1.6f;
+        const float ComboWindow = 1.1f, ComboStep = 0.08f, QueueTime = 0.3f;
+        const int ComboCap = 6;
         public const float CloseRange = 2.4f, LongRange = 2.98f;
 
         public Camera Cam { get; private set; }
@@ -48,12 +56,26 @@ namespace ServoBout
         public int Evades { get; private set; }
         public int TakenHits { get; private set; }
 
+        public Feet Feet { get; } = new Feet();
+        public float Balance => Feet.Balance;
+        /// <summary>Punches landed in a row, each within reach of the last.</summary>
+        public int Combo { get; private set; }
+        public int BestCombo { get; private set; }
+        /// <summary>What the combo adds to the next punch at the balance held now (0.32 = +32%).</summary>
+        public float ComboBonus => ComboStep * Mathf.Min(Combo, ComboCap) * Balance;
+        /// <summary>The balance held over every punch thrown this bout.</summary>
+        public float AverageBalance => balanceCount > 0 ? balanceSum / balanceCount : 1f;
+        /// <summary>The gym keeps the Rush meter out of its lessons.</summary>
+        public bool NoRush { get; set; }
+        /// <summary>Raised as each punch arrives, whatever it did.</summary>
+        public event Action<PunchReport> Punched;
+
         /// <summary>-1 lead (left) hand loaded .. +1 rear (right) hand loaded.</summary>
         public float Coil => coil;
         /// <summary>-1 back on the rear foot .. +1 forward over the lead foot.</summary>
         public float Weight => weight;
         public float Lean => lean;
-        public bool OffBalance => weight > 0.55f;
+        public bool OffBalance => Balance < 0.35f;
         public bool Loaded(int side) => side == 1 ? coil > 0.55f : coil < -0.55f;
         public bool Ducking => DuckAmount > 0.6f;
         /// <summary>Slipped off the line: the head is well out to one side (and not mid-roll, which counts as ducking).</summary>
@@ -75,7 +97,7 @@ namespace ServoBout
             public FS S;
             public float T0;
             public PunchType Type;
-            public float Load;
+            public float Load, Balance, Combo;
             public bool Resolved;
             public PunchResult Result;
             public Vector3 Pos;
@@ -97,6 +119,11 @@ namespace ServoBout
         PunchType rushType;
         float rushNext;
         int rushSide;
+        readonly List<int> landedRun = new List<int>();
+        float comboLeft, balanceSum;
+        int balanceCount, queuedSide;
+        PunchType queuedType;
+        float queueLeft;
 
         static float Sx(int s) => s == 0 ? -1f : 1f;
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
@@ -178,7 +205,9 @@ namespace ServoBout
             rushLeft = 0;
             rushOn = false;
             stun = 0f;
-            Thrown = Landed = Blocks = Evades = TakenHits = 0;
+            Thrown = Landed = Blocks = Evades = TakenHits = BestCombo = balanceCount = 0;
+            balanceSum = 0f;
+            NoRush = false;
             ResetPosition();
             Bot.Reset();
         }
@@ -191,6 +220,16 @@ namespace ServoBout
             weight = WeightRest;
             lean = leanDir = leanMin = rollT = duck = tall = measure = 0f;
             for (int s = 0; s < 2; s++) fists[s].S = FS.Idle;
+            Feet.Reset();
+            EndCombo();
+            queueLeft = 0f;
+        }
+
+        void EndCombo()
+        {
+            Combo = 0;
+            comboLeft = 0f;
+            landedRun.Clear();
         }
 
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
@@ -202,7 +241,10 @@ namespace ServoBout
             rushOn = false;
             rollT = 0f;
             leanDir = 0f;
+            EndCombo();
+            queueLeft = 0f;
             Juice.I.Shake(0.12f);
+            Juice.I.Rumble(1f, 0.6f, 0.6f);
             AudioHub.I.Play(Sfx.Crash, 0.8f, 1.2f);
         }
 
@@ -211,6 +253,7 @@ namespace ServoBout
             Down = false;
             Hp = Mathf.Max(Hp, MaxHp * hpFraction);
             stun = 0.4f;
+            Feet.Reset();
         }
 
         /// <summary>Shows or hides the pilot's arms and chest (the boxer gallery, RSB-T13, pictures the robot alone).</summary>
@@ -287,6 +330,7 @@ namespace ServoBout
             AddRush(0.14f);
             AudioHub.I.Play(Sfx.Block);
             Juice.I.Shake(0.025f);
+            Juice.I.Rumble(0.15f, 0.4f, 0.1f);
             fists[a.Side].Flash = 1.5f;
             if (a.Kind == AttackKind.Upper) fists[1 - a.Side].Flash = 1.5f;
             if (Effects.I != null) Effects.I.Burst(fists[a.Side].T.position + Cam.transform.forward * 0.1f, 10, 2f);
@@ -306,6 +350,10 @@ namespace ServoBout
             Juice.I.Shake(0.09f + dmg * 0.004f);
             Juice.I.Flash(0.55f);
             Juice.I.HitStop(0.07f);
+            Juice.I.Rumble(0.9f, 0.5f, 0.25f);
+            EndCombo();
+            Feet.Shake(0.5f);
+            queueLeft = 0f;
             kickZVel -= 2.2f;
             stun = 0.35f;
             rushLeft = 0;
@@ -318,6 +366,7 @@ namespace ServoBout
 
         void AddRush(float amount)
         {
+            if (NoRush) return;
             bool was = RushReady;
             Rush = Mathf.Min(1f, Rush + amount);
             if (!was && RushReady) { AudioHub.I.Play(Sfx.Ready); Hud.Popup("RUSH READY"); }
@@ -339,6 +388,14 @@ namespace ServoBout
 
             Footwork(inp, dt);
             Body(inp, dt);
+            Feet.Tick(dt, !rushOn && inp.Move.sqrMagnitude > 0.04f);
+            if (comboLeft > 0f)
+            {
+                comboLeft -= dt;
+                if (comboLeft <= 0f) EndCombo();
+            }
+            if (live && !rushOn) Queue(inp);
+            else queueLeft = 0f;
 
             for (int s = 0; s < 2; s++)
             {
@@ -347,17 +404,19 @@ namespace ServoBout
                 f.GuardHigh = canAct && f.S == FS.Idle && inp.GuardHigh(s);
                 f.GuardLow = canAct && f.S == FS.Idle && !f.GuardHigh && inp.GuardLow(s);
 
-                if (canAct && f.S == FS.Idle)
+                // The queued punch goes the moment its hand is home and the feet have planted.
+                if (canAct && queueLeft > 0f && queuedSide == s && f.S == FS.Idle && Feet.Planted)
                 {
-                    if (inp.Straight(s)) Throw(s, PunchType.Straight);
-                    else if (inp.Hook(s)) Throw(s, PunchType.Hook);
-                    else if (inp.Upper(s)) Throw(s, PunchType.Upper);
+                    queueLeft = 0f;
+                    Throw(s, queuedType);
                 }
                 TickFist(s, f, dt);
             }
 
             if (rushLeft > 0) TickRush(dt);
             else if (rushOn && fists[0].S == FS.Idle && fists[1].S == FS.Idle) rushOn = false;
+
+            if (queueLeft > 0f) queueLeft -= dt;
 
             float kd = Down ? 1f : 0f;
             downBlend = Mathf.MoveTowards(downBlend, kd, dt * (Down ? 2.2f : 1.4f));
@@ -445,6 +504,26 @@ namespace ServoBout
 
         // ---------------------------------------------------------------- punching
 
+        /// <summary>
+        /// Holds one punch pressed ahead of the hands, so a combination flows without frame-perfect timing. Hammering
+        /// punches over one that's still waiting outruns the feet and costs balance.
+        /// </summary>
+        void Queue(PilotInput inp)
+        {
+            for (int s = 0; s < 2; s++)
+            {
+                PunchType t;
+                if (inp.Straight(s)) t = PunchType.Straight;
+                else if (inp.Hook(s)) t = PunchType.Hook;
+                else if (inp.Upper(s)) t = PunchType.Upper;
+                else continue;
+                if (queueLeft > 0f) Feet.Shake(0.12f);
+                queuedSide = s;
+                queuedType = t;
+                queueLeft = QueueTime;
+            }
+        }
+
         void Throw(int s, PunchType t)
         {
             if (RushReady) StartRush(t, s);
@@ -471,8 +550,6 @@ namespace ServoBout
                                 : 0.5f + 0.5f * DuckAmount + 0.5f * Mathf.Max(0f, lean) + 0.3f * Mathf.Max(0f, coil);
                     break;
             }
-            // Already over the front foot: a rear-hand punch has nothing left to push from.
-            if (!lead && t != PunchType.Upper && OffBalance) load *= 0.7f;
             return Mathf.Clamp(load, 0.4f, 1.7f);
         }
 
@@ -508,6 +585,13 @@ namespace ServoBout
             f.Load = LoadFor(s, t);
             f.Resolved = false;
             Recoil(s, t);
+            // The turn counts from this punch on: repeating a side costs the repeat, not the punch after it.
+            Feet.Turn(s, t);
+            f.Balance = Balance;
+            f.Combo = Mathf.Lerp(0.7f, 1f, f.Balance) * (1f + ComboBonus);
+            balanceSum += f.Balance;
+            balanceCount++;
+            if (Combo > 0) comboLeft = ComboWindow;
             Thrown++;
             AudioHub.I.Play(Sfx.Whoosh, 0.5f + f.Load * 0.2f, t == PunchType.Straight ? 1.15f : t == PunchType.Hook ? 0.9f : 1f);
         }
@@ -515,6 +599,7 @@ namespace ServoBout
         void StartRush(PunchType t, int side)
         {
             Rush = 0f;
+            EndCombo();
             rushLeft = 10;
             rushOn = true;
             rushType = t;
@@ -681,8 +766,12 @@ namespace ServoBout
             float reach = OurReach(s, f.Type) + (f.Type == PunchType.Straight ? tall * 0.1f : 0f) + (rush ? 0.3f : 0f);
             float baseDmg = f.Type == PunchType.Straight ? (s == 0 ? 3.4f : 5f) : f.Type == PunchType.Hook ? 4.8f : 4.6f;
             float rangeMul = range < CloseRange ? (f.Type == PunchType.Straight ? 0.75f : 1.15f) : 1f;
-            float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul) * PowerScale;
-            bool loaded = !rush && f.Load >= 1.25f;
+            int code = Combos.Code(s, f.Type);
+            Combination combination = rush || f.Balance < Feet.GoodBalance ? null : Combos.Finishing(landedRun, code);
+            float finish = combination != null ? 1f + combination.Bonus * f.Balance : 1f;
+            float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish) * PowerScale;
+            bool big = combination != null && combination.Punches.Length >= 3;
+            bool loaded = !rush && (big || (f.Load >= 1.25f && f.Balance >= 0.5f));
             PunchResult r;
             if (op == null) r = PunchResult.Ignored;
             else if (range > reach && op.Active) r = PunchResult.Short;
@@ -696,12 +785,23 @@ namespace ServoBout
                     Landed++;
                     bool counter = r == PunchResult.Counter;
                     bool heavy = counter || loaded;
-                    AudioHub.I.Play(heavy ? Sfx.HeavyHit : Sfx.Hit, 1f, rush ? 1.25f : 1f);
+                    if (!rush)
+                    {
+                        Combo++;
+                        BestCombo = Mathf.Max(BestCombo, Combo);
+                        comboLeft = ComboWindow;
+                        landedRun.Add(code);
+                    }
+                    // Each hit of a combo rings a little higher.
+                    AudioHub.I.Play(heavy ? Sfx.HeavyHit : Sfx.Hit, 1f, rush ? 1.25f : 1f + 0.035f * Mathf.Min(Combo - 1, 8));
+                    if (big) AudioHub.I.Play(Sfx.Ready, 0.55f, 1.2f);
+                    Juice.I.Rumble(heavy ? 0.6f : 0.2f, heavy ? 0.7f : 0.45f, heavy ? 0.16f : 0.08f);
                     Juice.I.HitStop(counter ? 0.09f : loaded ? 0.075f : rush ? 0.02f : 0.045f);
                     Juice.I.Shake(heavy ? 0.05f : 0.025f);
                     if (Effects.I != null) Effects.I.Burst(at, heavy ? 26 : 12, heavy ? 4f : 2.6f);
                     if (counter) Hud.Popup("COUNTER!");
-                    else if (loaded) Hud.Popup("POWER " + Name(s, f.Type) + "!");
+                    if (combination != null) Hud.Popup(combination.Name + (big ? "!" : ""));
+                    else if (loaded && !counter) Hud.Popup("POWER " + Name(s, f.Type) + "!");
                     if (!rush) AddRush(counter ? 0.12f : loaded ? 0.06f : 0.03f);
                     if (Match.I != null) Match.I.Note(landed: true);
                     break;
@@ -717,11 +817,14 @@ namespace ServoBout
                     break;
                 case PunchResult.Missed:
                     Hud.Popup("SLIPPED");
+                    EndCombo();
                     break;
                 case PunchResult.Short:
                     Hud.Popup("SHORT");
+                    EndCombo();
                     break;
             }
+            if (!rush) Punched?.Invoke(new PunchReport { Side = s, Type = f.Type, Result = r, Balance = f.Balance, Combination = combination?.Name });
         }
 
         Vector3 RestPose(int s, bool gHigh, bool gLow, out Quaternion rot)
@@ -768,7 +871,9 @@ namespace ServoBout
             Vector3 pos = stance + right * (lean * 0.6f) + Vector3.up * (-DuckAmount * 0.5f + tall * 0.06f + bob) + f * (kickZ * 0.1f + weight * 0.1f);
             Vector3 look = (Opponent.I != null ? Flat(Opponent.I.transform.position) : Vector3.zero) + new Vector3(0f, 1.52f, 0f)
                            + right * (lean * 0.27f) + Vector3.up * (-DuckAmount * 0.2f);
-            Quaternion rot = Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0f, coil * 3f, -lean * 7f);
+            // Losing the base tips the horizon the way the feet have turned, and it wavers.
+            float tip = -Feet.Average * 5f + (1f - Balance) * Mathf.Sin(Time.time * 5f) * 1.2f;
+            Quaternion rot = Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0f, coil * 3f, -lean * 7f + tip);
 
             Vector3 downPos = stance + right * 0.25f + new Vector3(0f, 0.5f - stance.y, 0f) - f * 0.4f;
             Quaternion downRot = Quaternion.LookRotation(look + new Vector3(0f, 1.1f, 0f) - downPos, Vector3.up) * Quaternion.Euler(0f, 0f, 18f);

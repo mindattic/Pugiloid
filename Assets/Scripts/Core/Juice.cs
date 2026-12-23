@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ServoBout
 {
@@ -15,6 +16,9 @@ namespace ServoBout
 
         float stopLeft, shake, flash;
         bool paused;
+        int resumedFrame = -1;
+        float rumbleLeft;
+        Gamepad rumbling;
 
         void Awake() => I = this;
 
@@ -23,15 +27,44 @@ namespace ServoBout
         public void Flash(float alpha) => flash = Mathf.Max(flash, alpha);
 
         /// <summary>The game's pause overrides hit-stop; both drive Time.timeScale from here only.</summary>
-        public void SetPaused(bool p) => paused = p;
+        public void SetPaused(bool p)
+        {
+            if (paused && !p) resumedFrame = Time.frameCount;
+            paused = p;
+            if (p) StopRumble();
+        }
 
-        /// <summary>True only for the game's pause, not for a hit-stop (which also zeroes Time.timeScale).</summary>
-        public bool Paused => paused;
+        /// <summary>Shakes the pad for a moment (RSB-T18); never while the bot is boxing.</summary>
+        public void Rumble(float low, float high, float seconds)
+        {
+            Gamepad pad = Gamepad.current;
+            if (pad == null || PlayerRig.I == null || PlayerRig.I.Autoplay) return;
+            if (rumbling != null && rumbling != pad) StopRumble();
+            rumbling = pad;
+            rumbleLeft = Mathf.Max(rumbleLeft, seconds);
+            pad.SetMotorSpeeds(low, high);
+        }
+
+        void StopRumble()
+        {
+            rumbleLeft = 0f;
+            if (rumbling != null && rumbling.added) rumbling.SetMotorSpeeds(0f, 0f);
+            rumbling = null;
+        }
+
+        void OnDisable() => StopRumble();
+
+        /// <summary>
+        /// True only for the game's pause, not for a hit-stop (which also zeroes Time.timeScale). Still true on the frame
+        /// it ends, so the button that picked RESUME isn't also a punch.
+        /// </summary>
+        public bool Paused => paused || Time.frameCount == resumedFrame;
 
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
             if (stopLeft > 0f) stopLeft -= dt;
+            if (rumbleLeft > 0f) { rumbleLeft -= dt; if (rumbleLeft <= 0f) StopRumble(); }
             Time.timeScale = paused || stopLeft > 0f ? 0f : 1f;
 
             shake = Mathf.MoveTowards(shake, 0f, dt * 0.9f);

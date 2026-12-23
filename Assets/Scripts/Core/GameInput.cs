@@ -40,9 +40,12 @@ namespace ServoBout
     ///             right hand I cross U hook   K uppercut   L guard high   J guard low (hold)
     ///             Q / E lean (hold; the other way from a lean rolls under), arrows footwork, Space crouch,
     ///             Z / X weight onto the lead / rear foot
-    ///   Pad       D-up jab, D-left hook, D-down uppercut; Triangle cross, Circle hook, Cross uppercut;
-    ///             L2 / R2 block (with the right stick down: block low); L1 / R1 lean and roll;
-    ///             left stick footwork; right stick up/down height, left/right weight
+    ///   Pad, BUTTONS   D-up jab, D-left hook, D-down uppercut; Triangle cross, Circle hook, Cross uppercut;
+    ///                  left stick footwork; right stick up/down height, left/right weight; right stick down blocks low
+    ///   Pad, STICKS    each stick is a hand, and a flick is a punch: up the straight, sideways the hook, down the
+    ///                  uppercut; D-pad footwork; Cross crouches (and blocks low), Triangle stands tall,
+    ///                  Square / Circle put the weight on the lead / rear foot (RSB-T18)
+    ///   Both           L2 / R2 block; L1 / R1 lean and roll
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class GameInput : MonoBehaviour
@@ -62,10 +65,52 @@ namespace ServoBout
         public bool ToggleFullscreen { get; private set; }
         public bool TogglePixel { get; private set; }
         public bool AnyKey { get; private set; }
+        /// <summary>Tab, or the pad's Select: past this gym lesson.</summary>
+        public bool Skip { get; private set; }
+
+        const string SticksKey = "servobout.padsticks";
+        /// <summary>The pad's punches: flicked on the two sticks, or pressed on the D-pad and buttons.</summary>
+        public bool StickPunches { get; private set; }
+
+        public void TogglePadPunches()
+        {
+            StickPunches = !StickPunches;
+            armed[0] = armed[1] = false;
+            PlayerPrefs.SetInt(SticksKey, StickPunches ? 1 : 0);
+        }
+
+        /// <summary>What to press for a punch, on whatever is plugged in.</summary>
+        public string PunchLabel(int side, PunchType t)
+        {
+            if (Gamepad.current == null)
+                return side == 0 ? (t == PunchType.Straight ? "W" : t == PunchType.Hook ? "R" : "S")
+                                 : (t == PunchType.Straight ? "I" : t == PunchType.Hook ? "U" : "K");
+            if (StickPunches)
+                return (side == 0 ? "LEFT STICK " : "RIGHT STICK ") +
+                       (t == PunchType.Straight ? "UP" : t == PunchType.Hook ? (side == 0 ? "LEFT" : "RIGHT") : "DOWN");
+            return side == 0 ? (t == PunchType.Straight ? "D-UP" : t == PunchType.Hook ? "D-LEFT" : "D-DOWN")
+                             : (t == PunchType.Straight ? "TRIANGLE" : t == PunchType.Hook ? "CIRCLE" : "X");
+        }
+
+        readonly bool[] armed = new bool[2];
+
+        /// <summary>A stick thrown from near its centre to its edge is one punch; it has to come back before the next.</summary>
+        void Flick(ref PilotInput p, int side, Vector2 stick)
+        {
+            float m = stick.magnitude;
+            if (m < 0.35f) { armed[side] = true; return; }
+            if (!armed[side] || m < 0.7f) return;
+            armed[side] = false;
+            p.Press(side, Mathf.Abs(stick.x) > Mathf.Abs(stick.y) ? PunchType.Hook : stick.y > 0f ? PunchType.Straight : PunchType.Upper);
+        }
 
         float stickYWas, stickXWas;
 
-        void Awake() => I = this;
+        void Awake()
+        {
+            I = this;
+            StickPunches = PlayerPrefs.GetInt(SticksKey, 0) == 1;
+        }
 
         static float Axis(bool neg, bool pos) => (pos ? 1f : 0f) - (neg ? 1f : 0f);
 
@@ -73,7 +118,7 @@ namespace ServoBout
         {
             var p = new PilotInput();
             bool confirm = false, back = false, pause = false, up = false, down = false, left = false, right = false, any = false;
-            bool sound = false, scan = false, full = false, pixel = false;
+            bool sound = false, scan = false, full = false, pixel = false, skip = false;
 
             Keyboard kb = Keyboard.current;
             if (kb != null)
@@ -108,6 +153,7 @@ namespace ServoBout
                 pixel = kb.vKey.wasPressedThisFrame;
                 full = kb.fKey.wasPressedThisFrame || kb.f11Key.wasPressedThisFrame;
                 any = kb.anyKey.wasPressedThisFrame;
+                skip = kb.tabKey.wasPressedThisFrame;
             }
 
             Gamepad pad = Gamepad.current;
@@ -115,14 +161,33 @@ namespace ServoBout
             {
                 float lt = pad.leftTrigger.ReadValue(), rt = pad.rightTrigger.ReadValue();
                 Vector2 ls = pad.leftStick.ReadValue(), rs = pad.rightStick.ReadValue();
-                p.Straight0 |= pad.dpad.up.wasPressedThisFrame;
-                p.Hook0 |= pad.dpad.left.wasPressedThisFrame;
-                p.Upper0 |= pad.dpad.down.wasPressedThisFrame;
-                p.Straight1 |= pad.buttonNorth.wasPressedThisFrame;
-                p.Hook1 |= pad.buttonEast.wasPressedThisFrame;
-                p.Upper1 |= pad.buttonSouth.wasPressedThisFrame;
-                // A trigger raises that hand's block; crouched (right stick down) it covers the body instead.
-                bool low = rs.y < -0.45f;
+                bool low;
+                if (StickPunches)
+                {
+                    Flick(ref p, 0, ls);
+                    Flick(ref p, 1, rs);
+                    low = pad.buttonSouth.isPressed;
+                    p.Duck |= low;
+                    if (pad.buttonNorth.isPressed) p.Height = 1f;
+                    float w = Axis(pad.buttonWest.isPressed, pad.buttonEast.isPressed);
+                    if (w != 0f) p.Weight = w;
+                    Vector2 step = pad.dpad.ReadValue();
+                    if (step.sqrMagnitude > 0.04f) p.Move = Vector2.ClampMagnitude(step, 1f);
+                }
+                else
+                {
+                    p.Straight0 |= pad.dpad.up.wasPressedThisFrame;
+                    p.Hook0 |= pad.dpad.left.wasPressedThisFrame || pad.dpad.right.wasPressedThisFrame;
+                    p.Upper0 |= pad.dpad.down.wasPressedThisFrame;
+                    p.Straight1 |= pad.buttonNorth.wasPressedThisFrame;
+                    p.Hook1 |= pad.buttonEast.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame;
+                    p.Upper1 |= pad.buttonSouth.wasPressedThisFrame;
+                    low = rs.y < -0.45f;
+                    if (ls.sqrMagnitude > 0.04f) p.Move = Vector2.ClampMagnitude(ls, 1f);
+                    if (Mathf.Abs(rs.y) > 0.2f) p.Height = rs.y;
+                    if (Mathf.Abs(rs.x) > 0.2f) p.Weight = rs.x;
+                }
+                // A trigger raises that hand's block; crouched it covers the body instead.
                 p.GuardHigh0 |= lt > 0.4f && !low;
                 p.GuardLow0 |= lt > 0.4f && low;
                 p.GuardHigh1 |= rt > 0.4f && !low;
@@ -131,10 +196,8 @@ namespace ServoBout
                 p.LeanRight |= pad.rightShoulder.wasPressedThisFrame;
                 p.LeanLeftHeld |= pad.leftShoulder.isPressed;
                 p.LeanRightHeld |= pad.rightShoulder.isPressed;
-                if (ls.sqrMagnitude > 0.04f) p.Move = Vector2.ClampMagnitude(ls, 1f);
-                if (Mathf.Abs(rs.y) > 0.2f) p.Height = rs.y;
-                if (Mathf.Abs(rs.x) > 0.2f) p.Weight = rs.x;
 
+                skip |= pad.selectButton.wasPressedThisFrame;
                 confirm |= pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame;
                 back |= pad.buttonEast.wasPressedThisFrame;
                 pause |= pad.startButton.wasPressedThisFrame;
@@ -165,6 +228,7 @@ namespace ServoBout
             ToggleFullscreen = full;
             TogglePixel = pixel;
             AnyKey = any;
+            Skip = skip;
         }
     }
 }

@@ -23,18 +23,57 @@ You see your robot's arms (fist, piston forearm and upper arm, each its own piec
 of its chest plate. Each hand throws three punches; the lead (left) hand's straight is the jab,
 the rear (right) hand's is the cross.
 
-| | Keyboard (left / right) | Pad (left / right) |
-| --- | --- | --- |
-| Jab / cross | W / I | D-up / Triangle |
-| Hook | R / U | D-left / Circle |
-| Uppercut to the body | S / K | D-down / Cross (X) |
-| Block (hold) | A / L high, D / J low | L2 / R2 (with the right stick down: low) |
-| Lean (hold); the other way from a lean rolls under | Q / E | L1 / R1 |
-| Footwork | arrows | left stick |
-| Crouch | Space | right stick down (up stands tall) |
-| Weight onto the lead / rear foot | Z / X | right stick left / right |
+The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pause menu; it's remembered.
+
+| Left / right hand | Keyboard | Pad: buttons | Pad: sticks |
+| --- | --- | --- | --- |
+| Jab / cross | W / I | D-up / Triangle | flick the left / right stick up |
+| Hook | R / U | D-left / Circle | flick it sideways |
+| Uppercut to the body | S / K | D-down / Cross (X) | flick it down |
+| Block (hold) | A / L high, D / J low | L2 / R2 (crouched: low) | L2 / R2 (crouched: low) |
+| Lean (hold); the other way from a lean rolls under | Q / E | L1 / R1 | L1 / R1 |
+| Footwork | arrows | left stick | D-pad |
+| Crouch | Space | right stick down (up stands tall) | Cross (Triangle stands tall) |
+| Weight onto the lead / rear foot | Z / X | right stick left / right | Square / Circle |
+
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
-V full-resolution view, F fullscreen.
+V full-resolution view, F fullscreen. The pad rumbles with the hits.
+
+New to it? **GYM** on the title teaches each punch, balance, combinations and defence in eight short lessons.
+
+### Balance and combos
+
+Every punch turns your feet. Right-hand punches turn you left, left-hand punches turn you right, and a jab
+turns you half as far as the rest. **Balance is the average of your last four turns.**
+
+- **Cycle your hands** and the turns cancel: the marker stays in the lit middle of the gauge and balance stays high.
+- **Repeat one side** and the average swings out. Two crosses in a row leave you at about 40%, three at nothing.
+- Low balance weakens every punch (down to 70%). Below 35% you're **off balance**: you move slower and their
+  punches hit a quarter harder.
+- Each punch **landed in a row** adds up to 8% to the next, for up to six punches. The bonus is multiplied by
+  your balance, so the same combo is worth twice as much on good feet.
+- A miss, a punch that falls short, a hit taken or a second's pause ends the combo. A blocked punch doesn't.
+- A punch waits for your feet to plant. You can press the next one early and it goes at the right moment, but
+  hammering the buttons outruns your feet and costs balance.
+
+Your feet are drawn at the bottom left, next to the gauge. Left alone they settle back to centre, faster if you step.
+
+Landing a **named combination** on at least 60% balance powers up its last punch, and the ones of three or more
+punches rock the robot:
+
+| Combination | Punches | Last punch |
+| --- | --- | --- |
+| One-two | jab, cross | +10% |
+| Dig and hook | uppercut, hook with the other hand | +10% |
+| One-two-three | jab, cross, left hook | +25% |
+| Double jab, cross | jab, jab, cross | +25% |
+| Two-three-two | cross, left hook, cross | +25% |
+| Jab, dig, hook | jab, right uppercut, left hook | +25% |
+| Dig, hook, cross | right uppercut, left hook, cross | +25% |
+| One-two-three-two | jab, cross, left hook, cross | +40% |
+| Four corners | left hook, right hook, left uppercut, right uppercut | +40% |
+
+A robot kept rocked for a couple of seconds covers up and swings back.
 
 ### Power is stance
 
@@ -44,19 +83,17 @@ stance it starts from and leaves you in a new one, so the order you throw them i
 hard they land:
 
 - A **jab** winds the shoulders and loads the **cross** (a cross straight after a jab gets extra).
-- The **cross** unwinds through, loads the **left hook**, and carries your weight forward, off
-  centre. Two crosses in a row have nothing behind the second.
+- The **cross** unwinds through, loads the **left hook**, and carries your weight
+  forward. Two crosses in a row have nothing behind the second.
 - The **left hook** pivots you back onto the rear foot and loads a twisting **cross**:
   jab, cross, hook, cross is the natural combination.
 - **Leaning** or shifting your **weight** onto a side winds that side. **Lean the other way from
   a lean to roll under** a punch: you come up fully wound on that side (roll left, then the
   left hook). A crouch or a lean powers the uppercut on that side.
 - **Block**, and the free hand is cocked to answer.
-- **Off balance** (weight far forward) your rear-hand punches lose power, you slip and step
-  slower, and their punches hit harder.
 
-The hand that's loaded glows, and the stance gauge at the bottom left shows the coil, the
-weight and the range. A punch with the whole body behind it is a **power** punch: it hits
+The hand that's loaded glows, and the stance gauge at the bottom left shows your feet, your
+balance, the coil and the range. A punch with the whole body behind it is a **power** punch: it hits
 harder and rocks the robot.
 
 ### Range
@@ -134,12 +171,13 @@ opponent are saved between sessions.
 - `run.bat` / `run.ps1` is the standard menu: 1) Release deploys the build to
   `R:\Apps\Retro.ServoBout`, 2) Run starts the deployed copy.
 - `ServoBout.exe -autoplay` lets the built-in pilot bot fight the circuit.
+- `ServoBout.exe -gym` opens straight in the gym, `-controls` on the controls screen.
 - `.\tools\boxer-sheets.ps1` runs `ServoBout.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   rocked, venting, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
   with a line-up of all six in `0-lineup.png`.
 - `ServoBout.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
-  Bulwark and Ninefold and saves 17 screenshots to `<dir>`. Then the game quits. Each shot logs
+  Bulwark and Ninefold and saves 18 screenshots to `<dir>`. Then the game quits. Each shot logs
   its mean red level, so a build that renders a black window fails visibly.
 
 ## Layout
@@ -148,7 +186,7 @@ opponent are saved between sessions.
 | --- | --- |
 | `Assets/Shaders/ServoShade.shader` | The one 3D shader: vertex-colour shade snapped to the four reds |
 | `Assets/Scripts/Core` | Palette, mesh builder (flat-shaded solids plus edge lines), input, hit-stop and shake |
-| `Assets/Scripts/Fight` | Roster (the six robots, part by part), the opponent's rig and AI, the pilot's fists, the bot, the match referee |
+| `Assets/Scripts/Fight` | Roster (the six robots, part by part), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
 | `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
 | `Assets/Scripts/UI` | The HUD and menus, the low-resolution pixel view |
 | `Assets/Scripts/Flow/Game.cs` | Title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures |

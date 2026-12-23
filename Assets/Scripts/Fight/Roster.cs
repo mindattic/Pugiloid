@@ -479,7 +479,7 @@ namespace ServoBout
             {
                 Name = "BULWARK", Tagline = "Scrapyard: fridge, safe door, cinder blocks", Tip = "Its safe-door face shrugs off jabs. Crack it off with body blows first.",
                 Hp = 125, Damage = 14, Windup = 0.82f, AttackMin = 2.0f, AttackMax = 3.2f, ComboMax = 1, ComboChance = 0.2f,
-                GuardMin = 1.6f, GuardMax = 2.8f, HighBias = 0.25f, AdaptDelay = 1.3f, PlateHp = 32,
+                GuardMin = 1.6f, GuardMax = 2.8f, HighBias = 0.25f, AdaptDelay = 1.3f, PlateHp = 14,
                 Weights = new float[] { 0.5f, 0.8f, 1.1f, 0.9f }, Special = Special.Plate, Music = 2,
                 Frame = new Frame { PelvisY = 0.86f, TorsoLift = 0.6f, Neck = 0.54f, ShoulderW = 0.74f, ShoulderY = 0.24f, ArmLen = 0.44f, Arms = true }
             };

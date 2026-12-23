@@ -9,12 +9,12 @@ namespace ServoBout
     /// <summary>
     /// The director (RSB-T2): title (with a demo bout running behind it), controls, the circuit ladder, bouts, the
     /// rematch screen and the champion's ending. Progress and the win/loss record are saved in PlayerPrefs. Command
-    /// line: -autoplay lets the bot pilot real bouts; -shots DIR runs the self-test, saving screenshots to DIR and quitting;
+    /// line: -autoplay lets the bot pilot real bouts; -gym opens in the gym and -controls on the controls; -shots DIR runs the self-test, saving screenshots to DIR and quitting;
     /// -gallery DIR pictures every boxer and its move set to DIR and quits.
     /// </summary>
     public sealed class Game : MonoBehaviour
     {
-        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion }
+        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym }
 
         public static Game I { get; private set; }
 
@@ -34,7 +34,7 @@ namespace ServoBout
         public static string BestKey(int i) => "servobout.best." + i;
 
         string shotsDir, galleryDir;
-        bool autoplayFlag;
+        bool autoplayFlag, gymFlag, controlsFlag;
         int demoIndex;
         bool tour;          // --tour: the bot fights real bouts down the roster for filming; Esc or the pad's Start or Select quits
         int tourBouts;
@@ -52,6 +52,8 @@ namespace ServoBout
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-autoplay") autoplayFlag = true;
+                if (args[i] == "-gym") gymFlag = true;
+                if (args[i] == "-controls") controlsFlag = true;
                 if (args[i] == "--tour") tour = true;
                 if (args[i] == "-shots" && i + 1 < args.Length) shotsDir = args[i + 1];
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
@@ -64,6 +66,8 @@ namespace ServoBout
             ToTitle();
             if (shotsDir != null) StartCoroutine(ShotScript());
             else if (galleryDir != null) StartCoroutine(GalleryScript());
+            else if (gymFlag) ToGym();
+            else if (controlsFlag) SetMode(Mode.Controls);
         }
 
         // ---------------------------------------------------------------- modes
@@ -83,20 +87,37 @@ namespace ServoBout
                 case Mode.Title:
                     var items = new System.Collections.Generic.List<string> { "NEW CIRCUIT" };
                     if (Reached > 0 && Reached < Roster.All.Length) items.Add("CONTINUE  (BOUT " + (Reached + 1) + ")");
+                    items.Add("GYM");
                     items.Add("CONTROLS");
+                    items.Add(PadItem);
                     items.Add("SOUND  " + (AudioHub.I.Muted ? "OFF" : "ON"));
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
                     break;
                 case Mode.Retry: MenuItems = new[] { "REMATCH", "TITLE" }; break;
-                case Mode.Bout: MenuItems = new[] { "RESUME", "RETIRE TO TITLE" }; break;
+                case Mode.Bout: MenuItems = new[] { "RESUME", PadItem, "RETIRE TO TITLE" }; break;
+                case Mode.Gym: MenuItems = new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
             }
+        }
+
+        static string PadItem => "PAD PUNCHES  " + (GameInput.I != null && GameInput.I.StickPunches ? "STICKS" : "BUTTONS");
+
+        void ToGym()
+        {
+            Match.I.Stop();
+            Effects.I.Clear();
+            Hud.ClearTransient();
+            PlayerRig.I.Autoplay = autoplayFlag;
+            PlayerRig.I.PowerScale = 1f;
+            SetMode(Mode.Gym);
+            Gym.I.Begin();
         }
 
         public void ToTitle()
         {
             SetPaused(false);
+            Gym.I.Stop();
             Match.I.Stop();
             Effects.I.Clear();
             SetMode(Mode.Title);
@@ -198,6 +219,9 @@ namespace ServoBout
         void Update()
         {
             ModeTime += Time.unscaledDeltaTime;
+            // A filmed run says where it hitched.
+            if (tour && Time.unscaledDeltaTime > 0.25f)
+                Debug.Log("[ServoBout] slow frame " + Time.unscaledDeltaTime.ToString("0.00") + "s at " + Time.realtimeSinceStartup.ToString("0.0") + "s, " + State);
             if (tour && !SelfTest && galleryDir == null) { TourUpdate(); return; }
             GameInput gi = GameInput.I;
             if (gi == null) return;
@@ -222,6 +246,7 @@ namespace ServoBout
                     else if (gi.Back) { ToTitle(); AudioHub.I.Play(Sfx.Back); }
                     break;
                 case Mode.Bout:
+                case Mode.Gym:
                     if (Paused)
                     {
                         MenuNav(gi);
@@ -303,11 +328,15 @@ namespace ServoBout
                     if (item.StartsWith("NEW")) { Current = 0; ToLadder(); }
                     else if (item.StartsWith("CONTINUE")) { Current = Reached; ToLadder(); }
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
+                    else if (item.StartsWith("GYM")) ToGym();
+                    else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
                     else if (item.StartsWith("SOUND")) { AudioHub.I.ToggleMute(); BuildMenu(); }
                     else if (item.StartsWith("QUIT")) Application.Quit();
                     break;
                 case Mode.Bout:
+                case Mode.Gym:
                     if (item.StartsWith("RESUME")) SetPaused(false);
+                    else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
                     else ToTitle();
                     break;
                 case Mode.Retry:
@@ -424,6 +453,11 @@ namespace ServoBout
             SetMode(Mode.Champion);
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Shot("17-champion");
+
+            ToGym();
+            yield return WaitFor(() => Gym.I.Ready, 10f);
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Shot("18-gym");
 
             Debug.Log("[ServoBout] self-test done");
             Application.Quit();

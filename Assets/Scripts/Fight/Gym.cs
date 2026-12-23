@@ -1,0 +1,180 @@
+using System;
+using UnityEngine;
+
+namespace ServoBout
+{
+    /// <summary>
+    /// The gym (RSB-T19): short lessons against a robot that stands open, one idea at a time - each punch and the way it
+    /// turns the feet, then the one-two, then balance held over a run, then a full combination - and last a sparring
+    /// round to block and slip in. After them the robot stands there to be hit for as long as you like.
+    /// </summary>
+    public sealed class Gym : MonoBehaviour
+    {
+        public static Gym I { get; private set; }
+
+        sealed class Lesson
+        {
+            public string Title, Body;
+            public Func<string> Keys;
+            public int Goal;
+            /// <summary>What a punch does to the count: +1, 0, or -1 to start it again.</summary>
+            public Func<PunchReport, int> Score;
+            public bool Sparring;
+        }
+
+        public bool On { get; private set; }
+        public bool Ready { get; private set; }
+        public bool Passed { get; private set; }
+        public int Progress { get; private set; }
+
+        bool Done => index >= lessons.Length;
+        public int Goal => !Ready || Done ? 0 : lessons[index].Goal;
+        public string Header => Done ? "THE GYM" : "THE GYM   LESSON " + (index + 1) + " OF " + lessons.Length;
+        public string Title => !Ready ? "" : Done ? "FREE WORK" : Passed ? "GOOD" : lessons[index].Title;
+        public string Body => !Ready ? "" : Done ? "That's everything. Work the combinations, or go and win the circuit." : lessons[index].Body;
+        public string Keys => !Ready || Done ? "" : lessons[index].Keys();
+
+        Lesson[] lessons;
+        int index, lastSide, defenceFrom;
+        float passedFor;
+
+        static string K(int side, PunchType t) => GameInput.I != null ? GameInput.I.PunchLabel(side, t) : "";
+        static string Both(PunchType t) => K(0, t) + "   AND   " + K(1, t);
+        static string OneTwo => K(0, PunchType.Straight) + ",   " + K(1, PunchType.Straight);
+
+        void Awake()
+        {
+            I = this;
+            lessons = new[]
+            {
+                new Lesson { Title = "THE JAB", Goal = 3, Body = "Your lead hand, straight out. It turns your feet a little to the right and winds the cross.",
+                    Keys = () => K(0, PunchType.Straight), Score = r => Is(r, 0, PunchType.Straight) },
+                new Lesson { Title = "THE CROSS", Goal = 3, Body = "Your rear hand, straight out. It turns your feet hard to the left. Let them settle, or jab in between.",
+                    Keys = () => K(1, PunchType.Straight), Score = r => Is(r, 1, PunchType.Straight) },
+                new Lesson { Title = "HOOKS", Goal = 4, Body = "Round the side, from close in. Swap sides each time: the second hook turns your feet back.",
+                    Keys = () => Both(PunchType.Hook), Score = r => Swapped(r, PunchType.Hook) },
+                new Lesson { Title = "UPPERCUTS", Goal = 4, Body = "Up into the body, under a high guard. Swap sides each time.",
+                    Keys = () => Both(PunchType.Upper), Score = r => Swapped(r, PunchType.Upper) },
+                new Lesson { Title = "THE ONE-TWO", Goal = 3, Body = "Jab, then cross. Press the cross early if you like: it waits for your feet to plant.",
+                    Keys = () => OneTwo, Score = r => r.Landed && (r.Combination == "ONE-TWO" || r.Combination == "DOUBLE JAB, CROSS") ? 1 : 0 },
+                new Lesson { Title = "BALANCE", Goal = 6, Body = "Land six in a row with the marker in the lit middle. Left, right, left, right. Repeat a side and it swings out.",
+                    Keys = () => "ANY PUNCH, OTHER HAND EACH TIME", Score = Balanced },
+                new Lesson { Title = "ONE-TWO-THREE-TWO", Goal = 2, Body = "Jab, cross, left hook, cross. Each punch winds the next, and the last one lands with everything.",
+                    Keys = () => OneTwo + ",   " + K(0, PunchType.Hook) + ",   " + K(1, PunchType.Straight),
+                    Score = r => r.Landed && r.Combination == "ONE-TWO-THREE-TWO" ? 1 : 0 },
+                new Lesson { Title = "DEFENCE", Goal = 4, Sparring = true, Body = "It swings back now. Read the fist as it winds up, then block that side or lean out of the way.",
+                    Keys = () => UnityEngine.InputSystem.Gamepad.current != null ? "BLOCK  L2 / R2     LEAN  L1 / R1" : "BLOCK  A / L     LEAN  Q / E", Score = r => 0 },
+            };
+        }
+
+        void Start() => PlayerRig.I.Punched += OnPunch;
+
+        void OnDestroy()
+        {
+            if (PlayerRig.I != null) PlayerRig.I.Punched -= OnPunch;
+        }
+
+        public void Begin()
+        {
+            On = true;
+            Ready = false;
+            Opponent.I.Setup(Roster.All[0]);
+            Opponent.I.Assemble();
+            PlayerRig.I.ResetForBout();
+            PlayerRig.I.NoRush = true;
+            PlayerRig.I.Controls = false;
+            AudioHub.I.PlayMusic(3);
+            AudioHub.I.Crowd(0f);
+            index = 0;
+            Progress = 0;
+            Passed = false;
+        }
+
+        public void Stop()
+        {
+            if (!On) return;
+            On = Ready = false;
+            PlayerRig.I.Controls = false;
+            PlayerRig.I.NoRush = false;
+            Opponent.I.SetGym(false, false);
+            Opponent.I.Active = false;
+        }
+
+        void StartLesson(int i)
+        {
+            index = i;
+            Progress = 0;
+            Passed = false;
+            lastSide = -1;
+            bool spar = !Done && lessons[i].Sparring;
+            Opponent.I.SetGym(!spar, spar);
+            defenceFrom = PlayerRig.I.Blocks + PlayerRig.I.Evades;
+            PlayerRig.I.NoRush = !Done;
+        }
+
+        void Update()
+        {
+            if (!On || Juice.I.Paused) return;
+            AudioHub.I.Crowd(0f);
+            if (!Ready)
+            {
+                if (Opponent.I.State != Opponent.St.Idle) return;
+                Ready = true;
+                Opponent.I.Active = true;
+                PlayerRig.I.Controls = true;
+                AudioHub.I.Play(Sfx.Bell);
+                StartLesson(0);
+                return;
+            }
+            PlayerRig.I.HealBetweenRounds(1f);
+            if (Done) return;
+
+            if (GameInput.I.Skip)
+            {
+                AudioHub.I.Play(Sfx.Select);
+                StartLesson(index + 1);
+                return;
+            }
+            if (Passed)
+            {
+                passedFor -= Time.deltaTime;
+                if (passedFor <= 0f) StartLesson(index + 1);
+                return;
+            }
+            if (lessons[index].Sparring)
+                Count(PlayerRig.I.Blocks + PlayerRig.I.Evades - defenceFrom);
+        }
+
+        void OnPunch(PunchReport r)
+        {
+            if (!On || !Ready || Done || Passed || lessons[index].Sparring) return;
+            int add = lessons[index].Score(r);
+            if (add < 0)
+            {
+                if (Progress > 0) Hud.Popup("START AGAIN");
+                Progress = 0;
+            }
+            else if (add > 0) Count(Progress + 1);
+        }
+
+        void Count(int n)
+        {
+            Progress = Mathf.Min(n, lessons[index].Goal);
+            if (Progress < lessons[index].Goal) return;
+            Passed = true;
+            passedFor = 1.4f;
+            AudioHub.I.Play(Sfx.Advance);
+        }
+
+        static int Is(PunchReport r, int side, PunchType t) => r.Landed && r.Side == side && r.Type == t ? 1 : 0;
+
+        int Swapped(PunchReport r, PunchType t)
+        {
+            if (!r.Landed || r.Type != t || r.Side == lastSide) return 0;
+            lastSide = r.Side;
+            return 1;
+        }
+
+        static int Balanced(PunchReport r) => r.Landed && r.Balance >= Feet.GoodBalance && PlayerRig.I.Combo > 0 ? 1 : -1;
+    }
+}
