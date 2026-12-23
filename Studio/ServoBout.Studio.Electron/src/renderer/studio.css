@@ -1,0 +1,402 @@
+/* The Studio's own layout. Controls are the kit's; colours are tokens (theme.css). */
+body {
+  margin: 0;
+  background: var(--stage-edge);
+}
+
+.studio {
+  background: var(--ma-chrome);
+}
+
+.loading {
+  display: grid;
+  flex: 1;
+  place-content: center;
+}
+
+.heading {
+  margin: 0;
+  padding: var(--ma-space-6) var(--ma-space-6) var(--ma-space-2);
+  color: var(--ma-accent-border);
+  font-size: var(--ma-text-md);
+  font-weight: var(--ma-font-weight-semibold);
+}
+
+.note {
+  margin: 0;
+  color: var(--ma-muted);
+  font-size: var(--ma-text-base);
+  line-height: 1.5;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--ma-space-4);
+}
+
+.buttons > * {
+  flex: 1;
+}
+
+/* ---- the robot's bar ---- */
+
+.bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ma-space-4) var(--ma-space-7);
+  padding: var(--ma-space-5) var(--ma-space-8);
+  border-bottom: 1px solid var(--ma-chrome-border);
+}
+
+.bar__name-field {
+  width: 330px;
+  height: 40px;
+}
+
+.bar__name {
+  font-size: 22px;
+  font-weight: var(--ma-font-weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.bar__about {
+  color: var(--ma-muted);
+}
+
+.bar__gap {
+  flex: 1;
+}
+
+.bar__problem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ma-warn);
+  text-align: right;
+}
+
+/* ---- three columns ---- */
+
+.bench {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 268px minmax(0, 1fr) 336px;
+  min-height: 0;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.side--left {
+  border-right: 1px solid var(--ma-chrome-border);
+}
+
+.side--right {
+  border-left: 1px solid var(--ma-chrome-border);
+}
+
+.side__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: var(--ma-control-border) transparent;
+  scrollbar-width: thin;
+}
+
+/* ---- the slots ---- */
+
+.parts {
+  padding: 0 var(--ma-space-3) var(--ma-space-6);
+}
+
+.parts .heading {
+  padding-inline: var(--ma-space-4);
+}
+
+.parts__row {
+  width: 100%;
+  padding-block: var(--ma-space-2);
+  font-size: var(--ma-text-base);
+}
+
+.parts__row > .ma-btn__label {
+  display: flex;
+  flex: 1;
+  gap: var(--ma-space-4);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.parts__row--hovered {
+  background: var(--ma-hover);
+}
+
+.parts__row--also {
+  background: var(--ma-hover-strong);
+}
+
+.parts__row[aria-current],
+.parts__row[aria-current]:hover:not(:disabled) {
+  background: var(--ma-accent);
+  color: var(--ma-on-accent);
+}
+
+.parts__from {
+  color: var(--ma-disabled-text);
+  font-size: var(--ma-text-sm);
+}
+
+.parts__from--swapped {
+  color: var(--ma-link);
+  font-weight: var(--ma-font-weight-semibold);
+}
+
+.parts__from--off {
+  color: var(--ma-warn);
+}
+
+.parts__row[aria-current] .parts__from {
+  color: inherit;
+}
+
+/* ---- what can go in a slot ---- */
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ma-space-6);
+  padding: var(--ma-space-8);
+}
+
+.picker__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: var(--ma-font-weight-semibold);
+}
+
+.picker__now {
+  margin: var(--ma-space-1) 0 0;
+  color: var(--ma-muted);
+}
+
+.picker__tiles,
+.fighters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ma-space-4);
+}
+
+.tile {
+  padding: 0;
+  background: var(--stage-edge);
+  overflow: hidden;
+}
+
+/* The kit's own mark is inside the edge, where the picture hides it. */
+.tile[aria-current] {
+  outline: 2px solid var(--ma-focus);
+  outline-offset: -2px;
+}
+
+.tile[aria-current] .tile__name {
+  background: var(--ma-accent);
+  color: var(--ma-on-accent);
+}
+
+.tile > .ma-btn__label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.tile__picture {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(ellipse at 50% 45%, var(--stage-glow), var(--stage-edge) 78%);
+}
+
+.tile__picture--tall {
+  aspect-ratio: 4 / 5;
+}
+
+.tile__picture img,
+.saved__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tile__name {
+  padding: var(--ma-space-3) var(--ma-space-4);
+  font-size: var(--ma-text-md);
+  font-weight: var(--ma-font-weight-semibold);
+}
+
+.tile__note {
+  position: absolute;
+  top: var(--ma-space-2);
+  right: var(--ma-space-3);
+  color: var(--ma-muted);
+  font-size: var(--ma-text-sm);
+}
+
+/* ---- the whole robot ---- */
+
+.whole {
+  display: grid;
+  flex: none;
+  gap: var(--ma-space-3);
+  padding: 0 var(--ma-space-8) var(--ma-space-8);
+  border-top: 1px solid var(--ma-chrome-border);
+}
+
+.whole .heading {
+  padding-inline: 0;
+}
+
+/* ---- saved robots ---- */
+
+.robots .note,
+.fighters {
+  padding: 0 var(--ma-space-6) var(--ma-space-4);
+}
+
+.saved {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--ma-space-4) 0 var(--ma-space-3);
+  border-left: 3px solid transparent;
+}
+
+.saved--open {
+  border-left-color: var(--ma-accent);
+  background: var(--ma-surface);
+}
+
+.saved__open {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.saved__open > .ma-btn__label {
+  display: flex;
+  gap: var(--ma-space-5);
+  align-items: center;
+  width: 100%;
+}
+
+.saved__picture {
+  flex: none;
+  width: 48px;
+  height: 60px;
+}
+
+.saved__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ma-space-1);
+  min-width: 0;
+  text-align: left;
+}
+
+.saved__name,
+.saved__about {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved__name {
+  font-size: var(--ma-text-base);
+  font-weight: var(--ma-font-weight-semibold);
+}
+
+.saved__about {
+  color: var(--ma-muted);
+  font-size: var(--ma-text-sm);
+}
+
+/* ---- the robot ---- */
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage__view .ma-viewport3d__label {
+  background: color-mix(in srgb, var(--stage-edge) 72%, transparent);
+}
+
+.stage__tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: var(--ma-space-4);
+  align-items: baseline;
+  padding: var(--ma-space-3) var(--ma-space-5);
+  border: 1px solid var(--ma-control-border);
+  background: var(--ma-chrome);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.stage__tip span {
+  color: var(--ma-link);
+  font-size: var(--ma-text-sm);
+}
+
+.stage__empty {
+  position: absolute;
+  inset: 40% 0 auto;
+  margin: 0;
+  color: var(--ma-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+.controls {
+  position: absolute;
+  bottom: var(--ma-space-8);
+  left: 50%;
+  display: flex;
+  gap: var(--ma-space-8);
+  align-items: center;
+  padding: var(--ma-space-4) var(--ma-space-6);
+  border: 1px solid var(--ma-chrome-border);
+  background: color-mix(in srgb, var(--ma-chrome) 88%, transparent);
+  transform: translateX(-50%);
+}
+
+.controls__spread {
+  display: flex;
+  gap: var(--ma-space-5);
+  align-items: center;
+  color: var(--ma-muted);
+  font-size: var(--ma-text-md);
+}
+
+.controls__pair {
+  display: flex;
+}
+
+/* ---- messages: the kit's corner is over the whole-robot buttons, so they go in the stage's empty top corner ---- */
+
+.ma-toast-host.ma-toast-host--bottom-end {
+  top: 72px;
+  right: auto;
+  bottom: auto;
+  left: calc(268px + var(--ma-space-8));
+  flex-direction: column;
+  width: 310px;
+}

@@ -1,0 +1,37 @@
+/* ServoBout's look on the kit's tokens: the game is red on black, and the kit has no red theme yet. These are the only
+   colours the Studio names; when the kit gains such a theme, main.tsx picks it and this file goes. */
+:root[data-theme="noir"] {
+  --ma-chrome: #0a0303;
+  --ma-surface: #120606;
+  --ma-hover: #210a0a;
+  --ma-hover-strong: #330e0e;
+  --ma-chrome-border: #3a1010;
+  --ma-text: #ffe4de;
+  --ma-muted: #b98079;
+  --ma-accent: #d90f0f;
+  --ma-accent-hover: #ff2a20;
+  --ma-on-accent: #ffffff;
+  --ma-tile-hover: #330e0e;
+  --ma-accent-border: #ff4a3d;
+  --ma-accent-disabled: #2b0c0c;
+  --ma-on-accent-disabled: #96625c;
+  --ma-control-border: #5c1b1b;
+  --ma-field-border: #7a2727;
+  --ma-focus: #ffb3a6;
+  --ma-disabled-text: #7d504b;
+  --ma-warn: #ffb066;
+  --ma-link: #ff7a6b;
+  --ma-panel-drop-indicator: #ff2a20;
+  --ma-backdrop: #000000b3;
+
+  /* Cut, not rounded, like the machines. */
+  --ma-radius-md: 2px;
+  --ma-radius-button: 2px;
+  --ma-radius-lg: 2px;
+  --ma-radius-xl: 3px;
+  --ma-radius-pill: 2px;
+  --ma-radius-badge: 2px;
+
+  --stage-glow: #3d0808;
+  --stage-edge: #000000;
+}

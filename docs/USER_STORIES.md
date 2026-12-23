@@ -45,7 +45,7 @@ _Nothing recorded yet._
 | RSB-T22 | 2026-12-22 | feature | closed | Redraw all six robots and the pilot's gauntlets, arms and chest as sleek angular armour with tapered limbs; new taglines; no found objects | staged |
 | RSB-T23 | 2026-12-22 | feature | open | Robot Studio: an Electron app that shows every part of a robot and lets the owner swap and reassemble them, saved for the game to use | — |
 | RSB-T24 | 2026-12-22 | feature | closed | Every body part is its own piece in the game and the Studio: head, neck, upper torso, lower torso, shoulders, biceps, triceps, fists, pelvis, thighs, knees, ankles, feet (plus forearms and shins), with shared posing and part-swapping code | staged |
-| RSB-T25 | 2026-12-22 | feature | open | Robot Studio Electron app: 3D view of a robot assembled or exploded, a slot list, swap/remove/restore any part, save and load robots, fight one in the game | — |
+| RSB-T25 | 2026-12-22 | feature | closed | Robot Studio Electron app: 3D view of a robot assembled or exploded, a slot list, swap/remove/restore any part, save and load robots, fight one in the game | staged |
 | RSB-T26 | 2026-12-22 | feature | closed | The pilot's own fists still look silly: drop the chest, and give the pilot detailed gauntlets (separate fingers, knuckles, thumb, wrist joint, sculpted forearm) held in a real boxing guard | staged |
 | RSB-T27 | 2026-12-22 | feature | closed | Defence opens a weak spot, the right punch into it opens the next: block or dodge, read the opening, chain the counters | staged |
 | RSB-T28 | 2026-12-22 | feature | open | Sleek robot fighters works as one: wire its stories together and prove the feature's acceptance end to end | — |
@@ -65,3 +65,4 @@ _Nothing recorded yet._
 | RSB-T42 | 2026-12-22 | feature | open | The fight rules as plain C# without Unity, driving player, robot and online opponent alike, so the server can run them | — |
 | RSB-T43 | 2026-12-22 | feature | open | Rooms, codes, two fighters plus observers, authoritative bout, deployed beside the OneThousandMiles server | — |
 | RSB-T44 | 2026-12-22 | feature | open | Host, join, watch; the bout played over the network | — |
+| RSB-T45 | 2026-12-22 | feature | open | Robot Studio works as one: wire its stories together and prove the feature's acceptance end to end | — |
