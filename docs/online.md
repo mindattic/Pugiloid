@@ -3,7 +3,20 @@
 Two people box each other with the robots they've built, and others can watch. A small server keeps the rooms and referees every bout.
 The game only sends what a player's hands are doing; the server decides everything else.
 
-The screens for this in the game are still to come (RSB-T44). The rules, the server and the game's side of the connection are here.
+## Play
+
+1. Choose **ONLINE VS** on the title. The first time, it asks what to call you.
+2. **OPEN A ROOM**, with a name and a password if you like, and tell somebody its number. Or pick a room from the list, or **JOIN BY NUMBER**.
+3. In the room both robots stand side by side with their stats. **CHANGE ROBOT** offers your own, the opponents you've designed and the ten on the circuit.
+4. When both fighters choose **READY** the bout starts. Afterwards you're back in the room, and **REMATCH** goes again.
+
+Anybody else can **WATCH** from ringside. Left and right switch to either fighter's own view.
+
+Escape opens a menu in a bout, but the bout goes on behind it. If your line drops the game calls back by itself for 20 seconds.
+
+The game finds its server in `server.txt` beside the exe, which the build writes from `tools/hosting/hosting.local.json`. Without either, ONLINE VS says it isn't set up.
+`-server ws://127.0.0.1:3061/ws` uses another one. For checking: `-online host`, `join` or `watch` goes straight into a room, `-player NAME` and `-bring FIGHTER` say who
+and with what, and `-autoplay` lets the bot get ready and box.
 
 ## Rooms
 
@@ -14,6 +27,7 @@ The screens for this in the game are still to come (RSB-T44). The rules, the ser
 - If a fighter's connection drops, the bout stops and waits: up to 20 seconds at a time and 60 seconds over the whole bout, then it's a forfeit.
   Punches already on their way still land. Before a bout, a corner is kept for 60 seconds.
 - Leaving on purpose gives up the corner, and the bout.
+- The countdown on screen is the 20 seconds; how much of the 60 is left isn't shown.
 - A room closes when both corners have been left, or when nobody has been in them for a minute.
 - People watching see everything a second late, so nobody can use them as a second pair of eyes.
 

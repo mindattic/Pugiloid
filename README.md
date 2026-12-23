@@ -327,7 +327,7 @@ fought.
 ## Online
 
 Two people can box each other with their own robots while others watch, through a small room server that referees every bout by the same rules for both.
-The screens for it are still being built. How it works, how to run it and how to put it on a server: [docs/online.md](docs/online.md).
+Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and box or watch from ringside. How it works, how to run it and how to put it on a server: [docs/online.md](docs/online.md).
 
 ## Build and run
 
@@ -363,7 +363,8 @@ The screens for it are still being built. How it works, how to run it and how to
 | `Assets/Scripts/Core` | Palette, mesh builder (flat-shaded solids plus edge lines), `MetalBuilder` (lofted bodies, bevelled plates, rods) and `MetalPart`, input, hit-stop and shake |
 | `Assets/Scripts/Fight` | Roster (the ten fighters), Movesets (what each one throws, its special and its quirk, as data), Chassis (the shape of every body part), Rigging (joints and posing), Workshop (robots made of other robots' parts), Garage (your robot and the parts you've won), Designs (opponents people design), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
 | `Assets/Scripts/Rules` | What the game and the online server share, with no Unity in it (its own assembly): parts and what they're worth, robot files, punches, openings, combinations, feet, charge, and a whole bout between two pilots |
-| `Assets/Scripts/Net` | The game's line to that server; no screen uses it yet |
+| `Assets/Scripts/Net` | The game's line to that server, and where the server is |
+| `Assets/Scripts/Online` | ONLINE VS: OnlineMode (the lobby, the room and what comes next), OnlinePages and OnlineTyping (how they look, names and passwords), RobotPair (both robots on their stands), OnlineBout (a refereed bout on this screen; the rigs' side of it is Fight/PlayerRigNet and Fight/OpponentNet) |
 | `Server` | The room server and its test bots |
 | `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
 | `Assets/Scripts/UI` | The HUD and menus, the workshop screen, the low-resolution pixel view |
