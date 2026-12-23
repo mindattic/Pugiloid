@@ -37,7 +37,7 @@ namespace Pugiloid
         public static string BestKey(int i) => Career.BestKey(i);
 
         string shotsDir, galleryDir;
-        bool autoplayFlag, gymFlag, controlsFlag, workshopFlag;
+        bool autoplayFlag, gymFlag, controlsFlag, workshopFlag, opponentsFlag;
         int demoIndex;
         bool tour;          // --tour: the bot fights real bouts down the roster for filming; Esc or the pad's Start or Select quits
         int tourBouts;
@@ -61,7 +61,11 @@ namespace Pugiloid
                     if (i + 1 < args.Length && int.TryParse(args[i + 1], out int lesson)) firstLesson = lesson - 1;
                 }
                 if (args[i] == "-controls") controlsFlag = true;
-                if (args[i] == "-workshop") workshopFlag = true;
+                if (args[i] == "-workshop")
+                {
+                    workshopFlag = true;
+                    opponentsFlag = i + 1 < args.Length && args[i + 1] == "opponents";
+                }
                 if (args[i] == "--tour") tour = true;
                 if (args[i] == "-shots" && i + 1 < args.Length) shotsDir = args[i + 1];
                 if (args[i] == "-robot" && i + 1 < args.Length) exhibition = LoadRobot(args[i + 1]);
@@ -72,8 +76,9 @@ namespace Pugiloid
                 }
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
-            Garage.Open(!autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag, workshopFlag,
-                        Career.BeatOnOldLadder);
+            bool saves = !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag;
+            Garage.Open(saves, workshopFlag, Career.BeatOnOldLadder);
+            RobotFiles.ReadOnly = !saves;
         }
 
         /// <summary>Only a person's own circuit bouts are written down or win parts (RSB-T34).</summary>
@@ -92,7 +97,11 @@ namespace Pugiloid
                 ToGym();
             }
             else if (controlsFlag) SetMode(Mode.Controls);
-            else if (workshopFlag) ToWorkshop();
+            else if (workshopFlag)
+            {
+                if (opponentsFlag) RobotFiles.Samples(3);
+                ToWorkshop(opponentsFlag);
+            }
         }
 
         // ---------------------------------------------------------------- modes
@@ -121,8 +130,8 @@ namespace Pugiloid
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
                     break;
-                case Mode.Retry: MenuItems = exhibition != null ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
-                case Mode.Bout: MenuItems = new[] { "RESUME", PadItem, "RETIRE TO TITLE" }; break;
+                case Mode.Retry: MenuItems = exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
+                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, "RETIRE TO TITLE" }; break;
                 case Mode.Gym: MenuItems = new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
             }
@@ -145,20 +154,31 @@ namespace Pugiloid
         bool workshopFromTitle = true;
 
         /// <summary>The pilot's own robot on the stand (RSB-T35); leaving goes back to the title or the ladder.</summary>
-        void ToWorkshop()
+        /// <param name="opponents">Opens on the opponents (RSB-T46), as it always does after a bout with one of them.</param>
+        void ToWorkshop(bool opponents = false)
         {
-            workshopFromTitle = State == Mode.Title;
+            string at = null;
+            if (designed)
+            {
+                at = WorkshopScreen.I.Subject;
+                opponents = true;
+                designed = false;
+                exhibition = null;
+            }
+            else workshopFromTitle = State == Mode.Title;
+            SetPaused(false);
             Match.I.Stop();
             Opponent.I.Hide();
             Effects.I.Clear();
             Hud.ClearTransient();
             AudioHub.I.PlayMusic(3);
             SetMode(Mode.Workshop);
-            WorkshopScreen.I.Open();
+            WorkshopScreen.I.Open(opponents, at);
         }
 
         public void ToTitle()
         {
+            if (designed) { designed = false; exhibition = null; }
             SetPaused(false);
             Gym.I.Stop();
             Match.I.Stop();
@@ -186,6 +206,7 @@ namespace Pugiloid
         void ToLadder()
         {
             exhibition = null;
+            designed = false;
             SetPaused(false);
             Match.I.Stop();
             Opponent.I.Hide();
@@ -213,20 +234,13 @@ namespace Pugiloid
         int firstLesson;
         bool takeHits;
         RobotDef exhibition;   // a robot from Robot Studio (RSB-T25), or the fighter -fight named: one bout, off the record
+        bool designed;         // it's one of the workshop's opponents (RSB-T46), so the way back is there
 
         static RobotDef LoadRobot(string path)
         {
-            try
-            {
-                RobotDef d = Workshop.Make(JsonUtility.FromJson<RobotPlan>(File.ReadAllText(path)));
-                if (d == null) Debug.LogError("[Pugiloid] no such base fighter in " + path);
-                return d;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("[Pugiloid] can't read the robot " + path + ": " + e.Message);
-                return null;
-            }
+            RobotPlan plan = RobotFiles.Load(path, out string problem);
+            if (plan == null) Debug.LogError("[Pugiloid] can't use the robot " + path + ": " + problem);
+            return Designs.Make(plan);
         }
 
         /// <summary>What the bout just won was worth, for the result screen (RSB-T34).</summary>
@@ -335,7 +349,13 @@ namespace Pugiloid
                 case Mode.Workshop:
                     if (!WorkshopScreen.I.Tick(gi)) break;
                     WorkshopScreen.I.Close();
-                    if (workshopFromTitle) ToTitle();
+                    if (WorkshopScreen.I.Bout != null)
+                    {
+                        exhibition = WorkshopScreen.I.Bout;
+                        designed = true;
+                        StartBout();
+                    }
+                    else if (workshopFromTitle) ToTitle();
                     else ToLadder();
                     break;
                 case Mode.Bout:
@@ -432,6 +452,7 @@ namespace Pugiloid
                 case Mode.Gym:
                     if (item.StartsWith("RESUME")) SetPaused(false);
                     else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
+                    else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();
                     break;
                 case Mode.Retry:

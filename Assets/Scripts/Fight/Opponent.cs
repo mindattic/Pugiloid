@@ -210,6 +210,7 @@ namespace Pugiloid
             Posed = false;
             Dummy = Sparring = false;
             rockedFor = steadyLeft = 0f;
+            Charge.Fit(def.ChargeSize);
             Charge.Reset();
             resting = false;
             ResetPosition();

@@ -41,6 +41,13 @@ namespace Pugiloid
         public When When;
         public bool Tap;               // it knocks its gloves together first
 
+        public Sequence(Blow[] blows, bool tap)
+        {
+            Blows = blows;
+            Weight = 1f;
+            Tap = tap;
+        }
+
         public Sequence(string blows, float weight = 1f, When when = When.Always, bool tap = false)
         {
             Weight = weight;
@@ -113,6 +120,8 @@ namespace Pugiloid
         /// <summary>HitBody: how much of the wind-up it can be stopped in. BlockLate: how fresh the guard has to be.</summary>
         public const float StopBefore = 0.88f, Fresh = 0.45f;
 
+        public SpecialMove Copy() => (SpecialMove)MemberwiseClone();
+
         public Spot GapFor(int side)
         {
             if (Opens == Spot.HeadLeft && side == 1) return Spot.HeadRight;
@@ -134,6 +143,7 @@ namespace Pugiloid
         public string Throws;                  // Answer: the sequence it always comes back with
         Sequence answer;
         public Sequence Reply => answer ??= new Sequence(Throws);
+        public Quirk Copy() => (Quirk)MemberwiseClone();
     }
 
     /// <summary>What a fighter can see of the pilot when it picks a punch.</summary>
@@ -159,6 +169,7 @@ namespace Pugiloid
         public float Lean = -7f, Sway = 0.07f, SwayRate = 1.3f, Bob = 0.03f, BobRate = 2.4f, Circle, HandDrop;
         public SpecialMove Special;
         public Quirk Quirk;
+        public Moveset Copy() => (Moveset)MemberwiseClone();
 
         public bool Uses(AttackKind kind)
         {
@@ -539,6 +550,39 @@ namespace Pugiloid
             },
         };
 
-        public static Moveset Of(RobotDef d) => d != null && d.Style != null && all.TryGetValue(d.Style, out Moveset m) ? m : all["RIVET"];
+        /// <summary>One fighter's own moveset; RIVET's for anyone else.</summary>
+        public static Moveset For(string fighter) => fighter != null && all.TryGetValue(fighter, out Moveset m) ? m : all["RIVET"];
+
+        /// <summary>How a robot fights: its fighter's moveset, with another's special or quirk in it if it was designed that way (RSB-T46).</summary>
+        public static Moveset Of(RobotDef d)
+        {
+            Moveset m = For(d?.Style);
+            if (d == null || (string.IsNullOrEmpty(d.SpecialStyle) && string.IsNullOrEmpty(d.QuirkStyle) && d.SpecialWait == 1f)) return m;
+            Moveset mix = m.Copy();
+            mix.Special = (string.IsNullOrEmpty(d.SpecialStyle) ? m : For(d.SpecialStyle)).Special.Copy();
+            mix.Special.Every = Math.Max(5f, mix.Special.Every * d.SpecialWait);
+            mix.Special.EveryMax = Math.Max(6.5f, mix.Special.EveryMax * d.SpecialWait);
+            Moveset by = string.IsNullOrEmpty(d.QuirkStyle) ? m : For(d.QuirkStyle);
+            if (by == m) return mix;
+            // Some quirks are the way a fighter picks its punches, so that comes with them.
+            mix.Quirk = by.Quirk;
+            mix.Habit = by.Habit;
+            if (mix.Habit == Habit.InOrder)
+            {
+                var order = new List<Sequence>();
+                foreach (Sequence s in m.Sequences)
+                    if (s.When == When.Always) order.Add(new Sequence(s.Blows, s.Blows[0].Kind == AttackKind.Body));
+                mix.Sequences = order.ToArray();
+                mix.Quirk = by.Quirk.Copy();
+                mix.Quirk.Advice = order.Exists(s => s.Tap) ? "Same punches, same order. When its gloves knock together, block low"
+                                                            : "It throws the same punches in the same order. Learn it";
+            }
+            else if (mix.Quirk.On == Trigger.HeadOpened && !d.Parts.Exists(p => p.Tag == "plate"))
+            {
+                mix.Quirk = by.Quirk.Copy();
+                mix.Quirk.Advice = "Two clean ones to its head make it bare its ribs";
+            }
+            return mix;
+        }
     }
 }

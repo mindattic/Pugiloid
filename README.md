@@ -277,6 +277,30 @@ A whole robot of one fighter's parts comes to:
 The fists and forearms you fit are the ones you see in front of you. Your robot goes into the circuit, the gym and `-robot` bouts;
 only your own circuit bouts win parts or go on your record.
 
+## The workshop: design an opponent
+
+The workshop's other side, **OPPONENTS**, lists the ones you've made. Start a new one from any of the ten fighters or a random one,
+then change what you like. Every fighter's parts are there from the start: only your own robot is held to what you've won.
+
+- **Moves, special and quirk** can each come from a different fighter. Each says what it is in a line, and a special says what answers it.
+- **Toughness, speed, aggression and special rate** go two steps either way from the fighter you started from.
+- **Parts** change its looks and its numbers, by the same stats as yours, measured against the fighter you started from.
+- **Difficulty** runs from 1 (about Rivet) to 10 (about Sovereign). However you set it, its armour, damage, speed and pauses stop at
+  fixed limits.
+
+**FIGHT** is one bout, off the record, and wins no parts. Afterwards, or from the pause menu, WORKSHOP takes you back to the list.
+
+| | Keyboard and mouse | Pad |
+| --- | --- | --- |
+| My robot / opponents | 1 / 2, click the tab | L2 / R2 |
+| Choose an opponent, or a row | up / down, W / S, click, wheel | D-pad or left stick |
+| Fight, edit, copy or delete | left / right then Enter, click | left / right then X (Cross) |
+| Back | Esc | Circle |
+
+They're saved as you change them, one file each, in the folder Robot Studio uses, so robots made in either show up in both.
+Studio leaves how an opponent fights as it was. A shared file goes in the same folder; one that's damaged is listed but can't be
+fought.
+
 ## Build and run
 
 - `.\build.ps1` builds the Windows player to `Build\Windows\Pugiloid.exe` with Unity 7
@@ -284,10 +308,11 @@ only your own circuit bouts win parts or go on your record.
 - `run.bat` / `run.ps1` is the standard menu: 1) Release deploys the build to
   `R:\Apps\Pugiloid`, 2) Run starts the deployed copy.
 - `Pugiloid.exe -autoplay` lets the built-in pilot bot fight the circuit. Its bouts win no parts and stay off the record.
-- `Pugiloid.exe -robot <file.json>` fights a robot saved in Robot Studio: one bout, off the record.
+- `Pugiloid.exe -robot <file.json>` fights a robot saved in the workshop or Robot Studio: one bout, off the record.
 - `Pugiloid.exe -fight <name>` is one bout against that fighter (`-fight vesper`), off the record. Add `-autoplay` to watch the bot.
 - `Pugiloid.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
-- `Pugiloid.exe -workshop` opens the workshop with every part unlocked. Nothing done in that session is saved.
+- `Pugiloid.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
+  random ones to look at if you have none. Nothing done in that session is saved.
 - `.\tools\boxer-sheets.ps1` runs `Pugiloid.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   its special, rocked, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
@@ -303,10 +328,12 @@ only your own circuit bouts win parts or go on your record.
 | `Assets/Shaders/ServoShade.shader` | The arena's shader: vertex-colour shade snapped to the four reds |
 | `Assets/Shaders/ServoMetal.shader` | The armour's shader: lit flat facets, highlight, rim light, glow and a black outline round every plate |
 | `Assets/Scripts/Core` | Palette, mesh builder (flat-shaded solids plus edge lines), `MetalBuilder` (lofted bodies, bevelled plates, rods) and `MetalPart`, input, hit-stop and shake |
-| `Assets/Scripts/Fight` | Roster (the ten fighters), Movesets (what each one throws, its special and its quirk, as data), Chassis (the shape of every body part), Rigging (joints and posing), Workshop (robots made of other robots' parts), PartStats (what parts are worth), Garage (your robot and the parts you've won), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
+| `Assets/Scripts/Fight` | Roster (the ten fighters), Movesets (what each one throws, its special and its quirk, as data), Chassis (the shape of every body part), Rigging (joints and posing), Workshop (robots made of other robots' parts), Garage (your robot and the parts you've won), Designs (opponents people design), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
+| `Assets/Scripts/Rules` | What the game and the online server share, with no Unity in it (its own assembly): parts and what they're worth, robot files, punches, openings, combinations, feet, charge, and a whole bout between two pilots |
+| `Assets/Scripts/Net` | The game's line to that server; no screen uses it yet |
 | `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
 | `Assets/Scripts/UI` | The HUD and menus, the workshop screen, the low-resolution pixel view |
-| `Assets/Scripts/Flow/Game.cs` | Title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures |
+| `Assets/Scripts/Flow` | Game (title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures), RobotFiles (the opponents' files) |
 | `Assets/Boxers` | The boxer sheets (`tools/boxer-sheets.ps1`) |
 | `Assets/Editor/BuildScript.cs` | URP asset, material, scene, player settings, and the batch build |
 
@@ -315,4 +342,4 @@ only your own circuit bouts win parts or go on your record.
 Every robot is built from the same slots, and any of them can come off another robot: head, neck, upper torso,
 lower torso, pelvis, and on each side a shoulder, biceps, triceps, forearm, fist, thigh, knee, shin, ankle and foot,
 plus Bulwark's face plate. A part brings its proportions with it: the upper torso sets where the shoulders and neck sit,
-the pelvis how wide the hips are, and the legs how tall the robot stands. It still fights like its base fighter.
+the pelvis how wide the hips are, and the legs how tall the robot stands. It still fights like its base fighter, unless it was given other moves in the workshop.

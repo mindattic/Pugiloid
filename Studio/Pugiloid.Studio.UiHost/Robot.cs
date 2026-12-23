@@ -1,9 +1,20 @@
 #nullable enable
 namespace Pugiloid.Studio.UiHost;
 
+/// <summary>How a robot designed in the game's workshop fights (RSB-T46). The Studio only builds bodies, so it carries this through as it found it.</summary>
+public sealed record Fighting(string Moves, string Special, string Quirk, int Toughness, int Speed, int Aggression, int Specials)
+{
+    public static readonly Fighting AsBase = new("", "", "", 0, 0, 0, 0);
+
+    public static Fighting Of(RobotPlan p) =>
+        new(p.moves ?? "", p.special ?? "", p.quirk ?? "", p.toughness, p.speed, p.aggression, p.specials);
+}
+
 /// <summary>A robot as the Studio holds it: every slot named, with the fighter its part comes off (empty = bare).</summary>
 public sealed record Robot(string Name, string Base, IReadOnlyDictionary<string, string> From)
 {
+    public Fighting Fights { get; init; } = Fighting.AsBase;
+
     public static Robot Of(string fighter, string name) =>
         new(name, fighter, Catalog.Slots.ToDictionary(s => s.Id, s => Catalog.Original(fighter, s.Id)));
 
@@ -18,13 +29,17 @@ public sealed record Robot(string Name, string Base, IReadOnlyDictionary<string,
             string donor = string.IsNullOrEmpty(c.from) ? "" : (Workshop.Fighter(c.from) ?? home).Name;
             from[c.slot] = donor.Length == 0 ? "" : Catalog.Original(donor, c.slot);
         }
-        return new((plan.name ?? "").Trim(), home.Name, from);
+        return new((plan.name ?? "").Trim(), home.Name, from) { Fights = Fighting.Of(plan) };
     }
 
     /// <summary>Only the slots that differ from the base, as the game expects.</summary>
     public RobotPlan Plan()
     {
-        var plan = new RobotPlan { name = Name, @base = Base };
+        var plan = new RobotPlan
+        {
+            name = Name, @base = Base, moves = Fights.Moves, special = Fights.Special, quirk = Fights.Quirk,
+            toughness = Fights.Toughness, speed = Fights.Speed, aggression = Fights.Aggression, specials = Fights.Specials,
+        };
         foreach (SlotDef s in Catalog.Slots)
             if (From[s.Id] != Catalog.Original(Base, s.Id)) plan.parts.Add(new SlotChoice { slot = s.Id, from = From[s.Id] });
         return plan;
@@ -38,7 +53,7 @@ public sealed record Robot(string Name, string Base, IReadOnlyDictionary<string,
     }
 
     public bool Same(Robot other) =>
-        Name == other.Name && Base == other.Base && From.All(p => other.From.GetValueOrDefault(p.Key) == p.Value);
+        Name == other.Name && Base == other.Base && Fights == other.Fights && From.All(p => other.From.GetValueOrDefault(p.Key) == p.Value);
 }
 
 /// <summary>The robot on the bench and the steps that made it. Not thread-safe: StudioHost holds the lock.</summary>

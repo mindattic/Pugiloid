@@ -195,12 +195,13 @@ namespace Pugiloid
         /// <summary>A copy of a robot with one part changed, on both sides if asked.</summary>
         public static RobotPlan With(RobotPlan plan, string slot, bool both, string fighter)
         {
-            var p = new RobotPlan { name = plan.name, @base = plan.@base };
+            RobotPlan p = Designs.Copy(plan);
+            p.parts.Clear();
             string stem = PartStats.StemOf(slot);
             foreach (SlotChoice c in plan.parts)
                 if (c.slot != slot && !(both && PartStats.StemOf(c.slot) == stem)) p.parts.Add(c);
-            // The base's own parts, and no plate, are what a slot has when it isn't listed.
-            if (fighter == "" || fighter == plan.@base) return p;
+            // The base's own part is what a slot has when it isn't listed.
+            if (fighter == plan.@base || (fighter == "" && stem == Workshop.Plate && !HasPlate(plan.@base))) return p;
             if (both && stem != slot)
             {
                 p.parts.Add(new SlotChoice { slot = stem + "0", from = fighter });
@@ -211,10 +212,18 @@ namespace Pugiloid
         }
 
         /// <summary>What's in a slot now: the fighter it came off, or "" for no face plate.</summary>
-        public static string Fitted(string slot)
+        public static string Fitted(string slot) => FittedOn(Robot, slot);
+
+        public static string FittedOn(RobotPlan plan, string slot)
         {
-            string who = PartStats.DonorOf(Robot, slot);
-            return slot == Workshop.Plate && who == Stock ? "" : who;
+            string who = PartStats.DonorOf(plan, slot);
+            return slot == Workshop.Plate && !HasPlate(who) ? "" : who;
+        }
+
+        static bool HasPlate(string fighter)
+        {
+            RobotDef d = Workshop.Fighter(fighter);
+            return d != null && Makes(d, Workshop.Plate);
         }
 
         /// <summary>Puts a part on if it's owned.</summary>

@@ -31,6 +31,11 @@ namespace Pugiloid
         public string Name, Tagline, Tip;
         /// <summary>The fighter whose moves it uses: its own name, which a robot rebuilt from it keeps under its new one.</summary>
         public string Style;
+        /// <summary>Whose special and quirk a designed opponent has instead of its Style's (RSB-T46), and how long it waits between specials, 1 = as usual.</summary>
+        public string SpecialStyle, QuirkStyle;
+        public float SpecialWait = 1f;
+        /// <summary>How big its battery is, 1 = as usual.</summary>
+        public float ChargeSize = 1f;
         public float Hp = 80f, Damage = 10f;
         public float Windup = 0.7f;                    // seconds a punch is telegraphed
         public float AttackMin = 2f, AttackMax = 3f;   // idle time before the next attack
