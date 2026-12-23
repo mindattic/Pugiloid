@@ -11,12 +11,12 @@ namespace ScrapFighter
     /// rematch screen and the champion's ending. Progress and the win/loss record are saved in PlayerPrefs. Command
     /// line: -autoplay lets the bot pilot real bouts; -gym opens in the gym and -controls on the controls; -shots DIR runs the self-test, saving screenshots to DIR and quitting;
     /// -gallery DIR pictures every boxer and its move set to DIR and quits; -workshop opens the workshop with every part to hand, and nothing is saved;
-    /// -fight NAME is one bout against that fighter, off the record; -story, -scene and -story-auto are in StoryMode.cs;
+    /// -fight NAME is one bout against that fighter, off the record; -story, -scene and -story-auto are in StoryMode.cs; -online and -server in OnlineMode.cs;
     /// -press and -save-opponents are in PressKeys.cs.
     /// </summary>
     public sealed class Game : MonoBehaviour
     {
-        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop, Story }
+        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop, Story, Online }
 
         public static Game I { get; private set; }
 
@@ -32,6 +32,7 @@ namespace ScrapFighter
         public int Losses { get; private set; }
         public bool Scanlines { get; private set; } = true;
         public float ModeTime { get; private set; }
+        public bool Autoplays => autoplayFlag;
         public bool SelfTest => shotsDir != null;
 
         const string WinsKey = "scrapfighter.wins", LossesKey = "scrapfighter.losses", ScanKey = "scrapfighter.scanlines";
@@ -77,7 +78,7 @@ namespace ScrapFighter
                 }
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
-            bool saves = !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag && !StoryMode.Pictures && !PressKeys.On;
+            bool saves = !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag && !StoryMode.Pictures && !OnlineMode.Flagged && !PressKeys.On;
             StorySave.ReadOnly = !saves;
             Garage.Open(saves, workshopFlag, Career.BeatOnOldLadder);
             RobotFiles.ReadOnly = !saves && !PressKeys.SavesOpponents;
@@ -100,6 +101,7 @@ namespace ScrapFighter
             }
             else if (controlsFlag) SetMode(Mode.Controls);
             else if (StoryMode.Pictures) ToStory(StoryMode.I.Open);
+            else if (OnlineMode.Flagged) ToOnline();
             else if (workshopFlag)
             {
                 if (opponentsFlag) RobotFiles.Samples(3);
@@ -112,6 +114,7 @@ namespace ScrapFighter
         void SetMode(Mode m)
         {
             if (State == Mode.Story && m != Mode.Story) StoryMode.I.Close();
+            if (State == Mode.Online && m != Mode.Online) OnlineMode.I.Close();
             State = m;
             ModeTime = 0f;
             Menu = 0;
@@ -123,7 +126,7 @@ namespace ScrapFighter
             switch (State)
             {
                 case Mode.Title:
-                    var items = new System.Collections.Generic.List<string> { "STORY", "NEW CIRCUIT" };
+                    var items = new System.Collections.Generic.List<string> { "STORY", "ONLINE VS", "NEW CIRCUIT" };
                     int next = Career.NextFrom(0);
                     if (Career.Any && next < Roster.All.Length) items.Add("CONTINUE CIRCUIT  (BOUT " + (next + 1) + ")");
                     items.Add(Garage.HasNews ? "WORKSHOP  (NEW PARTS)" : "WORKSHOP");
@@ -201,6 +204,22 @@ namespace ScrapFighter
             AudioHub.I.StopMusic();
             SetMode(Mode.Story);
             how();
+        }
+
+        /// <summary>Clears the ring and goes to the lobby (RSB-T60).</summary>
+        void ToOnline()
+        {
+            exhibition = null;
+            designed = StoryBout = false;
+            SetPaused(false);
+            Match.I.Stop();
+            Opponent.I.Hide();
+            PlayerRig.I.ResetForBout();
+            Effects.I.Clear();
+            Hud.ClearTransient();
+            AudioHub.I.PlayMusic(3);
+            SetMode(Mode.Online);
+            OnlineMode.I.Open();
         }
 
         void TickStory(GameInput gi)
@@ -375,6 +394,7 @@ namespace ScrapFighter
             if (gi == null) return;
 
             if (State == Mode.Workshop && WorkshopScreen.I.Naming) { WorkshopScreen.I.Tick(gi); return; }   // the letters are a name
+            if (State == Mode.Online && OnlineMode.I.Typing) { if (OnlineMode.I.Tick(gi)) ToTitle(); return; }
             if (gi.ToggleSound) { AudioHub.I.ToggleMute(); BuildMenu(); AudioHub.I.Play(Sfx.Select); }
             if (gi.ToggleScanlines) { Scanlines = !Scanlines; PlayerPrefs.SetInt(ScanKey, Scanlines ? 1 : 0); AudioHub.I.Play(Sfx.Select); }
             if (gi.TogglePixel) { PixelView.I.Toggle(); AudioHub.I.Play(Sfx.Select); }
@@ -396,6 +416,9 @@ namespace ScrapFighter
                     else if (gi.Skip) LadderWorkshop();
                     break;
                 case Mode.Story: TickStory(gi); break;
+                case Mode.Online:
+                    if (OnlineMode.I.Tick(gi)) ToTitle();
+                    break;
                 case Mode.Workshop:
                     if (!WorkshopScreen.I.Tick(gi)) break;
                     WorkshopScreen.I.Close();
@@ -491,6 +514,7 @@ namespace ScrapFighter
             {
                 case Mode.Title:
                     if (item == "STORY") ToStory(StoryMode.I.Open);
+                    else if (item == "ONLINE VS") ToOnline();
                     else if (item.StartsWith("NEW")) { Current = 0; fromTheTop = true; ToLadder(); }
                     else if (item.StartsWith("CONTINUE")) { Current = Career.NextFrom(0); fromTheTop = false; ToLadder(); }
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);

@@ -76,6 +76,9 @@ namespace ScrapFighter
         public int View { get; private set; }
         /// <summary>The line is slower than the fairness rule can make up for.</summary>
         public bool Slow { get; private set; }
+        volatile int ping = -1;
+        /// <summary>There and back in ms, as the server last measured it, or -1.</summary>
+        public int PingMs => ping;
 
         // ---------------------------------------------------------------- the clock
 
@@ -168,6 +171,7 @@ namespace ScrapFighter
             {
                 Post(Protocol.Make(Protocol.Pong, w => w.WriteNumber("n", m.Int("n"))));
                 clock.Pinged(m.Number("k"), m.Number("d"), arrived);
+                if (m.Int("n") > 0) ping = (int)Math.Round(m.Number("d") * 2);
                 return;
             }
             if (m.Type == Protocol.No && m.Yes("bye")) farewell = m.Text("say");

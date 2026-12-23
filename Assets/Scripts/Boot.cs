@@ -32,6 +32,7 @@ namespace ScrapFighter
             root.AddComponent<StoryAudio>();
             root.AddComponent<StoryStage>();
             root.AddComponent<StoryMode>();
+            root.AddComponent<OnlineMode>();
             root.AddComponent<Game>();
             root.AddComponent<Hud>();
         }

@@ -62,7 +62,30 @@ namespace ScrapFighter.EditorTools
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             Debug.Log("[ScrapFighter] build " + report.summary.result + " -> " + outPath + " (" + report.summary.totalSize + " bytes)");
+            if (report.summary.result == BuildResult.Succeeded) WriteServer(Path.GetDirectoryName(outPath));
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        [System.Serializable]
+        sealed class Hosting { public string server; }
+
+        /// <summary>
+        /// Tells the build where its room server is (RSB-T60), from the hosting settings git ignores. The repo is public, so
+        /// the address is never written to the log. Without the settings the game says online play isn't set up.
+        /// </summary>
+        static void WriteServer(string dir)
+        {
+            const string settings = "tools/hosting/hosting.local.json";
+            string file = Path.Combine(dir, "server.txt");
+            string server = File.Exists(settings) ? JsonUtility.FromJson<Hosting>(File.ReadAllText(settings))?.server : null;
+            if (string.IsNullOrEmpty(server))
+            {
+                if (File.Exists(file)) File.Delete(file);
+                Debug.Log("[ScrapFighter] no room server set up: online play is off in this build");
+                return;
+            }
+            File.WriteAllText(file, server + "\n");
+            Debug.Log("[ScrapFighter] room server written to server.txt");
         }
 
         static void EnsurePipeline()
