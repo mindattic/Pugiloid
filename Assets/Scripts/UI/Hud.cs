@@ -8,7 +8,7 @@ namespace ScrapFighter
     /// the bout readouts (health, clock, rush meter, knockdown pips), the ten-count, results, pause, controls and the
     /// champion's ending; then the hit flash and the scanline overlay over everything.
     /// </summary>
-    public sealed class Hud : MonoBehaviour
+    public sealed partial class Hud : MonoBehaviour
     {
         /// <summary>The pilot's robot, whatever it has been called in the workshop (RSB-T35).</summary>
         public static string PilotName => Garage.Name;
@@ -65,6 +65,15 @@ namespace ScrapFighter
                 case Game.Mode.Controls: DrawControls(); break;
                 case Game.Mode.Ladder: DrawLadder(g); break;
                 case Game.Mode.Story: StoryMode.I.Draw(); break;
+                case Game.Mode.Online:
+                    if (OnlineMode.I.Boxing)
+                    {
+                        if (OnlineMode.I.InRing) DrawFight();
+                        else DrawRingside();
+                        DrawOverlays();
+                    }
+                    OnlineMode.I.Draw();
+                    break;
                 case Game.Mode.Bout:
                     if (StoryMode.I.InCorner) StoryMode.I.DrawCorner();     // between rounds of a story bout (RSB-T49)
                     else
@@ -253,15 +262,15 @@ namespace ScrapFighter
 
             Ui.Fill(new Rect(0, 0, W, 100f), new Color(0, 0, 0, 0.55f));
             Ui.Fill(new Rect(0, 100f, W, 2f), Pal.Dark);
-            Ui.Text(new Rect(24f, 8f, 400f, 30f), Hud.PilotName, 24, Pal.Bright, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(24f, 8f, 400f, 30f), leftName ?? Hud.PilotName, leftName != null && leftName.Length > 26 ? 18 : 24, Pal.Bright, TextAnchor.MiddleLeft);
             Ui.Segments(new Rect(24f, 42f, W * 0.5f - 150f, 22f), pl.Hp / pl.MaxHp, 20, Pal.Bright, Pal.Dark);
-            Ui.Text(new Rect(W - 424f, 8f, 400f, 30f), op.Def != null ? op.Def.Name : "", 24, Pal.Bright, TextAnchor.MiddleRight);
+            Ui.Text(new Rect(W - 424f, 8f, 400f, 30f), rightName ?? (op.Def != null ? op.Def.Name : ""), rightName != null && rightName.Length > 26 ? 18 : 24, Pal.Bright, TextAnchor.MiddleRight);
             Ui.Segments(new Rect(W * 0.5f + 126f, 42f, W * 0.5f - 150f, 22f), op.MaxHp > 0 ? op.Hp / op.MaxHp : 0f, 20, Pal.Bright, Pal.Dark, true);
             Battery(new Rect(24f, 69f, W * 0.25f, 10f), pl.Charge, false);
             Battery(new Rect(W * 0.75f - 24f, 69f, W * 0.25f, 10f), op.Charge, true);
             Pips(24f, 82f, m.PlayerKnockdowns, false);
             Pips(W - 24f, 82f, m.OppKnockdowns, true);
-            if (op.Def != null && op.Plated)
+            if (op.Def != null && op.Plated && !op.Driven)
                 Ui.Text(new Rect(W * 0.5f + 126f, 10f, 260f, 24f), op.PlateOn ? "FACE PLATE  ON" : "FACE PLATE  CRACKED", 15, op.PlateOn ? Pal.Mid : Pal.Bright, TextAnchor.MiddleLeft);
 
             Ui.Text(new Rect(W * 0.5f - 100f, 4f, 200f, 24f), m.Round > 0 ? "ROUND " + m.Round : "", 18, Pal.Mid);

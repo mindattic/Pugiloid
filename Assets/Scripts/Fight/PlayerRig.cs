@@ -23,7 +23,7 @@ namespace ScrapFighter
     /// landed in a row build a combo, and its bonus is worth as much as the balance it's thrown on. A punch pressed
     /// early waits for the feet to plant, so a combination can be played ahead of the hands.
     /// </summary>
-    public sealed class PlayerRig : MonoBehaviour
+    public sealed partial class PlayerRig : MonoBehaviour
     {
         public static PlayerRig I { get; private set; }
 
@@ -63,10 +63,10 @@ namespace ScrapFighter
         float daze;
         public float Balance => Feet.Balance;
         /// <summary>Punches landed in a row, each within reach of the last.</summary>
-        public int Combo => run.Count;
+        public int Combo => Driven ? netView.Combo : run.Count;
         public int BestCombo { get; private set; }
         /// <summary>What the combo adds to the next punch at the balance held now (0.32 = +32%).</summary>
-        public float ComboBonus => run.Bonus(Balance);
+        public float ComboBonus => Driven ? ComboRun.BonusFor(netView.Combo, Balance) : run.Bonus(Balance);
         /// <summary>The balance held over every punch thrown this bout.</summary>
         public float AverageBalance => balanceCount > 0 ? balanceSum / balanceCount : 1f;
         /// <summary>The gym keeps the Rush meter out of its lessons.</summary>
@@ -100,7 +100,7 @@ namespace ScrapFighter
             public string From = Garage.Stock, ForeFrom = Garage.Stock;     // whose fist and forearm these are
             public float Size = 1f, Thick = 1f;
             public FS S;
-            public float T0;
+            public float T0, Cock, OutTime;    // Cock: how far an online wind-up has drawn it back; OutTime: how long that punch flies
             public PunchType Type;
             public float Load, Balance, Combo, Behind;
             public bool Resolved;
@@ -419,6 +419,7 @@ namespace ScrapFighter
         void Update()
         {
             float dt = Time.deltaTime;
+            if (Driven) { NetTick(dt); return; }
             PilotInput raw = Autoplay ? Bot.Next(dt, this) : (GameInput.I != null ? GameInput.I.Pilot : default);
             MashPressed = raw.AnyPunch;
             // Gate on the pause only: a hit-stop also zeroes timeScale, and presses made during one must not be lost.
@@ -458,7 +459,11 @@ namespace ScrapFighter
             else if (rushOn && fists[0].S == FS.Idle && fists[1].S == FS.Idle) rushOn = false;
 
             if (queueLeft > 0f) queueLeft -= dt;
+            CameraBits(dt);
+        }
 
+        void CameraBits(float dt)
+        {
             float kd = Down ? 1f : 0f;
             downBlend = Mathf.MoveTowards(downBlend, kd, dt * (Down ? 2.2f : 1.4f));
             kickZVel += (-120f * kickZ - 14f * kickZVel) * dt;
@@ -592,7 +597,9 @@ namespace ScrapFighter
             float outT = rushing ? 0.05f : f.Type == PunchType.Hook ? 0.11f : f.Type == PunchType.Upper ? 0.1f : s == 0 ? 0.075f : 0.09f;
             float holdT = rushing ? 0.01f : Punches.Hold, backT = rushing ? 0.06f : Punches.Back;
             if (!rushing) { outT /= Stats.Speed; holdT /= Stats.Speed; backT /= Stats.Speed; }
+            if (Driven) outT = f.OutTime;
             Vector3 rest = RestPose(s, f.GuardHigh, f.GuardLow, out Quaternion restRot);
+            if (f.Cock > 0f) rest += new Vector3(Sx(s) * (f.Type == PunchType.Hook ? 0.09f : 0.03f), f.Type == PunchType.Upper ? -0.12f : -0.02f, -0.15f) * f.Cock;
             if (stun > 0f) rest += new Vector3(Sx(s) * 0.05f, -0.12f, -0.05f);
             if (Down) rest += new Vector3(Sx(s) * 0.15f, -0.5f, 0f);
 
@@ -621,7 +628,8 @@ namespace ScrapFighter
                         shape = u;
                         if (u >= 1f)
                         {
-                            Resolve(s, f);
+                            if (Driven) f.Cock = 0f;
+                            else Resolve(s, f);
                             f.S = FS.Hold;
                             f.T0 = 0f;
                         }

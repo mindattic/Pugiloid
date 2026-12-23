@@ -49,6 +49,9 @@ namespace ScrapFighter
             return behind;
         }
 
+        /// <summary>A battery somebody else is keeping, for a screen to show (RSB-T56).</summary>
+        public void Show(float fraction) => Level = Top * Num.Clamp01(fraction);
+
         public void Gain(float amount) => Level = Num.Min(Top, Level + amount);
         public void Drain(float amount) => Level = Num.Max(0f, Level - amount);
 

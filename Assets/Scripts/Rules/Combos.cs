@@ -27,7 +27,8 @@ namespace ScrapFighter
         /// <summary>Punches landed in a row.</summary>
         public int Count { get; private set; }
         /// <summary>What the run adds to the next punch on that balance (0.32 = +32%).</summary>
-        public float Bonus(float balance) => Step * Num.Min(Count, Cap) * balance;
+        public float Bonus(float balance) => BonusFor(Count, balance);
+        public static float BonusFor(int count, float balance) => Step * Num.Min(count, Cap) * balance;
         public Combination Finishing(int code) => Combos.Finishing(landed, code);
 
         public void End()

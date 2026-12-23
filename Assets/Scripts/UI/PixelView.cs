@@ -55,7 +55,7 @@ namespace ScrapFighter
         void LateUpdate()
         {
             Game g = Game.I;
-            bool fighting = g != null && g.State == Game.Mode.Bout && PlayerRig.I != null;
+            bool fighting = g != null && (g.State == Game.Mode.Bout || g.State == Game.Mode.Online && OnlineMode.I.InRing) && PlayerRig.I != null;
             float want = fighting ? PlayerRig.I.Drunk : 0f;
             drunk = fighting ? Mathf.MoveTowards(drunk, want, Time.unscaledDeltaTime * 0.8f) : 0f;
             knock = fighting ? Mathf.MoveTowards(knock, 0f, Time.unscaledDeltaTime * 1.1f) : 0f;

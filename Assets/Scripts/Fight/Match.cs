@@ -50,6 +50,7 @@ namespace ScrapFighter
 
         public void Begin(RobotDef def, bool demo, Action<bool> done)
         {
+            Driven = false;
             Def = def;
             Demo = demo;
             onDone = done;
@@ -77,6 +78,7 @@ namespace ScrapFighter
         /// <summary>Abandons the bout (to the title).</summary>
         public void Stop()
         {
+            Driven = false;
             Set(Ph.None);
             onDone = null;
             PlayerRig.I.Controls = false;
@@ -88,6 +90,23 @@ namespace ScrapFighter
         public void Note(bool landed = false, bool evaded = false, float playerHit = 0f)
         {
             if (landed || evaded) AudioHub.I.Crowd(0.75f);
+        }
+
+        /// <summary>The server is refereeing (RSB-T56): this only passes on what it says, for the screens.</summary>
+        public bool Driven { get; private set; }
+
+        public void Follow(Ph phase, int round, float timeLeft, int count, float rising, int mine, int theirs)
+        {
+            if (!Driven || phase != Phase) Set(phase);
+            Driven = true;
+            Demo = false;
+            Round = round;
+            TimeLeft = timeLeft;
+            Count = count;
+            Mash = rising;
+            MashNeed = 1f;
+            PlayerKnockdowns = mine;
+            OppKnockdowns = theirs;
         }
 
         void Set(Ph p)
@@ -118,6 +137,7 @@ namespace ScrapFighter
         void Update()
         {
             if (Phase == Ph.None) return;
+            if (Driven) { PhaseTime += Time.deltaTime; return; }
             // Paused: the pause menu's keys (W/S, arrows) double as punch keys and must not fill the get-up meter.
             if (Juice.I != null && Juice.I.Paused) return;
             float dt = Time.deltaTime;

@@ -24,7 +24,7 @@ namespace ScrapFighter
     /// flickers bright and chirps. What it throws, its special and its quirk come from its Moveset (RSB-T37); this class
     /// only acts them out.
     /// </summary>
-    public sealed class Opponent : MonoBehaviour
+    public sealed partial class Opponent : MonoBehaviour
     {
         public enum St { Offstage, Assembling, Idle, Windup, Strike, Recover, Stagger, Opened, Feint, Taunt, Down, Rising, KO, Victory }
 
@@ -89,7 +89,7 @@ namespace ScrapFighter
         public int Chain { get; private set; }
         public Charge Charge { get; } = new Charge();
         bool resting;                      // its battery ran down: it covers up until there's enough to fight with
-        public int ChainMax => Def != null ? Def.Chain : 0;
+        public int ChainMax => Driven ? Bout.ChainMax : Def != null ? Def.Chain : 0;
         Spot open;
         float openLeft, openLen;
         int chins;
@@ -189,7 +189,7 @@ namespace ScrapFighter
 
         void Awake()
         {
-            I = this;
+            if (I == null) I = this;       // ringside has a second one (RSB-T57)
             var sb = new ShapeBuilder();
             sb.Circle(Vector3.zero, Vector3.right, Vector3.forward, 0.55f, 20, 1);
             sb.Circle(Vector3.zero, Vector3.right, Vector3.forward, 0.35f, 16, 1);
@@ -206,6 +206,7 @@ namespace ScrapFighter
                 Destroy(p.Go);
             }
             parts.Clear();
+            Driven = false;
             Def = def;
             Posed = false;
             Dummy = Sparring = false;
@@ -1036,7 +1037,7 @@ namespace ScrapFighter
         /// <summary>Which way its head turns: a fighter that watches your hands looks at the one it's going for.</summary>
         float Glance()
         {
-            int hand = State == St.Idle && attackTimer < 0.7f && !Posed ? mind.Leaning : -1;
+            int hand = !Driven && State == St.Idle && attackTimer < 0.7f && !Posed ? mind.Leaning : -1;
             return hand < 0 ? 0f : hand == 0 ? 26f : -26f;
         }
 
@@ -1063,6 +1064,14 @@ namespace ScrapFighter
             float dt = Time.deltaTime;
             if (!Posed) StateTime += dt;
             if (hitWindow > 0f) hitWindow -= dt;
+            if (Driven)
+            {
+                NetTick(dt);
+                Springs(dt);
+                ComputeRig(dt, false);
+                DriveParts(dt);
+                return;
+            }
             if (!Posed) Charge.Tick(dt, State == St.Idle && !resting);
             if (steadyLeft > 0f) steadyLeft -= dt;
             if (coldFor > 0f) coldFor -= dt;
@@ -1172,6 +1181,7 @@ namespace ScrapFighter
             }
             else if (State == St.Victory) leanTarget = 6f + Mathf.Sin(t * 6f) * 3f;
             else if (State == St.Taunt) leanTarget = 10f;
+            if (Driven) leanTarget -= net.View.Duck * 12f;
             float blend = snap ? 1f : 1f - Mathf.Exp(-dt * (State == St.Strike ? 22f : 9f));
             lean = Mathf.Lerp(lean, leanTarget, blend);
             twist = Mathf.Lerp(twist, twistTarget, blend);
@@ -1184,6 +1194,7 @@ namespace ScrapFighter
             rise = Mathf.Lerp(rise, tell != null ? tell.Rise * TellStep(tell) : 0f, ease);
 
             Vector3 pelvis = new Vector3(sway, f.PelvisY + bob * 0.5f - lunge * 0.1f + rise, hop - lunge);
+            if (Driven && State != St.Down && State != St.KO) pelvis.y += net.View.Tall * 0.05f - net.View.Duck * 0.4f;
             Quaternion pelvisRot = Quaternion.Euler(0f, twist * 0.4f, 0f);
             Quaternion torsoRot = Quaternion.Euler(lean, twist, -sway * 25f);
             Vector3 torso = pelvis + torsoRot * new Vector3(0f, f.TorsoLift, 0f) + kickTorso;
@@ -1310,6 +1321,7 @@ namespace ScrapFighter
                 case St.Victory:
                     return head + new Vector3(sx * 0.45f, 0.45f + Mathf.Abs(Mathf.Sin(t * 5f + s)) * 0.12f, 0f);
                 default:
+                    if (Driven) return (NetHigh(s) ? high : NetLow(s) ? low : Vector3.Lerp(rest, high, 0.3f)) + orbit;
                     return (Guard == Guard.High ? high : Guard == Guard.Low ? low : rest) + orbit;
             }
         }
