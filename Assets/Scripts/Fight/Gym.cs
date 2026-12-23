@@ -78,6 +78,9 @@ namespace ServoBout
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening ? 1 : 0 },
                 new Lesson { Title = "THE DANCE", Goal = 2, Sparring = true, Body = "Hit the gap and it moves, and that opens the next. Follow it to the end twice. The chin hurts most.",
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening && Opponent.I.Chain >= Opponent.I.ChainMax ? 1 : 0 },
+                new Lesson { Title = "THE FUNDAMENTALS", Goal = 1, Body = "Jab, cross, lean right and roll under to the left, left hook, right hook, jab, jab, right uppercut.",
+                    Keys = () => OneTwo + ",   UNDER,   " + K(0, PunchType.Hook) + ",   " + K(1, PunchType.Hook) + ",   " + K(0, PunchType.Straight) + ",   " + K(0, PunchType.Straight) + ",   " + K(1, PunchType.Upper),
+                    Score = r => r.Landed && r.Combination == "FUNDAMENTALS" ? 1 : 0 },
             };
         }
 

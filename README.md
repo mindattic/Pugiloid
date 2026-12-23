@@ -38,7 +38,7 @@ The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pau
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
 V full-resolution view, F fullscreen. The pad rumbles with the hits.
 
-New to it? **GYM** on the title teaches each punch, balance, combinations and defence in ten short lessons.
+New to it? **GYM** on the title teaches each punch, balance, combinations and defence in eleven short lessons.
 
 ### The dance: defend, read the gap, answer
 
@@ -74,6 +74,8 @@ turns you half as far as the rest. **Balance is the average of your last four tu
 
 - **Cycle your hands** and the turns cancel: the marker stays in the lit middle of the gauge and balance stays high.
 - **Repeat one side** and the average swings out. Two crosses in a row leave you at about 40%, three at nothing.
+- **Dodging counts.** A slip turns your feet toward the side you lean to, and a roll under twice as far, so
+  slipping away from a swung-out marker brings it back to the middle.
 - Low balance weakens every punch (down to 70%). Below 35% you're **off balance**: you move slower and their
   punches hit a quarter harder.
 - Each punch **landed in a row** adds up to 8% to the next, for up to six punches. The bonus is multiplied by
@@ -97,6 +99,10 @@ punches open the robot up:
 | Jab, dig, hook | jab, right uppercut, left hook | +25% |
 | Dig, hook, cross | right uppercut, left hook, cross | +25% |
 | One-two-three-two | jab, cross, left hook, cross | +40% |
+| Double jab, dig | jab, jab, right uppercut | +25% |
+| One-two, under, hook | jab, cross, *duck or roll under*, left hook | +40% |
+| Under, hook, hook | jab, cross, *under*, left hook, right hook | +50% |
+| **Fundamentals** | jab, cross, *under*, left hook, right hook, jab, jab, right uppercut | +80% |
 | Four corners | left hook, right hook, left uppercut, right uppercut | +40% |
 
 After a broken chain it covers up for a few seconds and swings back.

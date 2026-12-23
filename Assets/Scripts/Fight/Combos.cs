@@ -36,14 +36,20 @@ namespace ServoBout
         public static int Code(int side, PunchType t) => side * 3 + (int)t;
 
         const int Jab = 0, LeftHook = 1, LeftUpper = 2, Cross = 3, RightHook = 4, RightUpper = 5;
+        /// <summary>Not a punch: ducking or rolling under, where a combination asks for it (RSB-T30).</summary>
+        public const int Under = 6;
 
         // Longest first: the first match is the one that counts.
         public static readonly Combination[] All =
         {
+            new Combination("FUNDAMENTALS", 0.8f, Jab, Cross, Under, LeftHook, RightHook, Jab, Jab, RightUpper),
+            new Combination("UNDER, HOOK, HOOK", 0.5f, Jab, Cross, Under, LeftHook, RightHook),
+            new Combination("ONE-TWO, UNDER, HOOK", 0.4f, Jab, Cross, Under, LeftHook),
             new Combination("ONE-TWO-THREE-TWO", 0.4f, Jab, Cross, LeftHook, Cross),
             new Combination("FOUR CORNERS", 0.4f, LeftHook, RightHook, LeftUpper, RightUpper),
             new Combination("ONE-TWO-THREE", 0.25f, Jab, Cross, LeftHook),
             new Combination("DOUBLE JAB, CROSS", 0.25f, Jab, Jab, Cross),
+            new Combination("DOUBLE JAB, DIG", 0.25f, Jab, Jab, RightUpper),
             new Combination("JAB, DIG, HOOK", 0.25f, Jab, RightUpper, LeftHook),
             new Combination("DIG, HOOK, CROSS", 0.25f, RightUpper, LeftHook, Cross),
             new Combination("TWO-THREE-TWO", 0.25f, Cross, LeftHook, Cross),
@@ -58,11 +64,15 @@ namespace ServoBout
             foreach (Combination c in All)
             {
                 int n = c.Punches.Length;
-                if (landed.Count < n - 1 || c.Punches[n - 1] != last) continue;
-                bool match = true;
-                for (int i = 0; i < n - 1 && match; i++)
-                    match = landed[landed.Count - (n - 1) + i] == c.Punches[i];
-                if (match) return c;
+                if (c.Punches[n - 1] != last) continue;
+                // Back through what was done; a dodge the combination doesn't ask for is no interruption.
+                int want = n - 2;
+                for (int at = landed.Count - 1; at >= 0 && want >= 0; at--)
+                {
+                    if (landed[at] == c.Punches[want]) want--;
+                    else if (landed[at] != Under) break;
+                }
+                if (want < 0) return c;
             }
             return null;
         }

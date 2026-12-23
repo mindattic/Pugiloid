@@ -274,9 +274,17 @@ namespace ServoBout
             float k = b.Leg;
             m.Mirror(side).At(0f, 0f, 0f);
             m.At(0f, 0f, 0f, -90f);   // loft toward the toe; a section's depth is its height
-            m.Loft(b.Under, 10, 3.6f, R(-0.1f, 0.05f * k, 0.03f, -0.058f), R(-0.04f, 0.065f * k, 0.035f, -0.053f), R(0.12f, 0.072f * k, 0.026f, -0.062f), R(0.2f, 0.05f * k, 0.016f, -0.073f));
-            m.Loft(b.Armour, 10, 2.8f, R(-0.02f, 0.05f * k, 0.03f, -0.015f), R(0.06f, 0.064f * k, 0.036f, -0.03f), R(0.17f, 0.052f * k, 0.022f, -0.056f), R(0.205f, 0.03f * k, 0.012f, -0.068f));
-            m.Loft(b.Trim, 8, 3f, R(-0.125f, 0.035f * k, 0.03f, -0.045f), R(-0.075f, 0.052f * k, 0.042f, -0.04f));
+            // The sole, flat on the canvas: a square heel, a waist, and the broad ball of the foot.
+            m.Loft(b.Under, 10, 4f, R(-0.115f, 0.05f * k, 0.016f, -0.074f), R(-0.05f, 0.056f * k, 0.018f, -0.072f), R(0.04f, 0.056f * k, 0.016f, -0.074f), R(0.13f, 0.08f * k, 0.016f, -0.074f), R(0.2f, 0.074f * k, 0.014f, -0.076f));
+            // The boot: tall at the ankle, sloping down the instep.
+            m.Loft(b.Armour, 10, 3f, R(-0.085f, 0.044f * k, 0.036f, -0.03f), R(-0.03f, 0.056f * k, 0.05f, -0.018f), R(0.05f, 0.06f * k, 0.04f, -0.03f), R(0.12f, 0.07f * k, 0.026f, -0.045f));
+            m.Loft(b.Trim, 8, 3f, R(-0.13f, 0.034f * k, 0.026f, -0.05f), R(-0.08f, 0.05f * k, 0.04f, -0.036f));
+            // Two armoured toes.
+            foreach (float s in new[] { -1f, 1f })
+            {
+                m.At(s * 0.037f * k, 0f, 0f, -90f);
+                m.Loft(b.Trim, 8, 3f, R(0.115f, 0.034f * k, 0.026f, -0.048f), R(0.17f, 0.034f * k, 0.022f, -0.054f), R(0.225f, 0.024f * k, 0.012f, -0.068f));
+            }
             m.Mirror(1f);
         }
 

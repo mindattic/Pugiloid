@@ -55,6 +55,21 @@ namespace ServoBout
             Measure();
         }
 
+        /// <summary>
+        /// A dodge turns the feet too (RSB-T30): toward the side it goes to, shared over the last turns rather than
+        /// counted as one. Slipping away from a swung-out marker brings it home; slipping with it leans it out, but
+        /// defending alone never costs the base.
+        /// </summary>
+        public void Slip(float dir, bool under)
+        {
+            float to = Average + dir * (under ? 0.3f : 0.15f);
+            if (Average * dir >= 0f) to = dir * Mathf.Max(Mathf.Abs(Average), Mathf.Min(Mathf.Abs(to), 0.25f));
+            float add = to - Average;
+            for (int i = 0; i < Window; i++) turns[i] += add;
+            yawTarget[0] = yawTarget[1] = dir * (under ? 0.6f : 0.35f);
+            Measure();
+        }
+
         /// <summary>A punch into an opening meets something solid, which squares the feet up again.</summary>
         public void Plant()
         {

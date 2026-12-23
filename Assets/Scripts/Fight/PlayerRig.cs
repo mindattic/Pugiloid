@@ -457,6 +457,8 @@ namespace ServoBout
                 else AudioHub.I.Play(Sfx.Dodge, 0.5f);
                 leanDir = d;
                 leanMin = 0.34f;
+                Feet.Slip(d, rollT > 0f);
+                if (rollT > 0f) WentUnder();
             }
             if (leanMin > 0f) leanMin -= dt;
             bool held = leanDir < 0f ? inp.LeanLeftHeld : leanDir > 0f && inp.LeanRightHeld;
@@ -475,7 +477,9 @@ namespace ServoBout
             }
 
             float crouch = Mathf.Max(inp.Duck ? 1f : 0f, Mathf.Clamp01(-inp.Height));
+            bool wasDown = duck > 0.6f;
             duck = Mathf.MoveTowards(duck, rushOn ? 0f : crouch, dt * 9f);
+            if (!wasDown && duck > 0.6f) WentUnder();
             tall = Mathf.MoveTowards(tall, Mathf.Clamp01(inp.Height), dt * 5f);
 
             // The stance drifts home unless a lean or a weight shift holds it on a side.
@@ -489,6 +493,14 @@ namespace ServoBout
                 if (Mathf.Abs(w) > 0.2f) weight = Mathf.MoveTowards(weight, -w * 0.5f, dt * 2f);
                 else if (inp.Move.sqrMagnitude < 0.0025f) weight = Mathf.MoveTowards(weight, WeightRest, dt * 0.45f);
             }
+        }
+
+        /// <summary>Ducked or rolled under: a step of the combination, once between punches, and it holds the combo open.</summary>
+        void WentUnder()
+        {
+            if (landedRun.Count == 0 || landedRun[landedRun.Count - 1] == Combos.Under) return;
+            landedRun.Add(Combos.Under);
+            if (Combo > 0) comboLeft = ComboWindow;
         }
 
         // ---------------------------------------------------------------- punching

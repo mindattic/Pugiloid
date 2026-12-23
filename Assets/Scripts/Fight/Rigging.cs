@@ -64,10 +64,12 @@ namespace ServoBout
                 p.Limb(Anchor.Fore0 + s, elbow, fist - drive * (0.11f * d.FistSize[s]));
 
                 Vector3 hip = p.Pos[(int)Anchor.Pelvis] + p.Rot[(int)Anchor.Pelvis] * new Vector3(side * f.HipW, -0.03f, 0f);
-                Vector3 knee = Joint(hip, p.Foot[s], d.Lengths[(int)Anchor.Thigh0 + s], d.Lengths[(int)Anchor.Shin0 + s], new Vector3(side * 0.35f, 0f, -1f));
+                Vector3 knee = Joint(hip, p.Foot[s], d.Lengths[(int)Anchor.Thigh0 + s], d.Lengths[(int)Anchor.Shin0 + s], p.FootRot[s] * new Vector3(side * 0.12f, 0f, -1f));
                 p.Set(Anchor.Foot0 + s, p.Foot[s], p.FootRot[s]);
-                p.Limb(Anchor.Thigh0 + s, knee, hip);
-                p.Limb(Anchor.Shin0 + s, p.Foot[s], knee);
+                // The leg turns out with its foot, half of it by the hip, so knee, shin and toe all point the same way.
+                Vector3 across = p.FootRot[s] * Vector3.right;
+                p.Limb(Anchor.Thigh0 + s, knee, hip, Vector3.right + across);
+                p.Limb(Anchor.Shin0 + s, p.Foot[s], knee, across);
                 p.Set(Anchor.Knee0 + s, knee, Quaternion.Slerp(p.Rot[(int)Anchor.Thigh0 + s], p.Rot[(int)Anchor.Shin0 + s], 0.5f));
                 p.Set(Anchor.Ankle0 + s, p.Foot[s], Quaternion.Slerp(p.FootRot[s], p.Rot[(int)Anchor.Shin0 + s], 0.5f));
             }
@@ -77,7 +79,7 @@ namespace ServoBout
         public static Vector3 FootHome(RobotDef d, int s) =>
             new Vector3((s == 0 ? -1f : 1f) * (d.Frame.HipW + 0.07f), Ankle, (s == 0 ? 0.5f : -0.5f) * d.Frame.Stride);
 
-        public static Quaternion FootTurn(int s) => Quaternion.Euler(0f, s == 0 ? -26f : 8f, 0f);
+        public static Quaternion FootTurn(int s) => Quaternion.Euler(0f, s == 0 ? 30f : -6f, 0f);
 
         /// <summary>A still pose, on guard or with the hands down, standing at the origin and facing -Z.</summary>
         public static Pose Stand(RobotDef d, bool guard)
@@ -119,10 +121,12 @@ namespace ServoBout
             Rot[(int)a] = r;
         }
 
-        public void Limb(Anchor a, Vector3 low, Vector3 high)
+        public void Limb(Anchor a, Vector3 low, Vector3 high) => Limb(a, low, high, Vector3.right);
+
+        public void Limb(Anchor a, Vector3 low, Vector3 high, Vector3 right)
         {
             Vector3 d = high - low;
-            Set(a, (low + high) * 0.5f, Rigging.Along(d, Vector3.right));
+            Set(a, (low + high) * 0.5f, Rigging.Along(d, right.normalized));
             Span[(int)a] = d.magnitude;
         }
 

@@ -20,8 +20,10 @@ namespace ServoBout
         float react, punchCd, mashCd, lastStateTime;
         Opponent.St lastState;
         Spot seen;
-        // Jab, cross, left hook, cross, left uppercut, right uppercut, left hook, right hook (Combos.Code).
-        static readonly int[] Drill = { 0, 3, 1, 3, 2, 5, 1, 4 };
+        // The fundamentals (jab, cross, under, left hook, right hook, jab, jab, right uppercut), then the one-two-three-two and
+        // the uppercuts (Combos.Code).
+        static readonly int[] Drill = { 0, 3, Combos.Under, 1, 4, 0, 0, 5, 0, 3, 1, 3, 2, 5, 2 };
+        float duckLeft;
         int drill;
         int seenChain;
         bool misread;
@@ -94,6 +96,8 @@ namespace ServoBout
             if (rig.Range > PlayerRig.LongRange - 0.1f) p.Move = new Vector2(0f, 1f);
 
             punchCd -= dt;
+            duckLeft -= dt;
+            if (duckLeft > 0f) p.Duck = true;
             if (op.OpenSpot != Spot.None)
             {
                 // Read the gap, then hit it with the hand that fits; now and then it reads it wrong.
@@ -131,6 +135,13 @@ namespace ServoBout
             {
                 // In the gym: once through every punch, hand about.
                 int code = drill % Drill.Length;
+                if (Drill[code] == Combos.Under)
+                {
+                    duckLeft = 0.2f;
+                    punchCd = 0.3f;
+                    drill++;
+                    return p;
+                }
                 if (rig.FistBusy(Drill[code] / 3)) return p;
                 p.Press(Drill[code] / 3, (PunchType)(Drill[code] % 3));
                 drill++;

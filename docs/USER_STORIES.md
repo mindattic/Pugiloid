@@ -50,3 +50,18 @@ _Nothing recorded yet._
 | RSB-T27 | 2026-12-22 | feature | closed | Defence opens a weak spot, the right punch into it opens the next: block or dodge, read the opening, chain the counters | staged |
 | RSB-T28 | 2026-12-22 | feature | open | Sleek robot fighters works as one: wire its stories together and prove the feature's acceptance end to end | — |
 | RSB-T29 | 2026-12-22 | fix | closed | The built-in bot never throws the cross in the gym since it stopped swinging cold; -gym takes a lesson number to start at | staged |
+| RSB-T30 | 2026-12-22 | feature | closed | Leaning and rolling under turn the feet and take a place in named combinations; the owner's sequence (jab, cross, slip right, roll under, left hook, right hook, jab, jab, right uppercut) is a named combination | staged |
+| RSB-T31 | 2026-12-22 | fix | closed | The right leg turns inward and the feet look deformed; both legs should stand naturally in a boxing stance, in the game and the Studio | staged |
+| RSB-T32 | 2026-12-22 | chore | open | Owner: rename repo and game to Pugiloid, not Retro.ServoBout; it is its own unique game, only borrowing the aesthetic from Teleroboxer. Folder, GitHub repo, exe, window titles, namespaces, docs, site and tour entries | — |
+| RSB-T33 | 2026-12-22 | feature | open | The Robot Studio inside the game: beat a robot, win parts, build your own player robot whose stats come from its parts | — |
+| RSB-T34 | 2026-12-22 | feature | open | Each part changes power, speed, armour, reach or balance; beating a robot wins some of its parts, kept in the save | — |
+| RSB-T35 | 2026-12-22 | feature | open | In-game build screen for pad and keyboard: see the robot, swap owned parts, see the stats change, fight with it | — |
+| RSB-T36 | 2026-12-22 | feature | open | More enemies, each with its own moveset, preferences, special attack and personal quirk, as in Punch-Out | — |
+| RSB-T37 | 2026-12-22 | feature | open | Each robot has its own moveset, preferences, a telegraphed special attack and a quirk that can be exploited | — |
+| RSB-T38 | 2026-12-22 | feature | open | More robots with their own original look, moveset, special and quirk | — |
+| RSB-T39 | 2026-12-22 | feature | open | A shared charge every fighter spends on punches and wins back by defending, balance and rest, so nobody can punch their way to victory; the same rule for the player, the robots and an online opponent | — |
+| RSB-T40 | 2026-12-22 | feature | open | Hits flicker the reception; the more punch drunk the pilot is, the more the cel shading wears off and the picture turns to 16-bit pixels | — |
+| RSB-T41 | 2026-12-22 | feature | open | Two players join a room and box each other over the internet, others watch; a hub-and-spoke server on Hetzner like the OneThousandMiles one keeps it fair; every fighter follows the same rules | — |
+| RSB-T42 | 2026-12-22 | feature | open | The fight rules as plain C# without Unity, driving player, robot and online opponent alike, so the server can run them | — |
+| RSB-T43 | 2026-12-22 | feature | open | Rooms, codes, two fighters plus observers, authoritative bout, deployed beside the OneThousandMiles server | — |
+| RSB-T44 | 2026-12-22 | feature | open | Host, join, watch; the bout played over the network | — |
