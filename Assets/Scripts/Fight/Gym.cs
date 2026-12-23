@@ -24,6 +24,8 @@ namespace ServoBout
             public bool Defence;
         }
 
+        /// <summary>The lesson it opens on (-gym N on the command line).</summary>
+        public int First;
         public bool On { get; private set; }
         public bool Ready { get; private set; }
         public bool Passed { get; private set; }
@@ -135,7 +137,8 @@ namespace ServoBout
                 Opponent.I.Active = true;
                 PlayerRig.I.Controls = true;
                 AudioHub.I.Play(Sfx.Bell);
-                StartLesson(0);
+                StartLesson(Mathf.Clamp(First, 0, lessons.Length));
+                First = 0;
                 return;
             }
             PlayerRig.I.HealBetweenRounds(1f);

@@ -20,6 +20,9 @@ namespace ServoBout
         float react, punchCd, mashCd, lastStateTime;
         Opponent.St lastState;
         Spot seen;
+        // Jab, cross, left hook, cross, left uppercut, right uppercut, left hook, right hook (Combos.Code).
+        static readonly int[] Drill = { 0, 3, 1, 3, 2, 5, 1, 4 };
+        int drill;
         int seenChain;
         bool misread;
 
@@ -124,6 +127,16 @@ namespace ServoBout
             int s;
             PunchType t;
             bool highGuard = op.State == Opponent.St.Idle && op.Guard == Guard.High;
+            if (op.Dummy)
+            {
+                // In the gym: once through every punch, hand about.
+                int code = drill % Drill.Length;
+                if (rig.FistBusy(Drill[code] / 3)) return p;
+                p.Press(Drill[code] / 3, (PunchType)(Drill[code] % 3));
+                drill++;
+                punchCd = Random.Range(0.3f, 0.45f);
+                return p;
+            }
             bool toBody = op.PlateOn || (op.State != Opponent.St.Idle && Random.value < 0.3f);
             if (toBody || (highGuard && Mathf.Abs(rig.Coil) < 0.35f))
             {

@@ -52,7 +52,11 @@ namespace ServoBout
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-autoplay") autoplayFlag = true;
-                if (args[i] == "-gym") gymFlag = true;
+                if (args[i] == "-gym")
+                {
+                    gymFlag = true;
+                    if (i + 1 < args.Length && int.TryParse(args[i + 1], out int lesson)) firstLesson = lesson - 1;
+                }
                 if (args[i] == "-controls") controlsFlag = true;
                 if (args[i] == "--tour") tour = true;
                 if (args[i] == "-shots" && i + 1 < args.Length) shotsDir = args[i + 1];
@@ -68,7 +72,11 @@ namespace ServoBout
             if (shotsDir != null) StartCoroutine(ShotScript());
             else if (galleryDir != null) StartCoroutine(GalleryScript());
             else if (exhibition != null) StartBout();
-            else if (gymFlag) ToGym();
+            else if (gymFlag)
+            {
+                Gym.I.First = firstLesson;
+                ToGym();
+            }
             else if (controlsFlag) SetMode(Mode.Controls);
         }
 
@@ -165,6 +173,7 @@ namespace ServoBout
             Match.I.Begin(exhibition ?? Roster.All[Current], false, OnBoutDone);
         }
 
+        int firstLesson;
         RobotDef exhibition;   // a robot from Robot Studio (RSB-T25): one bout, off the record
 
         static RobotDef LoadRobot(string path)

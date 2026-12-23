@@ -49,3 +49,4 @@ _Nothing recorded yet._
 | RSB-T26 | 2026-12-22 | feature | closed | The pilot's own fists still look silly: drop the chest, and give the pilot detailed gauntlets (separate fingers, knuckles, thumb, wrist joint, sculpted forearm) held in a real boxing guard | staged |
 | RSB-T27 | 2026-12-22 | feature | closed | Defence opens a weak spot, the right punch into it opens the next: block or dodge, read the opening, chain the counters | staged |
 | RSB-T28 | 2026-12-22 | feature | open | Sleek robot fighters works as one: wire its stories together and prove the feature's acceptance end to end | — |
+| RSB-T29 | 2026-12-22 | fix | closed | The built-in bot never throws the cross in the gym since it stopped swinging cold; -gym takes a lesson number to start at | staged |

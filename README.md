@@ -191,7 +191,7 @@ opponent are saved between sessions.
   `R:\Apps\Retro.ServoBout`, 2) Run starts the deployed copy.
 - `ServoBout.exe -autoplay` lets the built-in pilot bot fight the circuit.
 - `ServoBout.exe -robot <file.json>` fights a robot saved in Robot Studio: one bout, off the record.
-- `ServoBout.exe -gym` opens straight in the gym, `-controls` on the controls screen.
+- `ServoBout.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
 - `.\tools\boxer-sheets.ps1` runs `ServoBout.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   rocked, venting, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
