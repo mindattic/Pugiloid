@@ -27,6 +27,7 @@ namespace Pugiloid
             root.AddComponent<PixelView>();
             root.AddComponent<Match>();
             root.AddComponent<Gym>();
+            root.AddComponent<WorkshopScreen>();
             root.AddComponent<Game>();
             root.AddComponent<Hud>();
         }

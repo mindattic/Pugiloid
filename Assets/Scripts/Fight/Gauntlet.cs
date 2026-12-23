@@ -11,8 +11,22 @@ namespace Pugiloid
     /// </summary>
     public static class Gauntlet
     {
-        static readonly Color32 Dark = new Color32(58, 0, 120, 255), Shell = new Color32(132, 0, 220, 255),
-                                Edge = new Color32(190, 0, 255, 255), Inner = new Color32(88, 0, 180, 255);
+        static readonly Color32 Dark = new Color32(58, 0, 120, 255);
+        static readonly Color32 StockShell = new Color32(132, 0, 220, 255), StockEdge = new Color32(190, 0, 255, 255), StockInner = new Color32(88, 0, 180, 255);
+        static Color32 Shell = StockShell, Edge = StockEdge, Inner = StockInner;     // the paint for the piece being built
+
+        /// <summary>The next pieces come off this fighter (RSB-T34): its armour and trim, as dark as the pilot's own are against RIVET's. Null is the stock paint.</summary>
+        public static void Paint(Build donor)
+        {
+            Shell = StockShell;
+            Edge = StockEdge;
+            Inner = StockInner;
+            if (donor == null) return;
+            byte B(float v) => (byte)Mathf.Clamp(v, 0f, 255f);
+            Shell = new Color32(B(donor.Armour.r * 0.71f), 0, B(donor.Armour.b * 1.22f), 255);
+            Edge = new Color32(B(donor.Trim.r * 0.84f), 0, B(donor.Trim.b * 1.08f), 255);
+            Inner = new Color32(B(Shell.r * 0.67f), 0, B(Shell.b * 0.82f), 255);
+        }
 
         static Ring R(float y, float x, float z, float oz = 0f, float ox = 0f) => new Ring(y, x, z, oz, ox);
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);

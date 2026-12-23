@@ -10,11 +10,12 @@ namespace Pugiloid
     /// The director (RSB-T2): title (with a demo bout running behind it), controls, the circuit ladder, bouts, the
     /// rematch screen and the champion's ending. Progress and the win/loss record are saved in PlayerPrefs. Command
     /// line: -autoplay lets the bot pilot real bouts; -gym opens in the gym and -controls on the controls; -shots DIR runs the self-test, saving screenshots to DIR and quitting;
-    /// -gallery DIR pictures every boxer and its move set to DIR and quits.
+    /// -gallery DIR pictures every boxer and its move set to DIR and quits; -workshop opens the workshop with every part to hand, and nothing is saved;
+    /// -fight NAME is one bout against that fighter, off the record.
     /// </summary>
     public sealed class Game : MonoBehaviour
     {
-        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym }
+        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop }
 
         public static Game I { get; private set; }
 
@@ -23,18 +24,20 @@ namespace Pugiloid
         public string[] MenuItems { get; private set; } = new string[0];
         public bool Paused { get; private set; }
         public int Current { get; private set; }
-        public int Reached { get; private set; }
+        /// <summary>A circuit started from the first bout, rather than carried on: beaten fighters are fought again.</summary>
+        bool fromTheTop = true;
+        public bool WonOnLadder(int i) => i < Current && fromTheTop || !fromTheTop && Career.Beat(i);
         public int Wins { get; private set; }
         public int Losses { get; private set; }
         public bool Scanlines { get; private set; } = true;
         public float ModeTime { get; private set; }
         public bool SelfTest => shotsDir != null;
 
-        const string ReachedKey = "pugiloid.reached", WinsKey = "pugiloid.wins", LossesKey = "pugiloid.losses", ScanKey = "pugiloid.scanlines";
-        public static string BestKey(int i) => "pugiloid.best." + i;
+        const string WinsKey = "pugiloid.wins", LossesKey = "pugiloid.losses", ScanKey = "pugiloid.scanlines";
+        public static string BestKey(int i) => Career.BestKey(i);
 
         string shotsDir, galleryDir;
-        bool autoplayFlag, gymFlag, controlsFlag;
+        bool autoplayFlag, gymFlag, controlsFlag, workshopFlag;
         int demoIndex;
         bool tour;          // --tour: the bot fights real bouts down the roster for filming; Esc or the pad's Start or Select quits
         int tourBouts;
@@ -44,7 +47,6 @@ namespace Pugiloid
         void Awake()
         {
             I = this;
-            Reached = PlayerPrefs.GetInt(ReachedKey, 0);
             Wins = PlayerPrefs.GetInt(WinsKey, 0);
             Losses = PlayerPrefs.GetInt(LossesKey, 0);
             Scanlines = PlayerPrefs.GetInt(ScanKey, 1) == 1;
@@ -59,12 +61,23 @@ namespace Pugiloid
                     if (i + 1 < args.Length && int.TryParse(args[i + 1], out int lesson)) firstLesson = lesson - 1;
                 }
                 if (args[i] == "-controls") controlsFlag = true;
+                if (args[i] == "-workshop") workshopFlag = true;
                 if (args[i] == "--tour") tour = true;
                 if (args[i] == "-shots" && i + 1 < args.Length) shotsDir = args[i + 1];
                 if (args[i] == "-robot" && i + 1 < args.Length) exhibition = LoadRobot(args[i + 1]);
+                if (args[i] == "-fight" && i + 1 < args.Length)
+                {
+                    exhibition = Workshop.Fighter(args[i + 1]);
+                    if (exhibition == null) Debug.LogError("[Pugiloid] no fighter called " + args[i + 1] + ". There are " + string.Join(", ", Array.ConvertAll(Roster.All, d => d.Name)));
+                }
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
+            Garage.Open(!autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag, workshopFlag,
+                        Career.BeatOnOldLadder);
         }
+
+        /// <summary>Only a person's own circuit bouts are written down or win parts (RSB-T34).</summary>
+        bool OnRecord => exhibition == null && !autoplayFlag && !tour && !SelfTest && !workshopFlag && galleryDir == null;
 
         void Start()
         {
@@ -79,6 +92,7 @@ namespace Pugiloid
                 ToGym();
             }
             else if (controlsFlag) SetMode(Mode.Controls);
+            else if (workshopFlag) ToWorkshop();
         }
 
         // ---------------------------------------------------------------- modes
@@ -97,7 +111,9 @@ namespace Pugiloid
             {
                 case Mode.Title:
                     var items = new System.Collections.Generic.List<string> { "NEW CIRCUIT" };
-                    if (Reached > 0 && Reached < Roster.All.Length) items.Add("CONTINUE  (BOUT " + (Reached + 1) + ")");
+                    int next = Career.NextFrom(0);
+                    if (Career.Any && next < Roster.All.Length) items.Add("CONTINUE  (BOUT " + (next + 1) + ")");
+                    items.Add(Garage.HasNews ? "WORKSHOP  (NEW PARTS)" : "WORKSHOP");
                     items.Add("GYM");
                     items.Add("CONTROLS");
                     items.Add(PadItem);
@@ -105,7 +121,7 @@ namespace Pugiloid
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
                     break;
-                case Mode.Retry: MenuItems = new[] { "REMATCH", "TITLE" }; break;
+                case Mode.Retry: MenuItems = exhibition != null ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
                 case Mode.Bout: MenuItems = new[] { "RESUME", PadItem, "RETIRE TO TITLE" }; break;
                 case Mode.Gym: MenuItems = new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
@@ -121,8 +137,24 @@ namespace Pugiloid
             Hud.ClearTransient();
             PlayerRig.I.Autoplay = autoplayFlag;
             PlayerRig.I.PowerScale = 1f;
+            PlayerRig.I.Equip(Garage.Robot);
             SetMode(Mode.Gym);
             Gym.I.Begin();
+        }
+
+        bool workshopFromTitle = true;
+
+        /// <summary>The pilot's own robot on the stand (RSB-T35); leaving goes back to the title or the ladder.</summary>
+        void ToWorkshop()
+        {
+            workshopFromTitle = State == Mode.Title;
+            Match.I.Stop();
+            Opponent.I.Hide();
+            Effects.I.Clear();
+            Hud.ClearTransient();
+            AudioHub.I.PlayMusic(3);
+            SetMode(Mode.Workshop);
+            WorkshopScreen.I.Open();
         }
 
         public void ToTitle()
@@ -140,6 +172,7 @@ namespace Pugiloid
             PlayerRig.I.Autoplay = true;
             PlayerRig.I.Bot.Passive = takeHits;
             PlayerRig.I.Bot.Skill = 0.8f;
+            PlayerRig.I.Equip(null);
             PlayerRig.I.PowerScale = 1f;
             Match.I.Begin(Roster.All[demoIndex], true, won =>
             {
@@ -169,6 +202,9 @@ namespace Pugiloid
             PlayerRig.I.Autoplay = autoplayFlag || SelfTest || tour;
             PlayerRig.I.Bot.Passive = takeHits;
             PlayerRig.I.Bot.Skill = 0.9f;
+            PlayerRig.I.Equip(SelfTest || tour ? null : Garage.Robot);
+            paid = false;
+            PrizeTitle = PrizeLine = "";
             Effects.I.Clear();
             SetMode(Mode.Bout);
             Match.I.Begin(exhibition ?? Roster.All[Current], false, OnBoutDone);
@@ -176,7 +212,7 @@ namespace Pugiloid
 
         int firstLesson;
         bool takeHits;
-        RobotDef exhibition;   // a robot from Robot Studio (RSB-T25): one bout, off the record
+        RobotDef exhibition;   // a robot from Robot Studio (RSB-T25), or the fighter -fight named: one bout, off the record
 
         static RobotDef LoadRobot(string path)
         {
@@ -191,6 +227,20 @@ namespace Pugiloid
                 Debug.LogError("[Pugiloid] can't read the robot " + path + ": " + e.Message);
                 return null;
             }
+        }
+
+        /// <summary>What the bout just won was worth, for the result screen (RSB-T34).</summary>
+        public string PrizeTitle { get; private set; } = "";
+        public string PrizeLine { get; private set; } = "";
+        bool paid;
+
+        void AwardParts()
+        {
+            paid = true;
+            RobotDef d = Roster.All[Current];
+            System.Collections.Generic.List<string> won = Garage.Win(d);
+            PrizeTitle = won.Count > 0 ? (won.Count > 1 ? "PARTS WON FROM " : "PART WON FROM ") + d.Name : "YOU ALREADY HAVE ALL OF " + d.Name + "'S PARTS";
+            PrizeLine = string.Join("     ", won).ToUpperInvariant();
         }
 
         void OnBoutDone(bool won)
@@ -211,20 +261,19 @@ namespace Pugiloid
             if (won)
             {
                 Wins++;
-                Reached = Mathf.Max(Reached, Current + 1);
-                float t = Match.I.FightSeconds;
-                float best = PlayerPrefs.GetFloat(BestKey(Current), 0f);
-                if (best <= 0f || t < best) PlayerPrefs.SetFloat(BestKey(Current), t);
+                Career.Won(Current, Match.I.FightSeconds, OnRecord);
                 Save();
-                if (Current >= Roster.All.Length - 1)
+                // Carrying on from an older save goes by whoever is left; the last of them takes the belt.
+                Current = fromTheTop ? Current + 1 : Career.NextFrom(0);
+                if (Current >= Roster.All.Length)
                 {
                     Match.I.Stop();
                     AudioHub.I.Play(Sfx.Fanfare);
                     AudioHub.I.Crowd(1f);
+                    Current = Roster.All.Length - 1;
                     SetMode(Mode.Champion);
                     return;
                 }
-                Current++;
                 ToLadder();
             }
             else
@@ -237,7 +286,7 @@ namespace Pugiloid
 
         void Save()
         {
-            PlayerPrefs.SetInt(ReachedKey, Reached);
+            if (!OnRecord) return;
             PlayerPrefs.SetInt(WinsKey, Wins);
             PlayerPrefs.SetInt(LossesKey, Losses);
             PlayerPrefs.Save();
@@ -262,6 +311,7 @@ namespace Pugiloid
             GameInput gi = GameInput.I;
             if (gi == null) return;
 
+            if (State == Mode.Workshop && WorkshopScreen.I.Naming) { WorkshopScreen.I.Tick(gi); return; }   // the letters are a name
             if (gi.ToggleSound) { AudioHub.I.ToggleMute(); BuildMenu(); AudioHub.I.Play(Sfx.Select); }
             if (gi.ToggleScanlines) { Scanlines = !Scanlines; PlayerPrefs.SetInt(ScanKey, Scanlines ? 1 : 0); AudioHub.I.Play(Sfx.Select); }
             if (gi.TogglePixel) { PixelView.I.Toggle(); AudioHub.I.Play(Sfx.Select); }
@@ -280,6 +330,13 @@ namespace Pugiloid
                 case Mode.Ladder:
                     if (ModeTime > 0.3f && gi.Confirm) StartBout();
                     else if (gi.Back) { ToTitle(); AudioHub.I.Play(Sfx.Back); }
+                    else if (gi.Skip) LadderWorkshop();
+                    break;
+                case Mode.Workshop:
+                    if (!WorkshopScreen.I.Tick(gi)) break;
+                    WorkshopScreen.I.Close();
+                    if (workshopFromTitle) ToTitle();
+                    else ToLadder();
                     break;
                 case Mode.Bout:
                 case Mode.Gym:
@@ -292,6 +349,7 @@ namespace Pugiloid
                         else if (gi.Confirm) Choose(Menu);
                     }
                     else if (gi.Pause && Match.I.Phase != Match.Ph.Result) { SetPaused(true); AudioHub.I.Play(Sfx.Select); }
+                    if (State == Mode.Bout && !paid && OnRecord && Match.I.Phase == Match.Ph.Result && Match.I.Won) AwardParts();
                     break;
                 case Mode.Retry:
                     MenuNav(gi);
@@ -361,9 +419,10 @@ namespace Pugiloid
             switch (State)
             {
                 case Mode.Title:
-                    if (item.StartsWith("NEW")) { Current = 0; ToLadder(); }
-                    else if (item.StartsWith("CONTINUE")) { Current = Reached; ToLadder(); }
+                    if (item.StartsWith("NEW")) { Current = 0; fromTheTop = true; ToLadder(); }
+                    else if (item.StartsWith("CONTINUE")) { Current = Career.NextFrom(0); fromTheTop = false; ToLadder(); }
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
+                    else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else if (item.StartsWith("GYM")) ToGym();
                     else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
                     else if (item.StartsWith("SOUND")) { AudioHub.I.ToggleMute(); BuildMenu(); }
@@ -377,6 +436,7 @@ namespace Pugiloid
                     break;
                 case Mode.Retry:
                     if (item.StartsWith("REMATCH")) StartBout();
+                    else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();
                     break;
             }
@@ -385,6 +445,13 @@ namespace Pugiloid
         public void LadderClick()
         {
             if (State == Mode.Ladder && ModeTime > 0.3f) StartBout();
+        }
+
+        public void LadderWorkshop()
+        {
+            if (State != Mode.Ladder || ModeTime < 0.3f) return;
+            AudioHub.I.Play(Sfx.Select);
+            ToWorkshop();
         }
 
         // ---------------------------------------------------------------- self-test (-shots DIR)
@@ -456,7 +523,7 @@ namespace Pugiloid
             yield return Shot("11-after-bout");
 
             // A later opponent: the plated heavyweight, then let it knock the pilot down.
-            Current = 4;
+            Current = Roster.IndexOf("BULWARK");
             PlayerRig.I.Bot.Aggression = 1f;
             StartBout();
             PlayerRig.I.PowerScale = 1f;
@@ -473,7 +540,7 @@ namespace Pugiloid
             yield return Shot("14-pause");
             SetPaused(false);
 
-            Current = 5;
+            Current = Roster.IndexOf("SOVEREIGN");
             PlayerRig.I.Bot.Passive = false;
             StartBout();
             yield return WaitFor(() => Match.I.Phase == Match.Ph.Fight, 15f);
@@ -573,8 +640,8 @@ namespace Pugiloid
                 var moves = new System.Collections.Generic.List<string>();
                 for (int k = 0; k < kindName.Length; k++)
                 {
-                    if (def.Weights[k] <= 0f) continue;
                     var kind = (AttackKind)k;
+                    if (!op.Moves.Uses(kind)) continue;
                     Attack a = op.Sample(kind, kind == AttackKind.Jab ? 0 : 1);
                     moves.Add(kindName[k]);
                     op.Pose(Opponent.St.Windup, a, 0.85f);
@@ -583,10 +650,17 @@ namespace Pugiloid
                     yield return Snap(kindName[k] + "-strike", 0f, 0.25f);
                     yield return Snap(kindName[k] + "-strike-side", 90f, 0.05f, 1.4f);
                 }
-                if (def.Special == Special.Vent)
+                // Its special (RSB-T37): the tell from the front and the side, then the punch.
+                Attack big = op.SampleSpecial();
+                op.Pose(Opponent.St.Windup, big, 0.9f);
+                yield return Snap("special-tell");
+                yield return Snap("special-tell-side", 90f, 0.05f, 0.6f);
+                op.Pose(Opponent.St.Strike, big, 0.75f);
+                yield return Snap("special-strike", 0f, 0.25f);
+                if (op.Moves.Quirk.Does == Effect.Vent || op.Moves.Quirk.Does == Effect.Pose)
                 {
                     op.Pose(Opponent.St.Taunt, default, 0.6f);
-                    yield return Snap("vent");
+                    yield return Snap(op.Moves.Quirk.Tell.ToLowerInvariant().Replace(' ', '-'));
                 }
                 op.Pose(Opponent.St.Stagger, default, 0.2f);
                 yield return Snap("rocked");
@@ -597,7 +671,7 @@ namespace Pugiloid
                 yield return Snap("knocked-down", 25f, 2.2f);
 
                 File.WriteAllText(Path.Combine(dir, "info.txt"),
-                    def.Name + "\n" + def.Tagline + "\n" + (def.Special == Special.None ? "" : def.Special.ToString().ToUpperInvariant()) +
+                    def.Name + "\n" + def.Tagline + "\n" + op.Moves.Special.Name +
                     "\n" + string.Join(", ", moves).ToUpperInvariant() + "\n" + def.Tip + "\n");
                 Debug.Log("[Pugiloid] gallery " + def.Name + ": " + n + " pictures");
                 op.Hide();

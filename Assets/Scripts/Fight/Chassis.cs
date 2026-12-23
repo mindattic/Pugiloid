@@ -3,7 +3,7 @@ using M = Pugiloid.MetalBuilder;
 
 namespace Pugiloid
 {
-    public enum Head { Contender, Furnace, Blade, Racer, Siege, Crown }
+    public enum Head { Contender, Furnace, Blade, Racer, Siege, Crown, Horned, Raptor, Fork, Cowl }
 
     /// <summary>How one machine is built: its proportions and the paint on it.</summary>
     public sealed class Build
@@ -12,7 +12,7 @@ namespace Pugiloid
         public float Thigh = 0.42f, Shin = 0.42f, Reach = 0.33f;    // lengths in metres; Reach is each half of the arm
         public Head Head;
         public Color32 Armour = M.Plate, Trim = M.Chrome, Under = M.Frame;
-        public int Pauldron;                                        // 0 cap, 1 slab, 2 swept blade, 3 ringed, 4 tiered
+        public int Pauldron;                                        // 0 cap, 1 slab, 2 swept blade, 3 ringed, 4 tiered, 5 yoke, 6 wings, 7 discs, 8 mantle
     }
 
     /// <summary>
@@ -132,6 +132,47 @@ namespace Pugiloid
                     }
                     m.At(0.045f * k, 0.1f, 0f);
                     m.Cut(b.Trim, 0.045f, 0.18f, 0f, -0.1f, -0.05f, -0.03f, 0.04f, 0.15f, 0.15f, 0.1f, -0.02f, 0.04f, -0.07f);
+                    break;
+                case 5:   // an ox yoke: a great dome with a ridge and two spikes (RSB-T38)
+                    m.Loft(b.Armour, 10, 2.6f, R(-0.11f, 0.095f * k, 0.12f * k, 0f, 0.03f), R(-0.01f, 0.135f * k, 0.15f * k), R(0.08f, 0.115f * k, 0.12f * k), R(0.13f, 0.055f * k, 0.06f * k));
+                    m.Loft(b.Trim, 10, 2.6f, R(-0.125f, 0.095f * k, 0.12f * k, 0f, 0.034f), R(-0.09f, 0.112f * k, 0.138f * k, 0f, 0.028f));
+                    foreach (float z in new[] { -0.055f, 0.055f })
+                    {
+                        m.At(0f, 0f, 0f);
+                        m.Rod(b.Trim, V(0.075f * k, 0.075f * k, z * k), V(0.14f * k, 0.15f * k, z * 1.25f * k), 0.04f * k, 0.03f * k, 8);
+                        m.Rod(M.Chrome, V(0.138f * k, 0.147f * k, z * 1.25f * k), V(0.165f * k, 0.235f * k, z * 1.45f * k), 0.028f * k, 0.004f, 8);
+                    }
+                    break;
+                case 6:   // folded wings: three long feathers standing up off the shoulder, raked back
+                    m.Loft(b.Armour, 8, 2.4f, R(-0.09f, 0.065f * k, 0.09f * k, 0f, 0.025f), R(0f, 0.09f * k, 0.105f * k), R(0.075f, 0.05f * k, 0.06f * k));
+                    for (int i = 2; i >= 0; i--)
+                    {
+                        float g = 1f - i * 0.2f;
+                        m.At(0.02f + i * 0.036f, 0.03f - i * 0.012f, -0.035f + i * 0.06f, 24f + i * 11f, 12f, 6f - i * 13f);
+                        m.Cut(i == 1 ? b.Trim : b.Armour, 0.022f, 0.16f, 0f, -0.045f, -0.02f, 0.055f, -0.02f, 0.085f, 0.15f * g, 0.075f, 0.42f * g, -0.01f, 0.24f * g);
+                    }
+                    m.At(0.02f, 0.03f, -0.062f, 24f, 12f, 6f);
+                    m.Cut(M.Glow, 0.01f, 0.2f, 0f, 0.012f, 0.05f, 0.03f, 0.05f, 0.05f, 0.25f, 0.042f, 0.25f);
+                    break;
+                case 7:   // three weights on a post, with light between them
+                    m.At(0.02f * k, 0f, 0f, 0f, 0f, -8f);
+                    m.Rod(M.Steel, V(0f, -0.1f, 0f), V(0f, 0.15f, 0f), 0.05f * k, 0.035f * k, 10);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float y = -0.075f + i * 0.082f, r = (0.15f - i * 0.026f) * k;
+                        m.Rod(i == 1 ? b.Trim : b.Armour, V(0f, y - 0.026f, 0f), V(0f, y + 0.026f, 0f), r, r * 0.88f, 14);
+                        if (i < 2) m.Rod(M.Glow, V(0f, y + 0.024f, 0f), V(0f, y + 0.058f, 0f), r * 0.62f, r * 0.62f, 14);
+                    }
+                    break;
+                case 8:   // a mantle: long plates hung down over the arm like a cloak
+                    m.Loft(b.Armour, 8, 2.6f, R(-0.07f, 0.09f * k, 0.115f * k, 0f, 0.02f), R(0.015f, 0.105f * k, 0.12f * k), R(0.085f, 0.04f * k, 0.055f * k));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float yaw = -34f - i * 52f, drop = i == 1 ? 0.4f : 0.32f;
+                        Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+                        m.At(turn * V(0f, 0.03f, -0.115f * k) + V(0.02f, 0f, 0f), turn * Quaternion.Euler(-9f, 0f, 0f));
+                        m.Cut(i == 1 ? b.Trim : b.Armour, 0.026f, 0.16f, 2f, -0.06f * k, 0.03f, 0.06f * k, 0.03f, 0.078f * k, -drop * 0.35f, 0.02f * k, -drop, -0.05f * k, -drop * 0.6f);
+                    }
                     break;
                 default:  // a smooth cap with a cut-back rim
                     m.Loft(b.Armour, 10, 2.5f, R(-0.1f, 0.085f * k, 0.105f * k, 0f, 0.025f), R(-0.02f, 0.115f * k, 0.13f * k), R(0.06f, 0.1f * k, 0.11f * k), R(0.11f, 0.045f * k, 0.055f * k));
@@ -344,6 +385,68 @@ namespace Pugiloid
                     m.CutPair(M.Glow, 0.022f, 0.2f, 2f, 0.022f, -0.012f, 0.03f, 0.022f, 0.08f, 0.028f, 0.076f, -0.006f);
                     m.CutPair(M.Steel, 0.03f, 0.2f, 2f, 0.012f, -0.04f, 0.09f, -0.03f, 0.07f, -0.11f, 0.012f, -0.125f);
                     foreach (float s in new[] { -1f, 1f }) m.At(0f, 0f, 0f).Rod(b.Trim, V(s * 0.1f, 0.01f, 0.01f), V(s * 0.15f, 0.01f, 0.01f), 0.06f, 0.05f, 8);
+                    break;
+                case Head.Horned:   // a long bull's mask under a pair of horns (RSB-T38)
+                    m.Loft(b.Under, 12, 2.6f, R(-0.13f, 0.055f, 0.07f, -0.07f), R(-0.05f, 0.09f, 0.115f, -0.03f), R(0.05f, 0.115f, 0.12f), R(0.11f, 0.08f, 0.09f, 0.01f));
+                    m.At(0f, 0f, -0.115f, 6f);
+                    m.Cut(b.Armour, 0.06f, 0.2f, 3.5f, -0.062f, 0.105f, 0.062f, 0.105f, 0.045f, 0.01f, 0.062f, -0.1f, 0.04f, -0.175f, -0.04f, -0.175f, -0.062f, -0.1f, -0.045f, 0.01f);
+                    m.CutPair(b.Armour, 0.07f, 0.2f, 3f, 0.05f, 0.11f, 0.125f, 0.085f, 0.135f, 0.045f, 0.052f, 0.02f);
+                    m.CutPair(b.Trim, 0.04f, 0.2f, 3f, 0.075f, -0.03f, 0.125f, -0.005f, 0.115f, -0.08f, 0.07f, -0.13f);
+                    m.At(0f, 0f, -0.12f, 6f);
+                    m.CutPair(M.Glow, 0.03f, 0.15f, 3f, 0.05f, 0.0f, 0.118f, 0.036f, 0.112f, 0.008f, 0.06f, -0.022f);
+                    m.At(0f, 0f, -0.178f, 6f);
+                    m.CutPair(M.Glow, 0.012f, 0.2f, 0f, 0.012f, -0.125f, 0.034f, -0.112f, 0.034f, -0.13f, 0.018f, -0.148f);
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        m.Mirror(s).At(0f, 0f, 0f);
+                        m.Rod(M.Steel, V(0.07f, 0.08f, 0.01f), V(0.135f, 0.09f, 0.01f), 0.05f, 0.05f, 10);
+                        m.Rod(b.Trim, V(0.13f, 0.09f, 0.01f), V(0.215f, 0.1f, -0.015f), 0.044f, 0.036f, 10);
+                        m.Rod(b.Trim, V(0.21f, 0.098f, -0.013f), V(0.27f, 0.16f, -0.06f), 0.036f, 0.026f, 10);
+                        m.Rod(M.Chrome, V(0.268f, 0.156f, -0.058f), V(0.272f, 0.27f, -0.115f), 0.026f, 0.003f, 10);
+                    }
+                    break;
+                case Head.Raptor:   // a bird of prey: a hooked beak under a flared brow, feathers swept behind
+                    m.Loft(b.Under, 12, 2.3f, R(-0.14f, 0.045f, 0.055f, -0.02f), R(-0.06f, 0.075f, 0.095f), R(0.03f, 0.09f, 0.115f, 0.01f), R(0.1f, 0.065f, 0.09f, 0.03f), R(0.13f, 0.025f, 0.04f, 0.04f));
+                    m.At(0f, 0.005f, -0.1f, 90f);   // the beak: a loft run forward (-Z) and down to a hook; a section's depth is its height
+                    m.Loft(b.Trim, 8, 2.2f, R(-0.02f, 0.052f, 0.06f, 0.01f), R(-0.07f, 0.04f, 0.052f, 0.022f), R(-0.12f, 0.022f, 0.036f, 0.045f), R(-0.145f, 0.006f, 0.014f, 0.085f));
+                    m.At(0f, 0.02f, -0.095f, -8f);
+                    m.CutPair(b.Armour, 0.06f, 0.2f, 5f, 0.004f, 0.045f, 0.004f, 0.12f, 0.05f, 0.13f, 0.15f, 0.15f, 0.108f, 0.07f, 0.05f, 0.03f);
+                    m.CutPair(b.Armour, 0.045f, 0.2f, 5f, 0.055f, -0.02f, 0.1f, 0.005f, 0.108f, -0.06f, 0.06f, -0.15f, 0.035f, -0.11f);
+                    m.At(0f, 0.02f, -0.115f, -4f);
+                    m.CutPair(M.Glow, 0.02f, 0.18f, 5f, 0.05f, 0.004f, 0.06f, 0.03f, 0.112f, 0.056f, 0.1f, 0.012f, 0.066f, -0.008f);
+                    foreach (float s in new[] { -1f, 1f })
+                        for (int i = 0; i < 2; i++)
+                        {
+                            m.Mirror(s).At(0.055f + i * 0.03f, 0.075f - i * 0.055f, 0.05f, 0f, 70f, 6f + i * 16f);
+                            m.Cut(i == 0 ? b.Trim : b.Armour, 0.022f, 0.18f, 0f, 0.06f, 0f, 0.02f, 0.05f, -0.23f, 0.12f - i * 0.05f, -0.06f, -0.01f);
+                        }
+                    break;
+                case Head.Fork:   // a tuning fork: a smooth wedge of a mask between two upright tines, four beats of light for eyes
+                    m.Loft(b.Under, 10, 2.8f, R(-0.15f, 0.045f, 0.055f, -0.03f), R(-0.06f, 0.082f, 0.1f, -0.01f), R(0.04f, 0.088f, 0.11f), R(0.1f, 0.066f, 0.085f, 0.01f), R(0.12f, 0.04f, 0.055f, 0.015f));
+                    m.At(0f, 0f, -0.095f, -3f);
+                    m.CutPair(b.Armour, 0.055f, 0.16f, 5f, 0.003f, -0.16f, 0.003f, 0.002f, 0.092f, 0.002f, 0.096f, -0.05f, 0.05f, -0.14f);
+                    m.At(0f, 0f, -0.09f, -14f);
+                    m.CutPair(b.Armour, 0.06f, 0.16f, 5f, 0.003f, 0.05f, 0.003f, 0.12f, 0.055f, 0.112f, 0.092f, 0.05f);
+                    m.At(0f, 0.026f, -0.112f, -5f);
+                    m.CutPair(M.Glow, 0.02f, 0.12f, 5f, 0.006f, -0.013f, 0.006f, 0.013f, 0.04f, 0.015f, 0.044f, -0.013f);
+                    m.CutPair(M.Glow, 0.02f, 0.12f, 5f, 0.05f, -0.013f, 0.047f, 0.015f, 0.084f, 0.017f, 0.09f, -0.013f);
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        m.Mirror(s).At(0f, 0f, 0f);
+                        m.Loft(b.Trim, 8, 4f, R(-0.075f, 0.018f, 0.03f, 0.01f, 0.1f), R(-0.02f, 0.026f, 0.05f, 0.01f, 0.114f), R(0.09f, 0.025f, 0.046f, 0.02f, 0.126f), R(0.225f, 0.024f, 0.04f, 0.05f, 0.13f), R(0.24f, 0.016f, 0.03f, 0.054f, 0.13f));
+                        m.At(0.127f, 0.14f, -0.013f, 12f);
+                        m.Cut(M.Glow, 0.014f, 0.2f, 0f, -0.007f, -0.06f, 0.007f, -0.06f, 0.007f, 0.065f, -0.007f, 0.065f);
+                    }
+                    break;
+                case Head.Cowl:   // a hood drawn forward over a face that's only two slits
+                    m.Loft(M.Frame, 10, 2.2f, R(-0.16f, 0.04f, 0.05f, -0.03f), R(-0.06f, 0.07f, 0.085f, -0.02f), R(0.05f, 0.075f, 0.085f, -0.01f), R(0.12f, 0.04f, 0.05f));
+                    m.Loft(b.Armour, 10, 2.2f, R(-0.14f, 0.08f, 0.06f, 0.06f), R(-0.04f, 0.122f, 0.095f, 0.045f), R(0.07f, 0.118f, 0.1f, 0.04f), R(0.16f, 0.07f, 0.08f, 0.05f), R(0.215f, 0.02f, 0.05f, 0.09f));
+                    m.At(0f, 0f, -0.115f, -9f);
+                    m.CutPair(b.Armour, 0.055f, 0.14f, 6f, 0f, 0.225f, 0f, 0.105f, 0.062f, 0.045f, 0.128f, 0.03f, 0.108f, 0.125f, 0.05f, 0.19f);
+                    m.At(0f, 0f, -0.1f, 3f);
+                    m.CutPair(b.Trim, 0.05f, 0.16f, 6f, 0.062f, 0.04f, 0.072f, -0.04f, 0.03f, -0.17f, 0.085f, -0.15f, 0.132f, -0.02f, 0.128f, 0.028f);
+                    m.At(0f, 0f, -0.098f);
+                    m.CutPair(M.Glow, 0.016f, 0.16f, 5f, 0.012f, -0.012f, 0.056f, 0.022f, 0.06f, 0.004f, 0.022f, -0.028f);
                     break;
                 default:   // Crown: a mask under a rank of blades
                     m.Loft(b.Under, 12, 2.4f, R(-0.16f, 0.04f, 0.05f, -0.04f), R(-0.07f, 0.082f, 0.1f, -0.015f), R(0.04f, 0.095f, 0.115f), R(0.12f, 0.07f, 0.09f), R(0.15f, 0.03f, 0.04f));

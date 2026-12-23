@@ -37,6 +37,9 @@ namespace Pugiloid
             return p;
         }
 
+        /// <summary>Swaps the piece for another shape (RSB-T35).</summary>
+        public void Show(MetalBuilder shape) => GetComponent<MeshFilter>().sharedMesh = MeshOf(shape);
+
         // The shapes belong to the roster and never change, so each is turned into a mesh once.
         static Mesh MeshOf(MetalBuilder b)
         {

@@ -1,4 +1,4 @@
-# Boxer sheets (RSB-T13): one picture per boxer of how it looks and every move it makes, plus a line-up of all six.
+# Boxer sheets (RSB-T13): one picture per boxer of how it looks and every move it makes, plus a line-up of all ten.
 #
 #   .\tools\boxer-sheets.ps1              runs the built game with -gallery, then lays the pictures out
 #   .\tools\boxer-sheets.ps1 -Raw DIR     lays out pictures a -gallery run already saved to DIR

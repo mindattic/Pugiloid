@@ -283,17 +283,20 @@ namespace Pugiloid
             Opponent.I.Active = false;
             Opponent.I.Neutral();
             PlayerRig.I.Controls = false;
-            if (!Demo) Hud.Banner("END OF ROUND " + Round, Round < Rounds ? CornerAdvice(PlayerRig.I) : "", 2.6f);
+            if (!Demo) Hud.Banner("END OF ROUND " + Round, Round < Rounds ? CornerAdvice(PlayerRig.I, Opponent.I) : "", 2.6f);
             Set(Ph.RoundEnd);
         }
 
         /// <summary>The corner's one thing to fix, from how the bout has gone so far.</summary>
-        static string CornerAdvice(PlayerRig pl)
+        static string CornerAdvice(PlayerRig pl, Opponent op)
         {
+            // Its special is what hurts most, so that comes first; then, if nothing's badly wrong, what gives it away (RSB-T37).
+            if (op.SpecialCaught > op.SpecialAnswered) return op.Moves.Special.Name + ". " + op.Moves.Special.Advice;
             if (pl.Thrown < 8) return "Let your hands go";
             if (pl.AverageBalance < 0.65f) return "You're doubling up one side. Left, right, left";
             if (pl.TakenHits > pl.Blocks + pl.Evades) return "Watch which way the fist winds up, then move";
             if (pl.Landed < pl.Thrown * 0.4f) return "Stop hitting its guard. Block, then hit the gap it leaves";
+            if (Match.I.Round == 1) return op.Moves.Quirk.Advice;
             if (pl.BestCombo < 4) return "Hit the gap, then look for the next one";
             return "Good feet. Keep cycling your hands";
         }

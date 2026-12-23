@@ -20,10 +20,14 @@ namespace Pugiloid
         int next;
         float pivotLeft, shaken;
 
+        /// <summary>What the robot's parts give its feet (RSB-T34), 1 = stock: how far out they can swing, and how fast they plant.</summary>
+        public float Forgiveness { get; set; } = 1f;
+        public float Quickness { get; set; } = 1f;
+
         /// <summary>The average of the last four turns: -1 all to the left .. 0 centred .. +1 all to the right.</summary>
         public float Average { get; private set; }
         /// <summary>1 perfectly balanced .. 0 no base at all.</summary>
-        public float Balance => Mathf.Clamp01(1f - Mathf.Max(0f, Mathf.Abs(Average) - Slack) / Span) * (1f - shaken);
+        public float Balance => Mathf.Clamp01(1f - Mathf.Max(0f, Mathf.Abs(Average) - Slack * Forgiveness) / (Span * Forgiveness)) * (1f - shaken);
         /// <summary>The last turn is finished and the next punch has something to push from.</summary>
         public bool Planted => pivotLeft <= 0f;
         /// <summary>How far each foot is turned, for the HUD: -1 left .. +1 right.</summary>
@@ -48,7 +52,7 @@ namespace Pugiloid
             float turn = TurnOf(side, t);
             turns[next] = turn;
             next = (next + 1) % Window;
-            pivotLeft = 0.12f + 0.1f * Mathf.Abs(turn);
+            pivotLeft = (0.12f + 0.1f * Mathf.Abs(turn)) / Quickness;
             // The punching side's foot does the pivoting; the other gives a little.
             yawTarget[side] = turn;
             yawTarget[1 - side] = turn * 0.25f;
@@ -80,7 +84,7 @@ namespace Pugiloid
         }
 
         /// <summary>Knocks the base about: a hit taken, or punches hammered faster than the feet can follow.</summary>
-        public void Shake(float amount) => shaken = Mathf.Min(0.6f, shaken + amount);
+        public void Shake(float amount) => shaken = Mathf.Min(0.6f, shaken + amount / Forgiveness);
 
         /// <summary>Between punches the feet settle back to centre, quicker when stepping.</summary>
         public void Tick(float dt, bool stepping)

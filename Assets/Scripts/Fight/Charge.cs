@@ -13,18 +13,28 @@ namespace Pugiloid
         const float Rest = 0.55f, Recharge = 20f, Guarding = 11f, Busy = 3f;     // a second
 
         public float Level { get; private set; } = Max;
-        public float Fraction => Level / Max;
+        /// <summary>How much this battery holds: Max, unless its robot's parts say otherwise (RSB-T34).</summary>
+        public float Top { get; private set; } = Max;
+        public float Fraction => Level / Top;
         public bool Low => Level < LowAt;
-        float idle;
+        float idle, thrift = 1f;           // thrift: how fast it fills, and how far a punch's cost goes
 
         public static float CostOf(AttackKind k) => k == AttackKind.Jab ? 8f : k == AttackKind.Upper ? 14f : k == AttackKind.Hook ? 13f : 12f;
 
         public static float CostOf(int side, PunchType t) =>
             t == PunchType.Straight ? (side == 0 ? 8f : 12f) : t == PunchType.Hook ? 13f : 14f;
 
+        /// <summary>Fits a robot's battery, 1 = a stock one. All of the difference is in its size, half in filling it and half in what a punch costs.</summary>
+        public void Fit(float charge)
+        {
+            Top = Max * charge;
+            thrift = 0.5f + 0.5f * charge;
+            Level = Mathf.Min(Level, Top);
+        }
+
         public void Reset()
         {
-            Level = Max;
+            Level = Top;
             idle = Rest;
         }
 
@@ -34,20 +44,20 @@ namespace Pugiloid
         /// </summary>
         public float Spend(float cost, float balance = 1f)
         {
-            cost *= 1.6f - 0.6f * Mathf.Clamp01(balance);
+            cost *= (1.6f - 0.6f * Mathf.Clamp01(balance)) / thrift;
             float behind = Level >= cost ? 1f : Mathf.Lerp(0.35f, 1f, Level / cost);
             Level = Mathf.Max(0f, Level - cost);
             idle = 0f;
             return behind;
         }
 
-        public void Gain(float amount) => Level = Mathf.Min(Max, Level + amount);
+        public void Gain(float amount) => Level = Mathf.Min(Top, Level + amount);
         public void Drain(float amount) => Level = Mathf.Max(0f, Level - amount);
 
         public void Tick(float dt, bool guarding)
         {
             idle += dt;
-            Gain(dt * (idle < Rest ? Busy : guarding ? Guarding : Recharge));
+            Gain(dt * thrift * (idle < Rest ? Busy : guarding ? Guarding : Recharge));
         }
 
         // What each side of an exchange is worth.

@@ -5,7 +5,7 @@
 <!-- /mindattic:showcase -->
 
 An original first-person robot-boxing game made in Unity 7. The red-on-black look is a nod to the Virtual Boy; everything else is its own. You pilot a boxing machine by remote,
-and its two gauntlets sit in front of you, each worked by its own keys. Across the ring stand six
+and its two gauntlets sit in front of you, each worked by its own keys. Across the ring stand ten
 purpose-built fighters: athletic, angular machines in sculpted armour, with lit visors and glowing cores.
 They step, turn their shoulders into punches and drive in behind them. Each is made of separate parts that fly in
 and lock together at the bell, collapse into a heap at a knockdown, pull back together if the robot beats the count,
@@ -187,24 +187,95 @@ A blocked punch still does a little damage to you (12%).
 - Three knockdowns end the bout as a T.K.O. If both fighters are standing at the last bell,
   the judges score damage dealt plus 20 points per knockdown.
 
+### Specials and quirks
+
+Every fighter boxes its own way: the punches it strings together, its rhythm, its range, and what it does when it's hit, blocked or
+keeps seeing the same punch. Each one also has two things of its own:
+
+- **A special.** Its name comes up under the clock, with a bar running down to the punch, while the robot holds a pose it uses for nothing
+  else. It has **one right answer**: everything else gets hit, hard. Answer it and you get the longest opening that fighter ever gives.
+  It costs the robot extra charge, and it can't come more than about once in ten seconds. The first four fighters show you the
+  answer from the start; the others only once their special has caught you.
+- **A quirk.** A habit it can't help, which you can learn and use. The ladder doesn't tell you what it is until you've won. Your
+  corner might, after the first round.
+
+A robot winding up a special is braced: punching it doesn't stop it, unless that is the right answer.
+
 ### The circuit
 
-There are six opponents, and each one teaches something the next one relies on:
+There are ten opponents, and each one teaches something the next one relies on:
 
-1. **Rivet**, a gym-built sparring frame with an open headguard and a round core. It only jabs and body blows,
-   and changes its guard slowly.
-2. **Furnace**, a broad brawler with a glowing grille. It throws heavy hooks and keeps its guard low.
-   Every so often it vents its core: steam pours out and its guard drops.
-3. **Stiletto**, tall, narrow and bright, with a raked crest. It has fast long jabs and uppercuts, and sways away
-   from about one punch in five.
-4. **Cyclone**, a rounded racing shell with turbines in its shoulders. Its fists never stop circling, it throws
-   three-punch combinations, and some of its wind-ups are feints.
-5. **Bulwark**, a siege-plated super heavyweight. Its face plate stops every high punch until body blows crack it off.
-6. **Sovereign**, the reigning champion, with tiered shoulders and three blades on its helmet. It feints, slips, aims
-   at the side your guard doesn't cover, and punishes blocked punches with a fast counter.
+1. **Rivet**, a gym-built sparring frame with an open headguard and a round core. Jab, jab, body blow, in that order, for ever; its
+   gloves knock together before the body blow. *Drop Hammer:* a fist straight up over its head. Lean aside.
+2. **Auroch**, a hunched, horned bruiser. It swings hooks in pairs, mostly from its right. Three punches to its head in a row and it
+   sees red: no guard, wild swings, longer openings. *Stampede:* it lowers its horns and stamps twice. Step off its line.
+3. **Furnace**, a broad brawler with a glowing grille that hooks to the head and body up close. Every seventh punch overheats it and
+   it has to stop and vent. *Backdraft:* it breathes in with its fists at its hips. Block low with both hands.
+4. **Kestrel**, a small, winged flyer with a hooked beak. It darts in with straights and flies back out of reach. Every second hit it
+   lands, it stops to show off. *Stoop:* arms spread, up on its toes, then a dive. Duck.
+5. **Stiletto**, tall, narrow and still, with a raked crest. Fast long straights, and an uppercut if you duck. When it sways off a
+   punch it always jabs straight back. *Thread the Needle:* one fist drawn right back. Lean away from that fist.
+6. **Cadence**, a clockwork fighter with a tuning fork for a helmet and weights on its shoulders. Three-punch phrases, dead on the
+   beat. A perfect block knocks it out of time. *Downbeat:* four clicks, its fists climbing. Both hands high on the last.
+7. **Cyclone**, a rounded racing shell with turbines in its shoulders. Bursts of three with feints in them, then a breather. Make it
+   miss twice running and it goes dizzy. *Twister:* its fists whirl, then four hooks. Duck and stay down.
+8. **Bulwark**, a siege-plated super heavyweight that throws one heavy blow at a time. Its face plate stops every high punch until body blows
+   crack it off; after that, two clean shots to the head make it cover its face and bare its ribs. *Portcullis:* both arms up.
+   Uppercut the body before they come down.
+9. **Vesper**, a dark, hooded counter-puncher in a mantle of plates. It waits, then swings at the side you last punched from; its
+   head turns that way first. *Lights Out:* its lights go dark and its hands drop. It's bait. Don't punch.
+10. **Sovereign**, the reigning champion, with tiered shoulders and three blades on its helmet. It feints, slips, aims at the side your
+    guard doesn't cover, and answers with whatever punch you just landed. *Royal Decree:* fists crossed over its brow. It breaks a
+    guard that's waiting, so raise both hands at the last moment.
 
-Progress (how far you've reached), your win-loss record and your best winning time against each
+Progress (who you've beaten), your win-loss record and your best winning time against each
 opponent are saved between sessions.
+
+## The workshop: build your own robot
+
+Your machine starts as **ARC-9**, built from Rivet's parts. Beat a fighter on the circuit and you win some of its parts:
+three the first time, one for each rematch, never one you already have. A left and right pair counts as one part. Rivet has
+nothing to give, as you own its parts already. If you'd beaten fighters before there were parts to win, theirs are waiting for you.
+
+Open the **WORKSHOP** from the title, from the ladder (Tab / Select) or after a loss. Pick a slot, go through whose part could fill it
+and watch the robot and its stats change, then fit it. Locked parts can be tried on for a look, and say whom to beat. You can also
+randomise from the parts you own, put back stock, fit left and right separately, and rename the robot. It saves as you go.
+
+| | Keyboard and mouse | Pad |
+| --- | --- | --- |
+| Choose a slot | up / down, W / S, click, wheel | D-pad or left stick |
+| Try the next part | left / right, A / D, point at it | left / right, L1 / R1 |
+| Fit it | Enter, click | X (Cross) |
+| Put it down, then leave | Esc | Circle |
+| Turn the robot | Q / E, drag | right stick |
+| Both sides at once, or one | Tab | Select |
+
+Stats are against an all-Rivet robot at 100, and the parts add up to between 75 and 135:
+
+- **Power**: how hard you punch. Mostly fists and upper arms.
+- **Speed**: how fast your hands go out and back, your feet plant and you walk. Mostly arms, some legs.
+- **Armour**: how much of a hit gets through. Head, shoulders and torso.
+- **Charge**: a bigger battery that fills faster, and cheaper punches. Mostly the torso.
+- **Balance**: how far your feet can swing before it costs you. Legs, pelvis and lower torso.
+- The head and neck also set how fast you clear when you're **punch drunk**.
+
+A whole robot of one fighter's parts comes to:
+
+| Parts | Power | Speed | Armour | Charge | Balance | Head clears |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rivet | 100 | 100 | 100 | 100 | 100 | 100 |
+| Auroch | 122 | 81 | 108 | 88 | 112 | 84 |
+| Furnace | 120 | 85 | 110 | 86 | 102 | 88 |
+| Kestrel | 86 | 122 | 76 | 118 | 104 | 116 |
+| Stiletto | 88 | 126 | 80 | 115 | 96 | 110 |
+| Cadence | 94 | 98 | 95 | 112 | 108 | 106 |
+| Cyclone | 84 | 119 | 87 | 124 | 91 | 120 |
+| Bulwark | 126 | 75 | 128 | 75 | 112 | 80 |
+| Vesper | 105 | 102 | 89 | 114 | 94 | 112 |
+| Sovereign | 108 | 105 | 112 | 80 | 105 | 114 |
+
+The fists and forearms you fit are the ones you see in front of you. Your robot goes into the circuit, the gym and `-robot` bouts;
+only your own circuit bouts win parts or go on your record.
 
 ## Build and run
 
@@ -212,13 +283,15 @@ opponent are saved between sessions.
   (`7000.0.0b1`) in batch mode. `.\build.ps1 -Target Setup` only sets the project up.
 - `run.bat` / `run.ps1` is the standard menu: 1) Release deploys the build to
   `R:\Apps\Pugiloid`, 2) Run starts the deployed copy.
-- `Pugiloid.exe -autoplay` lets the built-in pilot bot fight the circuit.
+- `Pugiloid.exe -autoplay` lets the built-in pilot bot fight the circuit. Its bouts win no parts and stay off the record.
 - `Pugiloid.exe -robot <file.json>` fights a robot saved in Robot Studio: one bout, off the record.
+- `Pugiloid.exe -fight <name>` is one bout against that fighter (`-fight vesper`), off the record. Add `-autoplay` to watch the bot.
 - `Pugiloid.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
+- `Pugiloid.exe -workshop` opens the workshop with every part unlocked. Nothing done in that session is saved.
 - `.\tools\boxer-sheets.ps1` runs `Pugiloid.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
-  rocked, venting, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
-  with a line-up of all six in `0-lineup.png`.
+  its special, rocked, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
+  with a line-up of all ten in `0-lineup.png`.
 - `Pugiloid.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
   Bulwark and Sovereign and saves 18 screenshots to `<dir>`. Then the game quits. Each shot logs
   its mean red level, so a build that renders a black window fails visibly.
@@ -230,9 +303,9 @@ opponent are saved between sessions.
 | `Assets/Shaders/ServoShade.shader` | The arena's shader: vertex-colour shade snapped to the four reds |
 | `Assets/Shaders/ServoMetal.shader` | The armour's shader: lit flat facets, highlight, rim light, glow and a black outline round every plate |
 | `Assets/Scripts/Core` | Palette, mesh builder (flat-shaded solids plus edge lines), `MetalBuilder` (lofted bodies, bevelled plates, rods) and `MetalPart`, input, hit-stop and shake |
-| `Assets/Scripts/Fight` | Roster (the six fighters), Chassis (the shape of every body part), Rigging (joints and posing), Workshop (robots made of other robots' parts), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
+| `Assets/Scripts/Fight` | Roster (the ten fighters), Movesets (what each one throws, its special and its quirk, as data), Chassis (the shape of every body part), Rigging (joints and posing), Workshop (robots made of other robots' parts), PartStats (what parts are worth), Garage (your robot and the parts you've won), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
 | `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
-| `Assets/Scripts/UI` | The HUD and menus, the low-resolution pixel view |
+| `Assets/Scripts/UI` | The HUD and menus, the workshop screen, the low-resolution pixel view |
 | `Assets/Scripts/Flow/Game.cs` | Title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures |
 | `Assets/Boxers` | The boxer sheets (`tools/boxer-sheets.ps1`) |
 | `Assets/Editor/BuildScript.cs` | URP asset, material, scene, player settings, and the batch build |

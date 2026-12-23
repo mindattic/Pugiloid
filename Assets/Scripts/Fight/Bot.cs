@@ -13,7 +13,7 @@ namespace Pugiloid
         public bool Passive;
         public float Aggression = 1f;
 
-        enum Plan { None, GuardHigh, GuardLow, GuardBoth, Dodge, Duck }
+        enum Plan { None, GuardHigh, GuardLow, GuardBoth, Dodge, Duck, GuardBothLow, DodgeAway, Step, HitBody, Still }
 
         Plan plan;
         bool tracking, willDefend, dodged, tryCounter;
@@ -23,7 +23,7 @@ namespace Pugiloid
         // The fundamentals (jab, cross, under, left hook, right hook, jab, jab, right uppercut), then the one-two-three-two and
         // the uppercuts (Combos.Code).
         static readonly int[] Drill = { 0, 3, Combos.Under, 1, 4, 0, 0, 5, 0, 3, 1, 3, 2, 5, 2 };
-        float duckLeft;
+        float duckLeft, stepSide;
         int drill;
         int seenChain;
         bool misread;
@@ -62,6 +62,11 @@ namespace Pugiloid
                 react = Random.Range(0.14f, 0.3f);
                 plan = Choose(op.Current);
                 tryCounter = Random.value < 0.3f;
+                stepSide = Random.value < 0.5f ? -1f : 1f;
+                if (plan == Plan.Step) react = Random.Range(0.6f, 0.9f);       // feet take longer than hands
+                else if (plan == Plan.Still) react = 99f;
+                else if (plan == Plan.HitBody) react = Random.Range(0.5f, 0.62f);
+                else if (op.Current.Move != null && plan == Plan.Duck) react = 0.45f;   // and it stays down between the swings
             }
             if (!attacking) tracking = false;
             lastState = op.State;
@@ -75,7 +80,21 @@ namespace Pugiloid
                     case Plan.GuardHigh: if (a.Side == 0) p.GuardHigh0 = true; else p.GuardHigh1 = true; break;
                     case Plan.GuardLow: if (a.Side == 0) p.GuardLow0 = true; else p.GuardLow1 = true; break;
                     case Plan.GuardBoth: p.GuardHigh0 = p.GuardHigh1 = true; break;
+                    case Plan.GuardBothLow: p.GuardLow0 = p.GuardLow1 = true; break;
                     case Plan.Duck: p.Duck = true; break;
+                    case Plan.Step: p.Move = new Vector2(stepSide, -0.3f); break;
+                    case Plan.HitBody:
+                        if (!dodged && !rig.FistBusy(1)) { dodged = true; p.Press(1, PunchType.Upper); }
+                        break;
+                    case Plan.Still: break;
+                    case Plan.DodgeAway:
+                        // Out from the fist it's aiming: the other way from the side that's on.
+                        if (!dodged && op.TimeToImpact < 0.16f)
+                        {
+                            dodged = true;
+                            if (a.Side == 0) p.LeanRight = true; else p.LeanLeft = true;
+                        }
+                        break;
                     case Plan.Dodge:
                         if (!dodged && op.TimeToImpact < 0.15f)
                         {
@@ -91,6 +110,8 @@ namespace Pugiloid
             }
 
             if (Passive) return p;
+            // It has seen a special coming (RSB-T37): hands to itself until it's time to answer.
+            if (op.Special != null && willDefend) return p;
 
             // Footwork: step back in when it has drifted out of hook range.
             if (rig.Range > PlayerRig.LongRange - 0.1f) p.Move = new Vector2(0f, 1f);
@@ -167,6 +188,18 @@ namespace Pugiloid
         static Plan Choose(Attack a)
         {
             float r = Random.value;
+            switch (a.Right)
+            {
+                case Answer.BlockHigh:
+                case Answer.BlockLate: return Plan.GuardBoth;
+                case Answer.BlockLow: return Plan.GuardBothLow;
+                case Answer.Lean: return Plan.Dodge;
+                case Answer.LeanAway: return Plan.DodgeAway;
+                case Answer.Duck: return Plan.Duck;
+                case Answer.Step: return Plan.Step;
+                case Answer.HitBody: return Plan.HitBody;
+                case Answer.HoldStill: return Plan.Still;
+            }
             switch (a.Kind)
             {
                 case AttackKind.Jab: return r < 0.65f ? Plan.GuardHigh : Plan.Dodge;

@@ -13,6 +13,8 @@ namespace Pugiloid
         public int Side;            // 0 = comes from the screen-left fist, 1 = screen-right
         public float Windup, StrikeTime, Damage;
         public bool Feint;
+        public SpecialMove Move;    // set when it's the fighter's special (RSB-T37)
+        public Answer Right;        // the one defence that works against it; Any for an ordinary punch
     }
 
     /// <summary>
@@ -21,7 +23,8 @@ namespace Pugiloid
     /// solves the joints between them, and each part rides its joint. Because the parts are independent they can fly in one by one to
     /// assemble at the bell, slump into a heap at a knockdown and snap back together on the count, or burst apart on
     /// a knockout. The AI telegraphs every punch: the fist pulls back to a pose that says which punch is coming,
-    /// flickers bright and chirps.
+    /// flickers bright and chirps. What it throws, its special and its quirk come from its Moveset (RSB-T37); this class
+    /// only acts them out.
     /// </summary>
     public sealed class Opponent : MonoBehaviour
     {
@@ -37,6 +40,27 @@ namespace Pugiloid
         public Guard Guard { get; private set; } = Guard.High;
         public Attack Current { get; private set; }
         public bool PlateOn { get; private set; }
+        /// <summary>It came out with a face plate on, whether or not it still has it.</summary>
+        public bool Plated { get; private set; }
+        public Moveset Moves { get; private set; }
+        /// <summary>The special it's winding up or throwing, or null (RSB-T37).</summary>
+        public SpecialMove Special => State == St.Windup || State == St.Strike ? Current.Move : null;
+        /// <summary>How much of that wind-up is left (1..0).</summary>
+        public float SpecialLeft => Special == null || State != St.Windup ? 0f : Mathf.Clamp01(1f - StateTime / Current.Windup);
+        /// <summary>How often its special has caught the pilot this bout, and how often it's been answered.</summary>
+        public int SpecialCaught { get; private set; }
+        public int SpecialAnswered { get; private set; }
+        public bool Raging => rageLeft > 0f;
+        Mind mind;
+        Sequence seq;                      // the sequence it's in the middle of, and which punch of it
+        int seqStep, seqSide;
+        int hitsLeft;                      // of a special that swings more than once
+        bool clean;                        // nothing of that special has landed yet
+        int beatsHeard;
+        float rageLeft, tauntLen = 1.6f;
+        bool tauntSteam, tapped;
+        Effect pending;                    // its quirk has gone off, and it acts on it as soon as it's free to
+        float hop, rise;                   // how far a tell has carried it back, and up
         /// <summary>The AI only acts while the match says the bout is live.</summary>
         public bool Active { get; set; }
         /// <summary>The gym's robot (RSB-T19): a Dummy stands open and never swings, a Sparring one fights; neither wears down.</summary>
@@ -101,6 +125,7 @@ namespace Pugiloid
                 Chain = 0;
                 chins = 0;
             }
+            tapped = false;
             open = s;
             openLeft = openLen = seconds;
             comboLeft = 0;
@@ -118,8 +143,8 @@ namespace Pugiloid
 
         /// <summary>How much armour a punch's power wears off: set so a robot takes a few good combinations to put down.</summary>
         const float WearRate = 0.3f;
-        /// <summary>How close it likes to work, and how fast it walks the pilot down.</summary>
-        const float PreferredRange = 2.65f, ChaseRange = 2.85f, WalkSpeed = 0.9f;
+        /// <summary>How close a fighter that hangs back comes to throw.</summary>
+        const float StrikeRange = 2.7f;
 
         sealed class Part
         {
@@ -155,13 +180,13 @@ namespace Pugiloid
         float lunge;                       // how far it has driven in behind a punch
         Vector3 kickHead, kickHeadVel, kickTorso, kickTorsoVel;
         float lean, twist, slipX, slipTarget, slipLeft, headLift;
-        float guardTimer, attackTimer, adaptTimer, ventTimer, hitWindow, recoverLen, staggerLen;
+        float guardTimer, attackTimer, adaptTimer, hitWindow, recoverLen, staggerLen;
         int comboLeft, hitsInWindow;
         float rockedFor, steadyLeft;     // how long it's been kept rocked, and how long it can't be again
         int[] zoneHits = new int[2];
         Guard adaptTo;
         float plateHp;
-        Vector3 strikeFrom, strikeAim;   // strikeAim: where the pilot's head was when the punch was thrown (world)
+        Vector3 strikeFrom, strikeFromOther, strikeAim;   // strikeAim: where the pilot's head was when the punch was thrown (world)
         Transform shadow;
 
         void Awake()
@@ -194,6 +219,14 @@ namespace Pugiloid
             Hp = def.Hp;
             PlateOn = false;
             foreach (PartSpec spec in def.Parts) PlateOn |= spec.Tag == "plate";   // any robot can wear one (Robot Studio)
+            Plated = PlateOn;
+            Moves = Movesets.Of(def);
+            mind = new Mind(Moves, () => Random.value);
+            seq = null;
+            SpecialCaught = SpecialAnswered = 0;
+            rageLeft = hop = rise = 0f;
+            pending = Effect.None;
+            tapped = false;
             plateHp = def.PlateHp > 0f ? def.PlateHp : 14f;
             Guard = Guard.High;
             Active = false;
@@ -201,9 +234,8 @@ namespace Pugiloid
             lean = twist = slipX = slipTarget = headLift = lunge = 0f;
             zoneHits[0] = zoneHits[1] = 0;
             for (int i = 0; i < flash.Length; i++) flash[i] = 0f;
-            // Per-bout AI clocks: left over from the last bout they fired at once (a vent at the first bell, a stale
+            // Per-bout AI clocks: left over from the last bout they fired at once (a stale
             // guard switch, a stagger counted from old hits).
-            ventTimer = Random.Range(7f, 11f);
             adaptTimer = 0f;
             comboLeft = 0;
             hitWindow = 0f;
@@ -323,6 +355,8 @@ namespace Pugiloid
         {
             if (State == St.Windup || State == St.Strike || State == St.Recover || State == St.Stagger || State == St.Opened || State == St.Feint || State == St.Taunt)
                 SetState(St.Idle);
+            rageLeft = 0f;
+            pending = Effect.None;
             ResetAttackTimer(1f);
         }
 
@@ -342,6 +376,7 @@ namespace Pugiloid
             if (s == St.Strike)
             {
                 strikeFrom = rig.Fist[a.Side];
+                strikeFromOther = rig.Fist[1 - a.Side];
                 strikeAim = PlayerRig.CamBase;
             }
             State = s;
@@ -352,6 +387,9 @@ namespace Pugiloid
 
         /// <summary>An attack of the robot's own make (its wind-up time and damage), for the gallery.</summary>
         public Attack Sample(AttackKind kind, int side) => Make(kind, side, 1f);
+
+        /// <summary>Its special, for the gallery.</summary>
+        public Attack SampleSpecial() => MakeSpecial(Moves.Special);
 
         /// <summary>Back to the centre of the ring, square to the pilot's corner (each round starts here).</summary>
         public void ResetPosition()
@@ -370,6 +408,8 @@ namespace Pugiloid
             if (State == St.Offstage || State == St.Assembling || State == St.Down || State == St.Rising || State == St.KO || State == St.Victory)
                 return PunchResult.Ignored;
             bool high = type != PunchType.Upper;
+            if (!rush) mind.Saw(side, type);
+            if (Special != null && !Sparring) return PunchedInSpecial(side, type, power, rush);
 
             // It sways off straights and uppercuts; a hook follows the sway.
             if (State == St.Idle && !rush && type != PunchType.Hook && Def.Slip > 0f && Random.value < Def.Slip)
@@ -377,6 +417,7 @@ namespace Pugiloid
                 slipTarget = side == 0 ? 0.42f : -0.42f;   // sway away from the punching fist
                 slipLeft = 0.38f;
                 Charge.Gain(Charge.Evaded);
+                if (Fires(Trigger.Swayed)) Answer(Moves.Quirk.Reply, 1 - side);   // from the side it swayed to
                 return PunchResult.Missed;
             }
 
@@ -384,6 +425,7 @@ namespace Pugiloid
             {
                 Flash(Anchor.Head, 1.2f);
                 kickHeadVel += new Vector3(0, 0, 0.25f);
+                HeadTouched(true);
                 return PunchResult.Armor;
             }
 
@@ -404,7 +446,9 @@ namespace Pugiloid
                 kickTorsoVel += new Vector3(0, 0, 0.15f);
                 Charge.Gain(Charge.Blocked);
                 if (PlayerRig.I != null) PlayerRig.I.Charge.Drain(Charge.Foiled * 0.5f);
-                if (Def.Counter > 0f && Random.value < Def.Counter)
+                HeadTouched(high);
+                // It counters more readily when it has seen the same punch three times running.
+                if (State == St.Idle && Random.value < Def.Counter + (mind.Repeats >= 3 ? Moves.Punish : 0f))
                     StartAttack(CounterAttack(), 0.26f, 0);
                 return PunchResult.Blocked;
             }
@@ -432,6 +476,9 @@ namespace Pugiloid
             }
             Hp = Dummy || Sparring ? MaxHp : Mathf.Max(0f, Hp - dmg);
             Charge.Drain(high ? Charge.HeadBlow : Charge.BodyBlow);
+            HeadTouched(high);
+            // A copycat's glove lights up: that's the hand, and the punch, that's coming back.
+            if ((fits || counter) && !rush && mind.Felt(side, type)) Flash(Anchor.Fist0 + side, 2.5f);
 
             float k = Mathf.Clamp(power / 5f, 0.4f, 1.6f) * (counter ? 1.4f : 1f);
             float sideKick = side == 0 ? 1f : -1f;
@@ -482,6 +529,12 @@ namespace Pugiloid
                 Stagger(0.75f, true);
                 return PunchResult.Opening;
             }
+            if (fits && high && Fires(Trigger.HeadOpened))
+            {
+                Quirked();
+                OpenUp(Moves.Quirk.Opens == Spot.BodyLeft && side == 1 ? Spot.BodyRight : Moves.Quirk.Opens, Moves.Quirk.Seconds, false);
+                return PunchResult.Opening;
+            }
             if (fits)
             {
                 OpenUp(Openings.Next(open, side, chins), Def.OpenTime * Mathf.Pow(Openings.Hurry, Chain), false);
@@ -510,7 +563,7 @@ namespace Pugiloid
                 {
                     Guard = high ? Guard.High : Guard.Low;
                     guardTimer = Random.Range(Def.GuardMin, Def.GuardMax);
-                    attackTimer -= 0.35f;
+                    attackTimer -= Moves.Nettle;
                 }
             }
             else if (Dummy && loaded) Stagger(0.45f);
@@ -593,33 +646,32 @@ namespace Pugiloid
             return Make(AttackKind.Jab, side, 0.5f);
         }
 
-        Attack Choose(float windupScale)
+        Attack MakeSpecial(SpecialMove m) => new Attack
         {
-            float[] w = (float[])Def.Weights.Clone();
-            int side = Random.Range(0, 2);
+            Kind = m.Kind, Side = m.Side >= 0 ? m.Side : Random.Range(0, 2), Windup = m.Windup, StrikeTime = m.Strike,
+            Damage = Def.Damage * m.Power, Move = m, Right = m.Right
+        };
+
+        static PilotView View()
+        {
             PlayerRig pl = PlayerRig.I;
-            if (Def.Smart && pl != null)
+            if (pl == null) return default;
+            return new PilotView
             {
-                bool hi0 = pl.GuardHigh(0), hi1 = pl.GuardHigh(1), lo0 = pl.GuardLow(0), lo1 = pl.GuardLow(1);
-                if (pl.Ducking) w[(int)AttackKind.Upper] *= 4f;
-                if (hi0 && hi1) { w[(int)AttackKind.Body] *= 3f; w[(int)AttackKind.Jab] *= 0.3f; w[(int)AttackKind.Hook] *= 0.3f; }
-                if (lo0 || lo1) { w[(int)AttackKind.Jab] *= 2f; w[(int)AttackKind.Hook] *= 2f; w[(int)AttackKind.Body] *= 0.4f; }
-                if (hi0 && !hi1) side = 1; else if (hi1 && !hi0) side = 0;
-                if (lo0 && !lo1) side = 1; else if (lo1 && !lo0) side = 0;
-            }
-            float sum = 0f;
-            foreach (float x in w) sum += x;
-            float r = Random.value * sum;
-            int kind = 0;
-            for (int i = 0; i < w.Length; i++)
-            {
-                if (r < w[i]) { kind = i; break; }
-                r -= w[i];
-                kind = i;
-            }
-            Attack a = Make((AttackKind)kind, side, windupScale);
-            a.Feint = Def.Feint > 0f && Random.value < Def.Feint;
-            return a;
+                High0 = pl.GuardHigh(0), High1 = pl.GuardHigh(1), Low0 = pl.GuardLow(0), Low1 = pl.GuardLow(1),
+                Ducking = pl.Ducking, Leaning = pl.Evading
+            };
+        }
+
+        /// <summary>The next punch of the sequence it's in.</summary>
+        void ThrowNext(int step)
+        {
+            seqStep = step;
+            Blow b = seq.Blows[step];
+            Attack a = Make(b.Kind, b.Other ? 1 - seqSide : seqSide, Moves.Even ? 1f : b.Speed);
+            if (Raging) a.Windup *= 0.88f;
+            a.Feint = b.Feint || (step == 0 && Def.Feint > 0f && Random.value < Def.Feint);
+            StartAttack(a, 0f, seq.Blows.Length - 1 - step);
         }
 
         void StartAttack(Attack a, float windupOverride, int combo)
@@ -633,6 +685,8 @@ namespace Pugiloid
 
         void Think(float dt)
         {
+            // Its special comes round by the clock, however busy it's kept.
+            if (Special == null && mind.SpecialIn > 0f) mind.SpecialIn -= dt;
             switch (State)
             {
                 case St.Idle:
@@ -647,16 +701,14 @@ namespace Pugiloid
                         Guard = Random.value < Def.HighBias ? Guard.High : Guard.Low;
                         guardTimer = Random.Range(Def.GuardMin, Def.GuardMax);
                     }
-                    if (Def.Special == Special.Vent)
+                    if (pending != Effect.None && ActOnQuirk()) break;
+                    if (Raging)
                     {
-                        ventTimer -= dt;
-                        if (ventTimer <= 0f)
-                        {
-                            ventTimer = Random.Range(7f, 11f);
-                            SetState(St.Taunt);
-                            AudioHub.I.Play(Sfx.Whoosh, 1f, 0.5f);
-                            break;
-                        }
+                        // Hands down and swinging: it comes at you half as often again.
+                        rageLeft -= dt;
+                        Guard = Guard.Open;
+                        guardTimer = rageLeft > 0f ? 1f : 0f;
+                        attackTimer -= dt * 1.2f;
                     }
                     if (Charge.Low && !resting)
                     {
@@ -665,14 +717,25 @@ namespace Pugiloid
                     }
                     else if (resting && Charge.Level > 60f) resting = false;
                     if (!resting) attackTimer -= dt;
+                    if (attackTimer < 0.4f && !tapped && !resting && mind.TapNext && !WantsSpecial())
+                    {
+                        tapped = true;
+                        AudioHub.I.Play(Sfx.Clink, 0.9f, 1.3f);
+                    }
                     if (attackTimer <= 0f && !resting)
                     {
-                        int combo = Def.ComboMax > 1 && Random.value < Def.ComboChance ? Random.Range(1, Def.ComboMax) : 0;
-                        StartAttack(Choose(1f), 0f, combo);
+                        tapped = false;
+                        if (WantsSpecial()) StartSpecial();
+                        else
+                        {
+                            seq = mind.Next(View(), MaxHp > 0f ? Hp / MaxHp : 1f, Def.Smart, out seqSide);
+                            ThrowNext(0);
+                        }
                     }
                     break;
 
                 case St.Windup:
+                    if (Current.Move != null && !TickTell()) break;
                     if (StateTime >= Current.Windup)
                     {
                         if (Current.Feint)
@@ -681,10 +744,13 @@ namespace Pugiloid
                             break;
                         }
                         Attack paid = Current;
-                        paid.Damage *= Charge.Spend(Charge.CostOf(paid.Kind));
+                        paid.Damage *= Charge.Spend(paid.Move != null ? paid.Move.Cost : Charge.CostOf(paid.Kind));
+                        if (Fires(Trigger.Threw)) pending = Moves.Quirk.Does;
                         Current = paid;
                         strikeFrom = rig.Fist[Current.Side];
-                        strikeAim = PlayerRig.I != null ? PlayerRig.I.HeadBase : PlayerRig.CamBase;
+                        strikeFromOther = rig.Fist[1 - Current.Side];
+                        // A charge was aimed when it began; anything else goes where the pilot is now.
+                        if (paid.Right != Pugiloid.Answer.Step) strikeAim = PlayerRig.I != null ? PlayerRig.I.HeadBase : PlayerRig.CamBase;
                         SetState(St.Strike);
                         AudioHub.I.Play(Sfx.Whoosh, 0.8f, 0.8f);
                     }
@@ -693,21 +759,22 @@ namespace Pugiloid
                 case St.Feint:
                     if (StateTime >= 0.3f)
                     {
-                        Attack real = Choose(0.55f);
-                        real.Feint = false;
-                        real.Side = 1 - Current.Side;
-                        StartAttack(real, 0f, comboLeft);
+                        // The real one comes from the other hand, and it's quick.
+                        Blow b = Moves.Sequences[Random.Range(0, Moves.Sequences.Length)].Blows[0];
+                        StartAttack(Make(b.Kind, 1 - Current.Side, 0.6f), 0f, comboLeft);
                     }
                     break;
 
                 case St.Strike:
-                    if (StateTime >= Current.StrikeTime) Impact();
+                    if (StateTime < Current.StrikeTime) break;
+                    if (Current.Move != null) SpecialImpact();
+                    else Impact();
                     break;
 
                 case St.Recover:
                     if (StateTime >= recoverLen)
                     {
-                        if (comboLeft > 0) StartAttack(Choose(0.6f), 0f, comboLeft - 1);
+                        if (comboLeft > 0 && seq != null && seqStep + 1 < seq.Blows.Length) ThrowNext(seqStep + 1);
                         else { SetState(St.Idle); ResetAttackTimer(); }
                     }
                     break;
@@ -723,9 +790,9 @@ namespace Pugiloid
                     break;
 
                 case St.Taunt:
-                    if (StateTime > 0.2f && StateTime < 1.4f && Effects.I != null && Random.value < 0.5f)
+                    if (tauntSteam && StateTime > 0.2f && StateTime < tauntLen - 0.2f && Effects.I != null && Random.value < 0.5f)
                         Effects.I.Steam(HeadPos + new Vector3(Random.Range(-0.2f, 0.2f), 0.15f, 0f));
-                    if (StateTime >= 1.6f) { SetState(St.Idle); ResetAttackTimer(0.5f); }
+                    if (StateTime >= tauntLen) { SetState(St.Idle); ResetAttackTimer(0.5f); }
                     break;
             }
         }
@@ -737,11 +804,16 @@ namespace Pugiloid
             {
                 case DefenseResult.Evaded:
                     Charge.Drain(Charge.Foiled);
-                    OpenUp(Openings.After(Current.Kind, Current.Side, false), Def.OpenTime * 1.1f, true);
+                    mind.Went(When.Missed);
+                    if (Fires(Trigger.Missed)) { QuirkOpens(); return; }
+                    OpenUp(Openings.After(Current.Kind, Current.Side, false), Def.OpenTime * (Raging ? 1.4f : 1.1f), true);
                     return;
                 case DefenseResult.Blocked:
                     Charge.Drain(Charge.Foiled * 0.6f);
                     Flash(Anchor.Fist0 + Current.Side, 1f);
+                    mind.Went(When.Blocked);
+                    mind.Break(Trigger.Missed);
+                    if (PlayerRig.I.Perfect && Fires(Trigger.PerfectBlocked)) { QuirkOpens(); return; }
                     // In the middle of its own combination it keeps coming; the last punch of it is the one to answer.
                     if (comboLeft <= 0)
                     {
@@ -750,10 +822,239 @@ namespace Pugiloid
                     }
                     recoverLen = 0.4f;
                     break;
-                default: recoverLen = 0.36f; break;
+                default:
+                    mind.Went(When.Landed);
+                    mind.Break(Trigger.Missed);
+                    if (Fires(Trigger.Landed)) { pending = Moves.Quirk.Does; comboLeft = 0; }
+                    recoverLen = 0.36f;
+                    break;
             }
             SetState(St.Recover);
         }
+
+        // ---------------------------------------------------------------- specials and quirks (RSB-T37)
+
+        /// <summary>Ready, charged, not still answering something else, and the pilot is free to answer it.</summary>
+        bool WantsSpecial() => !Sparring && !Dummy && !Raging && mind.SpecialIn <= 0f && Charge.Level >= Moves.Special.Cost
+                               && PlayerRig.I != null && !PlayerRig.I.Rushing;
+
+        void StartSpecial()
+        {
+            mind.SpecialThrown();
+            seq = null;
+            beatsHeard = 0;
+            hitsLeft = Moves.Special.Hits;
+            clean = true;
+            strikeAim = PlayerRig.I != null ? PlayerRig.I.HeadBase : PlayerRig.CamBase;
+            Current = MakeSpecial(Moves.Special);
+            comboLeft = 0;
+            SetState(St.Windup);
+            Sound(Moves.Special.Cue, 0f);
+        }
+
+        static void Sound(Cue c, float along)
+        {
+            switch (c)
+            {
+                case Cue.Tick: AudioHub.I.Play(Sfx.Count, 1f, 0.9f + along * 0.5f); break;
+                case Cue.Stamp: AudioHub.I.Play(Sfx.HeavyHit, 0.9f, 0.6f); Juice.I.Shake(0.03f); break;
+                case Cue.Inhale: AudioHub.I.Play(Sfx.Whoosh, 1f, 0.4f); AudioHub.I.Play(Sfx.Danger, 0.6f, 0.7f); break;
+                case Cue.Whirr: AudioHub.I.Play(Sfx.Rush, 0.9f, 0.8f); break;
+                case Cue.Shriek: AudioHub.I.Play(Sfx.Danger, 0.9f, 1.4f); break;
+                case Cue.Drone: AudioHub.I.Play(Sfx.Danger, 0.9f, 0.5f); break;
+                default: AudioHub.I.Play(Sfx.Chirp, 1f); break;
+            }
+        }
+
+        /// <summary>How far up its tell it has got: all the way at once, or a step on every beat.</summary>
+        float TellStep(Tell t) => t.Beats == 0 ? 1f : Mathf.Min(1f, (Mathf.Floor(StateTime / Current.Windup * t.Beats) + 1f) / t.Beats);
+
+        /// <summary>The beats and steam of a tell. False once it has turned into something else.</summary>
+        bool TickTell()
+        {
+            SpecialMove m = Current.Move;
+            int beat = m.Tell.Beats == 0 ? 0 : Mathf.Min(m.Tell.Beats - 1, (int)(StateTime / Current.Windup * m.Tell.Beats));
+            if (beat > beatsHeard)
+            {
+                beatsHeard = beat;
+                Sound(m.Cue, beat / (float)m.Tell.Beats);
+            }
+            if (m.Tell.Steam && Effects.I != null && Random.value < 0.35f)
+                Effects.I.Steam(HeadPos + new Vector3(Random.Range(-0.2f, 0.2f), -0.1f, 0f));
+            if (m.Right != Pugiloid.Answer.HoldStill || StateTime < Current.Windup) return true;
+            // Nobody took the bait: it reaches for a punch that isn't there.
+            Charge.Spend(m.Cost);
+            AudioHub.I.Play(Sfx.Whoosh, 0.9f, 0.7f);
+            Answered();
+            return false;
+        }
+
+        /// <summary>
+        /// Punched while it winds up its special. It's braced: only the punch that's the right answer stops it, or a rush.
+        /// Punching at a bait springs it.
+        /// </summary>
+        PunchResult PunchedInSpecial(int side, PunchType type, float power, bool rush)
+        {
+            SpecialMove m = Current.Move;
+            bool high = type != PunchType.Upper, waiting = State == St.Windup;
+            bool waited = coldFor <= 0f;                 // one punch, picked; not one of a flurry
+            if (!rush) coldFor = 0.9f;
+            if (waiting && m.Right == Pugiloid.Answer.HoldStill && StateTime > SpecialMove.Grace)
+            {
+                Attack trap = Current;
+                trap.Side = 1 - side;                    // round the arm that was thrown
+                trap.Right = Pugiloid.Answer.None;
+                trap.Damage *= Charge.Spend(m.Cost);
+                Current = trap;
+                strikeFrom = rig.Fist[trap.Side];
+                strikeAim = PlayerRig.I.HeadBase;
+                SetState(St.Strike);
+                AudioHub.I.Play(Sfx.Whoosh, 1f, 1.2f);
+                return PunchResult.Blocked;
+            }
+            if (high && PlateOn)
+            {
+                Flash(Anchor.Head, 1.2f);
+                return PunchResult.Armor;
+            }
+            bool stops = waiting && !rush && waited && m.Right == Pugiloid.Answer.HitBody && !high && StateTime < Current.Windup * SpecialMove.StopBefore;
+            float dmg = power * WearRate * (rush ? 1f : stops ? 1.6f : Openings.Chip);
+            Hp = Mathf.Max(0f, Hp - dmg);
+            Charge.Drain(high ? Charge.HeadBlow : Charge.BodyBlow);
+            if (PlateOn)
+            {
+                plateHp -= dmg;
+                if (plateHp <= 0f) { BreakPlate(); return PunchResult.Counter; }
+            }
+            Flash(high ? Anchor.Head : Anchor.Torso, 1.4f);
+            if (high) kickHeadVel += new Vector3(side == 0 ? 0.4f : -0.4f, 0.2f, 0.8f);
+            else kickTorsoVel += new Vector3(0f, 0.25f, stops ? 1.8f : 0.6f);
+            if (stops)
+            {
+                Charge.Spend(m.Cost);
+                Answered();
+                return PunchResult.Counter;
+            }
+            if (rush && waiting) Stagger(0.42f, true);
+            return PunchResult.Hit;
+        }
+
+        void SpecialImpact()
+        {
+            SpecialMove m = Current.Move;
+            DefenseResult r = PlayerRig.I != null ? PlayerRig.I.ResolveIncoming(Current, strikeAim) : DefenseResult.Evaded;
+            if (r == DefenseResult.Hit) clean = false;
+            hitsLeft--;
+            if (hitsLeft > 0 && Current.Right != Pugiloid.Answer.None)
+            {
+                // Round again with the other fist.
+                Attack next = Current;
+                next.Side = 1 - Current.Side;
+                Current = next;
+                strikeFrom = rig.Fist[next.Side];
+                SetState(St.Strike);
+                AudioHub.I.Play(Sfx.Whoosh, 0.9f, 0.9f);
+                return;
+            }
+            if (clean)
+            {
+                Answered();
+                return;
+            }
+            SpecialCaught++;
+            Hud.Popup(m.Hint);
+            mind.Went(When.Landed);
+            mind.Break(Trigger.Missed);
+            if (Fires(Trigger.Landed)) pending = Moves.Quirk.Does;
+            recoverLen = 0.7f;
+            SetState(St.Recover);
+        }
+
+        /// <summary>Its special came to nothing: the biggest gap it ever leaves.</summary>
+        void Answered()
+        {
+            SpecialMove m = Current.Move;
+            SpecialAnswered++;
+            Charge.Drain(Charge.Foiled * 1.5f);
+            mind.Went(When.Missed);
+            Hud.Popup("ANSWERED!");
+            AudioHub.I.Play(Sfx.Armor, 0.8f, 0.7f);
+            OpenUp(m.GapFor(Current.Side), m.OpenFor, true);
+        }
+
+        /// <summary>Counts toward its quirk; true when it goes off. The gym's robot has none.</summary>
+        bool Fires(Trigger t) => !Sparring && !Dummy && mind.Count(t);
+
+        void Quirked()
+        {
+            Hud.Popup(Moves.Quirk.Tell);
+            AudioHub.I.Play(Sfx.Ready, 0.7f, 0.6f);
+        }
+
+        void HeadTouched(bool high)
+        {
+            if (!high) mind.Break(Trigger.HeadHit);
+            else if (!Raging && Fires(Trigger.HeadHit)) pending = Moves.Quirk.Does;
+        }
+
+        /// <summary>Its quirk leaves it wide open.</summary>
+        void QuirkOpens()
+        {
+            Quirked();
+            OpenUp(Moves.Quirk.Opens, Moves.Quirk.Seconds, true);
+        }
+
+        /// <summary>Something its quirk was waiting to do. True when that takes it out of its guard.</summary>
+        bool ActOnQuirk()
+        {
+            Effect e = pending;
+            pending = Effect.None;
+            Quirked();
+            if (e == Effect.Rage)
+            {
+                rageLeft = Moves.Quirk.Seconds;
+                attackTimer = Mathf.Min(attackTimer, 0.7f);
+                AudioHub.I.Play(Sfx.Danger, 1f, 0.6f);
+                if (Effects.I != null) Effects.I.Burst(HeadPos, 20, 2.5f);
+                return false;
+            }
+            tauntSteam = e == Effect.Vent;
+            tauntLen = Moves.Quirk.Seconds;
+            SetState(St.Taunt);
+            AudioHub.I.Play(Sfx.Whoosh, 1f, tauntSteam ? 0.5f : 1.3f);
+            return true;
+        }
+
+        /// <summary>Straight back with the punch it always comes back with.</summary>
+        void Answer(Sequence with, int side)
+        {
+            Quirked();
+            seq = with;
+            seqSide = side;
+            ThrowNext(0);
+        }
+
+        /// <summary>Which way its head turns: a fighter that watches your hands looks at the one it's going for.</summary>
+        float Glance()
+        {
+            int hand = State == St.Idle && attackTimer < 0.7f && !Posed ? mind.Leaning : -1;
+            return hand < 0 ? 0f : hand == 0 ? 26f : -26f;
+        }
+
+        Vector3 TellPose(SpecialMove m, int s, Vector3 torso, float t)
+        {
+            Tell p = m.Tell;
+            bool first = m.Both || s == Current.Side;
+            float sx = Sx(s), step = TellStep(p);
+            var at = first ? new Vector3(p.X, p.Y, p.Z) : new Vector3(p.OtherX, p.OtherY, p.OtherZ);
+            // Counted in, the fists climb from the chest.
+            if (p.Beats > 0) at = Vector3.Lerp(new Vector3(0.05f, -0.2f, -0.35f), at, step);
+            var pos = torso + new Vector3(sx * (Def.Frame.ShoulderW + at.x), at.y, at.z);
+            if (p.Whirl > 0f) pos += new Vector3(Mathf.Cos(t * p.Whirl + s * Mathf.PI), Mathf.Sin(t * p.Whirl + s * Mathf.PI), 0f) * 0.2f;
+            if (first && !p.Dark) pos += Random.insideUnitSphere * (0.02f * StateTime / Current.Windup);
+            return pos;
+        }
+
 
         // ---------------------------------------------------------------- the rig
 
@@ -772,7 +1073,7 @@ namespace Pugiloid
             if (Posed) { }   // the gallery holds it where it was put
             else if (Fighting) Think(dt);
             else if (State == St.Windup || State == St.Strike || State == St.Feint) { SetState(St.Idle); ResetAttackTimer(); }
-            else if ((State == St.Recover && StateTime > recoverLen) || (State == St.Stagger && StateTime > staggerLen) || State == St.Opened || (State == St.Taunt && StateTime > 1.6f))
+            else if ((State == St.Recover && StateTime > recoverLen) || (State == St.Stagger && StateTime > staggerLen) || State == St.Opened || (State == St.Taunt && StateTime > tauntLen))
                 SetState(St.Idle);
 
             if (!Posed && (State == St.Assembling || State == St.Rising))
@@ -798,14 +1099,19 @@ namespace Pugiloid
             to.y = 0f;
             if (to.sqrMagnitude < 1e-4f) return;
             float yaw = Mathf.Atan2(-to.x, -to.z) * Mathf.Rad2Deg;   // its front is -Z
-            float turn = State == St.Strike ? 60f : 220f;              // committed to a punch, it turns slowly
+            float turn = Current.Right == Pugiloid.Answer.Step && Special != null ? 12f : State == St.Strike ? 60f : 220f;   // committed to a punch, it turns slowly
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, yaw, 0f), turn * dt);
 
-            bool walking = Fighting && (State == St.Idle || State == St.Windup || State == St.Recover);
+            // It doesn't walk through a special: where it stood when it began is where it comes from.
+            bool walking = Fighting && Special == null && (State == St.Idle || State == St.Windup || State == St.Recover);
             float dist = to.magnitude;
-            if (walking && dist > ChaseRange)
+            // One that works from outside still has to come in to hit.
+            float range = State == St.Windup ? Mathf.Min(Moves.Range, StrikeRange) : Moves.Range;
+            float speed = Moves.Walk * (Raging ? 1.4f : 1f);
+            bool closing = dist > range + (State == St.Windup ? 0.02f : 0.2f), leaving = Moves.FliesOut && State == St.Idle && dist < range - 0.12f;
+            if (walking && (closing || leaving))
             {
-                Vector3 step = to / dist * Mathf.Min(WalkSpeed * dt, dist - PreferredRange);
+                Vector3 step = to / dist * (closing ? Mathf.Min(speed * dt, dist - range) : -Mathf.Min(speed * dt, range - dist));
                 Vector3 p = transform.position + step;
                 p.x = Mathf.Clamp(p.x, -2.4f, 2.4f);
                 p.z = Mathf.Clamp(p.z, -1.4f, 2.0f);
@@ -833,14 +1139,20 @@ namespace Pugiloid
             Frame f = Def.Frame;
             float t = Time.time;
             bool stag = State == St.Stagger;
-            float bob = Mathf.Sin(t * 2.4f) * 0.03f;
-            float sway = Mathf.Sin(t * 1.3f) * 0.07f + slipX;
+            float bob = Mathf.Sin(t * Moves.BobRate) * Moves.Bob;
+            float sway = Mathf.Sin(t * Moves.SwayRate) * Moves.Sway + slipX;
 
             // At rest it crouches a little toward the pilot, its left shoulder leading. A wind-up turns the punching
             // shoulder away; the strike throws it back through.
-            float leanTarget = -7f, twistTarget = 9f;
+            float leanTarget = Moves.Lean, twistTarget = 9f;
             float drive = 0f;
-            if (State == St.Windup)
+            Tell tell = State == St.Windup && Current.Move != null ? Current.Move.Tell : null;
+            if (tell != null)
+            {
+                leanTarget = tell.Lean * TellStep(tell);
+                twistTarget = -Sx(Current.Side) * tell.Turn;
+            }
+            else if (State == St.Windup)
             {
                 float sx = Sx(Current.Side);
                 twistTarget = Current.Kind == AttackKind.Hook ? -sx * 36f : -sx * 22f;
@@ -868,11 +1180,15 @@ namespace Pugiloid
             if (State == St.Strike) lunge = Mathf.Max(lunge, drive * Mathf.Clamp01(StateTime / Current.StrikeTime));
             else lunge = snap ? 0f : Mathf.Lerp(lunge, 0f, 1f - Mathf.Exp(-dt * 7f));
 
-            Vector3 pelvis = new Vector3(sway, f.PelvisY + bob * 0.5f - lunge * 0.1f, -lunge);
+            float ease = snap ? 1f : 1f - Mathf.Exp(-dt * 8f);
+            hop = Mathf.Lerp(hop, tell != null ? tell.Back : 0f, ease);
+            rise = Mathf.Lerp(rise, tell != null ? tell.Rise * TellStep(tell) : 0f, ease);
+
+            Vector3 pelvis = new Vector3(sway, f.PelvisY + bob * 0.5f - lunge * 0.1f + rise, hop - lunge);
             Quaternion pelvisRot = Quaternion.Euler(0f, twist * 0.4f, 0f);
             Quaternion torsoRot = Quaternion.Euler(lean, twist, -sway * 25f);
             Vector3 torso = pelvis + torsoRot * new Vector3(0f, f.TorsoLift, 0f) + kickTorso;
-            Quaternion headRot = Quaternion.Slerp(torsoRot, Quaternion.identity, stag ? 0.2f : 0.75f) * Quaternion.Euler(-kickHead.z * 40f + (stag ? 14f : OpenSpot == Spot.Chin ? 16f : 0f), kickHead.x * 30f, -kickHead.x * 20f + (State == St.Taunt ? 12f : 0f));
+            Quaternion headRot = Quaternion.Slerp(torsoRot, Quaternion.identity, stag ? 0.2f : 0.75f) * Quaternion.Euler(-kickHead.z * 40f + (stag ? 14f : OpenSpot == Spot.Chin ? 16f : 0f), kickHead.x * 30f + Glance(), -kickHead.x * 20f + (State == St.Taunt ? 12f : 0f));
             Vector3 head = torso + torsoRot * new Vector3(0f, f.Neck + bob * 0.3f + headLift, -0.02f) + kickHead;
 
             rig.Set(Anchor.Pelvis, pelvis, pelvisRot);
@@ -880,10 +1196,12 @@ namespace Pugiloid
             rig.Set(Anchor.Head, head, headRot);
             for (int s = 0; s < 2; s++)
             {
-                if (State == St.Strike && s == Current.Side)
+                if (State == St.Strike && (s == Current.Side || (Current.Move != null && Current.Move.Both)))
                 {
                     float u = Mathf.Clamp01(StateTime / Current.StrikeTime);
-                    rig.Fist[s] = StrikePath(strikeFrom, transform.InverseTransformPoint(strikeAim), Current, Mathf.Pow(u, 1.5f));
+                    Attack a = Current;
+                    a.Side = s;
+                    rig.Fist[s] = StrikePath(s == Current.Side ? strikeFrom : strikeFromOther, transform.InverseTransformPoint(strikeAim), a, Mathf.Pow(u, 1.5f));
                 }
                 else
                 {
@@ -912,7 +1230,7 @@ namespace Pugiloid
             for (int s = 0; s < 2; s++)
             {
                 bool lead = s == 1;
-                Vector3 home = Rigging.FootHome(Def, s) + new Vector3(slipX * 0.3f, 0f, -lunge * (lead ? 1.05f : 0.6f));
+                Vector3 home = Rigging.FootHome(Def, s) + new Vector3(slipX * 0.3f, 0f, hop - lunge * (lead ? 1.05f : 0.6f));
                 Vector3 at = transform.TransformPoint(home);
                 Quaternion turn = transform.rotation * Rigging.FootTurn(s);
                 ref Step f = ref feet[s];
@@ -960,13 +1278,16 @@ namespace Pugiloid
             Vector3 high = head + new Vector3(sx * 0.19f * glove, -0.26f, -0.42f);
             Vector3 low = torso + new Vector3(sx * 0.17f * glove, -0.16f, -0.5f);
             Vector3 rest = torso + new Vector3(sx * f.ShoulderW * 0.9f, -0.28f, -0.22f);
-            Vector3 orbit = Def.Special == Special.Orbit
-                ? new Vector3(Mathf.Cos(t * 3f + s * Mathf.PI), Mathf.Sin(t * 3f + s * Mathf.PI), 0f) * 0.09f
+            high.y -= Moves.HandDrop;
+            if (tapped) high.x = low.x = head.x + sx * 0.07f * glove;   // its gloves knock together
+            Vector3 orbit = Moves.Circle > 0f
+                ? new Vector3(Mathf.Cos(t * 3f + s * Mathf.PI), Mathf.Sin(t * 3f + s * Mathf.PI), 0f) * Moves.Circle
                 : new Vector3(0f, Mathf.Sin(t * 4f + s * 1.7f) * 0.025f, 0f);
 
             switch (State)
             {
                 case St.Windup:
+                    if (Current.Move != null) return TellPose(Current.Move, s, torso, t);
                     if (s == Current.Side) return WindupPose(Current, torso, head) + Random.insideUnitSphere * 0.012f;
                     return high + orbit;
                 case St.Strike:
@@ -985,7 +1306,8 @@ namespace Pugiloid
                 case St.Stagger:
                     return rest + new Vector3(sx * 0.1f, -0.15f, 0.1f);
                 case St.Taunt:
-                    return torso + new Vector3(sx * (f.ShoulderW + 0.35f), 0.1f + Mathf.Sin(t * 10f) * 0.05f, -0.05f);
+                    // Venting, its arms hang out; showing off, they're flung up wide.
+                    return torso + new Vector3(sx * (f.ShoulderW + 0.35f), (tauntSteam ? 0.1f : 0.5f) + Mathf.Sin(t * 10f) * 0.05f, -0.05f);
                 case St.Victory:
                     return head + new Vector3(sx * 0.45f, 0.45f + Mathf.Abs(Mathf.Sin(t * 5f + s)) * 0.12f, 0f);
                 default:
@@ -1044,7 +1366,8 @@ namespace Pugiloid
 
         void DriveParts(float dt)
         {
-            float flicker = State == St.Windup && Mathf.Repeat(Time.time * 14f, 1f) < 0.5f ? 1.6f : 0f;
+            SpecialMove telling = State == St.Windup ? Current.Move : null;
+            float flicker = State == St.Windup && telling == null && Mathf.Repeat(Time.time * 14f, 1f) < 0.5f ? 1.6f : 0f;
             foreach (Part p in parts)
             {
                 if (!p.Go.activeSelf) continue;
@@ -1089,6 +1412,10 @@ namespace Pugiloid
 
                 float tint = 1f + flash[(int)p.Spec.Anchor];
                 if (flicker > 0f && p.Spec.Anchor == Anchor.Fist0 + Current.Side) tint += flicker;
+                if (telling != null && telling.Tell.Dark) tint *= Mathf.Lerp(1f, 0.16f, Mathf.Clamp01(StateTime * 5f));   // its lights go out
+                else if (telling != null && (p.Spec.Anchor == Anchor.Fist0 + Current.Side || (telling.Both && (p.Spec.Anchor == Anchor.Fist0 || p.Spec.Anchor == Anchor.Fist1))))
+                    tint += (telling.Tell.Shine ? 1.8f : 1f) * StateTime / Current.Windup + (Mathf.Repeat(Time.time * 9f, 1f) < 0.5f ? 0.5f : 0f);
+                if (Raging && p.Spec.Anchor == Anchor.Head) tint += 0.9f + 0.5f * Mathf.Sin(Time.time * 18f);
                 if (p.Spec.Tag == "plate" && PlateOn) tint += flash[(int)Anchor.Head] * 0.5f;
                 if (State == St.Opened)
                 {

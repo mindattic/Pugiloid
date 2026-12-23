@@ -40,7 +40,14 @@ namespace Pugiloid.EditorTools
         }
 
         [MenuItem("Pugiloid/Build Windows")]
-        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Build/Windows/Pugiloid.exe");
+        public static void BuildWindows()
+        {
+            // -buildOut DIR builds somewhere else, for when a running copy holds the usual one.
+            string[] args = System.Environment.GetCommandLineArgs();
+            int at = System.Array.IndexOf(args, "-buildOut");
+            string dir = at >= 0 && at + 1 < args.Length ? args[at + 1] : "Build/Windows";
+            Build(BuildTarget.StandaloneWindows64, dir + "/Pugiloid.exe");
+        }
 
         static void Build(BuildTarget target, string outPath)
         {

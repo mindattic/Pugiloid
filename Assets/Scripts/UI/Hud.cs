@@ -10,7 +10,8 @@ namespace Pugiloid
     /// </summary>
     public sealed class Hud : MonoBehaviour
     {
-        public const string PilotName = "ARC-9";
+        /// <summary>The pilot's robot, whatever it has been called in the workshop (RSB-T35).</summary>
+        public static string PilotName => Garage.Name;
 
         static string bannerTitle = "", bannerSub = "";
         static float bannerUntil, bannerLength = 1f;
@@ -75,6 +76,7 @@ namespace Pugiloid
                     DrawMenu(g, 520f, 34);
                     break;
                 case Game.Mode.Champion: DrawChampion(g); break;
+                case Game.Mode.Workshop: WorkshopScreen.I.Draw(); break;
                 case Game.Mode.Gym:
                     DrawGym();
                     DrawOverlays();
@@ -98,7 +100,7 @@ namespace Pugiloid
             Ui.Text(new Rect(0, 104f + 5f, W, 120f), "PUGILOID", 112, Pal.Dark);
             Ui.Text(new Rect(0, 104f, W, 120f), "PUGILOID", 112, Pal.Bright);
             Ui.Text(new Rect(0, 222f, W, 40f), "REMOTE ROBOT BOXING CIRCUIT", 28, Pal.Mid);
-            DrawMenu(g, 318f, 28);
+            DrawMenu(g, 312f, g.MenuItems.Length > 7 ? 24 : 28);
             Ui.Text(new Rect(0, Ui.Height - 74f, W, 30f), "RECORD  " + g.Wins + " W  -  " + g.Losses + " L", 20, Pal.Mid);
             Ui.Text(new Rect(0, Ui.Height - 44f, W, 30f), "M SOUND   C SCANLINES   V PIXELS   F FULLSCREEN", 18, Pal.Dark);
         }
@@ -176,16 +178,16 @@ namespace Pugiloid
             for (int i = 0; i < Roster.All.Length; i++)
             {
                 RobotDef d = Roster.All[i];
-                bool beaten = i < g.Current;
+                bool beaten = g.WonOnLadder(i);
                 bool cur = i == g.Current;
-                var r = new Rect(x0, 110f + i * 74f, 460f, 64f);
+                var r = new Rect(x0, 100f + i * 57f, 460f, 50f);      // ten of them (RSB-T38)
                 if (cur) { Ui.Fill(r, new Color(0.33f, 0f, 0f, 0.6f)); Ui.Frame(r, Blink() ? Pal.Bright : Pal.Mid); }
                 else Ui.Frame(r, Pal.Dark);
                 Color c = cur ? Pal.Bright : beaten ? Pal.Dark : Pal.Mid;
-                Ui.Text(new Rect(r.x + 16f, r.y + 4f, 60f, 56f), (i + 1).ToString(), 36, c, TextAnchor.MiddleLeft);
-                Ui.Text(new Rect(r.x + 70f, r.y + 4f, 300f, 34f), d.Name, 28, c, TextAnchor.MiddleLeft);
-                Ui.Text(new Rect(r.x + 70f, r.y + 34f, 360f, 26f), d.Tagline, 16, cur ? Pal.Mid : Pal.Dark, TextAnchor.MiddleLeft);
-                if (beaten) Ui.Text(new Rect(r.xMax - 110f, r.y, 100f, 64f), "WON", 26, Pal.Mid, TextAnchor.MiddleRight);
+                Ui.Text(new Rect(r.x + 16f, r.y + 2f, 60f, 46f), (i + 1).ToString(), 30, c, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(r.x + 70f, r.y + 1f, 300f, 28f), d.Name, 24, c, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(r.x + 70f, r.y + 26f, 360f, 22f), d.Tagline, 15, cur ? Pal.Mid : Pal.Dark, TextAnchor.MiddleLeft);
+                if (beaten) Ui.Text(new Rect(r.xMax - 110f, r.y, 100f, 50f), "WON", 22, Pal.Mid, TextAnchor.MiddleRight);
             }
 
             RobotDef def = Roster.All[Mathf.Clamp(g.Current, 0, Roster.All.Length - 1)];
@@ -194,13 +196,18 @@ namespace Pugiloid
             Ui.Text(new Rect(px + 24f, 126f, 560f, 30f), "BOUT " + (g.Current + 1) + " OF " + Roster.All.Length, 20, Pal.Mid, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(px + 24f, 156f, 560f, 70f), def.Name, 60, Pal.Bright, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(px + 24f, 222f, 560f, 30f), def.Tagline.ToUpperInvariant(), 20, Pal.Mid, TextAnchor.MiddleLeft);
-            Stat(px + 24f, 280f, "ARMOR", def.Hp / 140f);
-            Stat(px + 24f, 318f, "POWER", def.Damage / 14f);
-            Stat(px + 24f, 356f, "SPEED", 0.42f / def.Windup);
-            Stat(px + 24f, 394f, "CUNNING", (def.Feint + def.Slip + def.Counter) * 1.4f + (def.Smart ? 0.3f : 0f) + def.ComboMax * 0.12f);
-            Ui.Text(new Rect(px + 24f, 444f, 560f, 60f), def.Tip.Replace(". ", ".\n"), 17, Pal.Bright, TextAnchor.UpperLeft);
+            Stat(px + 24f, 264f, "ARMOR", def.Hp / 140f);
+            Stat(px + 24f, 294f, "POWER", def.Damage / 14f);
+            Stat(px + 24f, 324f, "SPEED", 0.42f / def.Windup);
+            Moveset moves = Movesets.Of(def);
+            Stat(px + 24f, 354f, "CUNNING", (def.Feint + def.Slip + def.Counter + moves.Punish * 0.5f) * 1.2f + (def.Smart ? 0.3f : 0f) + moves.Longest * 0.08f);
+            Ui.Text(new Rect(px + 24f, 390f, 560f, 24f), moves.Summary.ToUpperInvariant(), 17, Pal.Mid, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(px + 24f, 414f, 560f, 26f), "SPECIAL  " + moves.Special.Name, 20, Pal.Bright, TextAnchor.MiddleLeft);
+            // Its habit is for the player to find; once it's beaten, it's written down.
+            if (Career.Beat(g.Current)) Ui.Text(new Rect(px + 24f, 440f, 560f, 24f), "QUIRK  " + moves.Quirk.Name, 17, Pal.Mid, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(px + 24f, 468f, 560f, 48f), def.Tip.Replace(". ", ".\n"), 17, Pal.Bright, TextAnchor.UpperLeft);
             float best = PlayerPrefs.GetFloat(Game.BestKey(g.Current), 0f);
-            if (best > 0f) Ui.Text(new Rect(px + 24f, 510f, 560f, 26f), "BEST WIN  " + Clock(best), 18, Pal.Mid, TextAnchor.MiddleLeft);
+            if (best > 0f) Ui.Text(new Rect(px + 24f, 520f, 560f, 24f), "BEST WIN  " + Clock(best), 18, Pal.Mid, TextAnchor.MiddleLeft);
 
             var go = new Rect(px, 580f, 600f, 56f);
             Ui.Text(go, "ENTER  FIGHT          ESC  TITLE", 26, Blink() ? Pal.Bright : Pal.Mid);
@@ -210,6 +217,9 @@ namespace Pugiloid
                 g.LadderClick();
                 e.Use();
             }
+            var shop = new Rect(px, 640f, 600f, 34f);
+            Ui.Text(shop, "TAB / SELECT  WORKSHOP" + (Garage.HasNews ? "  (NEW PARTS)" : ""), 20, Garage.HasNews ? Pal.Bright : Pal.Mid);
+            if (e.type == EventType.MouseDown && shop.Contains(e.mousePosition)) { e.Use(); g.LadderWorkshop(); }
         }
 
         static void Stat(float x, float y, string name, float v)
@@ -244,8 +254,8 @@ namespace Pugiloid
             Battery(new Rect(W * 0.75f - 24f, 69f, W * 0.25f, 10f), op.Charge, true);
             Pips(24f, 82f, m.PlayerKnockdowns, false);
             Pips(W - 24f, 82f, m.OppKnockdowns, true);
-            if (op.Def != null && op.Def.Special == Special.Plate)
-                Ui.Text(new Rect(W * 0.5f + 126f, 64f, W * 0.25f - 160f, 24f), op.PlateOn ? "FACE PLATE  ON" : "FACE PLATE  CRACKED", 15, op.PlateOn ? Pal.Mid : Pal.Bright, TextAnchor.MiddleLeft);
+            if (op.Def != null && op.Plated)
+                Ui.Text(new Rect(W * 0.5f + 126f, 10f, 260f, 24f), op.PlateOn ? "FACE PLATE  ON" : "FACE PLATE  CRACKED", 15, op.PlateOn ? Pal.Mid : Pal.Bright, TextAnchor.MiddleLeft);
 
             Ui.Text(new Rect(W * 0.5f - 100f, 4f, 200f, 24f), m.Round > 0 ? "ROUND " + m.Round : "", 18, Pal.Mid);
             bool hurry = m.Phase == Match.Ph.Fight && m.TimeLeft < 10f;
@@ -261,6 +271,7 @@ namespace Pugiloid
             DrawStance(pl);
             DrawCombo(pl);
             DrawOpening();
+            DrawSpecial(op);
 
             // The count.
             if (m.Phase == Match.Ph.OppDown || m.Phase == Match.Ph.PlayerDown)
@@ -306,7 +317,7 @@ namespace Pugiloid
             Ui.Text(new Rect(gx, y, w, 22f), state, 16, pl.OffBalance && Blink(6f) ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(gx, y, w, 22f), Mathf.RoundToInt(pl.Balance * 100f) + "%", 18, pl.Balance >= Feet.GoodBalance ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
             var turn = new Rect(gx, y + 28f, w, 12f);
-            Gauge(turn, Mathf.Clamp(feet.Average / 0.75f, -1f, 1f), "LEFT", "RIGHT", false, false, 0.4f);
+            Gauge(turn, Mathf.Clamp(feet.Average / 0.75f, -1f, 1f), "LEFT", "RIGHT", false, false, 0.4f * feet.Forgiveness);
             Gauge(new Rect(gx, y + 66f, w, 12f), pl.Coil, "LEAD WOUND", "REAR WOUND", pl.Loaded(0), pl.Loaded(1));
             string range = pl.RangeName;
             Ui.Text(new Rect(gx, y + 102f, w, 22f), "RANGE  " + range, 16, range == "MID" ? Pal.Mid : Pal.Bright, TextAnchor.MiddleLeft);
@@ -322,6 +333,23 @@ namespace Pugiloid
             Ui.Text(new Rect(x, y, w, 56f), pl.Combo + " HITS", 48, Pal.Bright, TextAnchor.MiddleRight);
             Ui.Text(new Rect(x, y + 60f, w, 28f), "POWER +" + Mathf.RoundToInt(pl.ComboBonus * 100f) + "%", 22,
                     pl.Balance >= Feet.GoodBalance ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
+        }
+
+        /// <summary>
+        /// The special it's winding up, called by name under the clock, with the time left in it (RSB-T37). The answer is
+        /// spelled out on the early fighters, and on the others once it has caught you.
+        /// </summary>
+        static void DrawSpecial(Opponent op)
+        {
+            SpecialMove s = op.Special;
+            if (s == null || op.State != Opponent.St.Windup) return;
+            float W = Ui.Width, bar = 420f * op.SpecialLeft;
+            bool told = s.Teach || op.SpecialCaught > 0;
+            // Tight under the clock and see-through: raised fists come up behind it.
+            Ui.Fill(new Rect(W * 0.5f - 270f, 103f, 540f, told ? 74f : 48f), new Color(0, 0, 0, 0.45f));
+            Ui.Text(new Rect(0, 102f, W, 38f), s.Name, 34, Blink(8f) ? Pal.Bright : Pal.Mid);
+            if (told) Ui.Text(new Rect(0, 139f, W, 26f), s.Hint, 21, Pal.Bright);
+            Ui.Fill(new Rect(W * 0.5f - bar * 0.5f, told ? 168f : 142f, bar, 6f), Pal.Bright);
         }
 
         /// <summary>Brackets on the gap the robot has left, closing in as it runs out, with the punch that fits beside them (RSB-T27).</summary>
@@ -444,6 +472,14 @@ namespace Pugiloid
             string stats = "LANDED " + pl.Landed + "/" + pl.Thrown + "    BLOCKS " + pl.Blocks + "    EVADES " + pl.Evades + "    TIME " + Clock(m.FightSeconds);
             Ui.Text(new Rect(0, 380f, W, 30f), stats, 20, Pal.Mid);
             Ui.Text(new Rect(0, 408f, W, 30f), "BEST COMBO " + pl.BestCombo + "    BALANCE " + Mathf.RoundToInt(pl.AverageBalance * 100f) + "%", 20, Pal.Bright);
+            if (prompt && m.Won && !string.IsNullOrEmpty(Game.I.PrizeTitle))
+            {
+                // What the win was worth (RSB-T34).
+                Ui.Band(500f, 76f, 0.85f);
+                bool some = Game.I.PrizeLine != "";
+                Ui.Text(new Rect(0, some ? 506f : 522f, W, 28f), Game.I.PrizeTitle, 20, Pal.Mid);
+                Ui.Text(new Rect(0, 534f, W, 36f), Game.I.PrizeLine, 28, Pal.Bright);
+            }
             if (prompt && m.PhaseTime > 1.6f) Ui.Text(new Rect(0, 446f, W, 30f), "ENTER  CONTINUE", 20, Blink() ? Pal.Bright : Pal.Dark);
         }
 

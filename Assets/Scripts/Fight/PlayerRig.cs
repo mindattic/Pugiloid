@@ -56,10 +56,12 @@ namespace Pugiloid
         public int Evades { get; private set; }
         public int TakenHits { get; private set; }
 
+        /// <summary>What the parts on the pilot's robot are worth (RSB-T34).</summary>
+        public RobotStats Stats { get; private set; } = RobotStats.Even;
         public Feet Feet { get; } = new Feet();
         public Charge Charge { get; } = new Charge();
         /// <summary>How punch drunk the pilot is, 0..1 (RSB-T40): the wear so far, and the last few hits still ringing.</summary>
-        public float Drunk => Mathf.Clamp01(0.7f * Mathf.Pow(1f - Hp / MaxHp, 1.3f) + daze);
+        public float Drunk => Mathf.Clamp01(0.85f * Mathf.Pow(1f - Hp / MaxHp, 0.9f) + daze);
         float daze;
         public float Balance => Feet.Balance;
         /// <summary>Punches landed in a row, each within reach of the last.</summary>
@@ -99,6 +101,8 @@ namespace Pugiloid
             public Transform T, Fore, Ram;
             public MetalPart R, RFore;
             public float GuardFor;         // how long this hand has been up
+            public string From = Garage.Stock, ForeFrom = Garage.Stock;     // whose fist and forearm these are
+            public float Size = 1f, Thick = 1f;
             public FS S;
             public float T0;
             public PunchType Type;
@@ -172,6 +176,48 @@ namespace Pugiloid
         }
 
         const float ArmLen = 0.44f, GloveScale = 0.86f;
+
+        /// <summary>
+        /// Puts the pilot in a robot (RSB-T34): its parts' stats, and its own fists and forearms in the view. No plan is the
+        /// stock machine, which the title's demo and the filmed runs use.
+        /// </summary>
+        public void Equip(RobotPlan robot)
+        {
+            Stats = PartStats.Of(robot);
+            Charge.Fit(Stats.Charge);
+            Feet.Forgiveness = Stats.Balance;
+            Feet.Quickness = Stats.Speed;
+            for (int s = 0; s < 2; s++)
+            {
+                Fist f = fists[s];
+                float side = Sx(s);
+                // The robot's own left is side 1; the pilot's left hand is 0.
+                string fist = robot != null ? PartStats.DonorOf(robot, "Fist" + (1 - s)) : Garage.Stock;
+                string fore = robot != null ? PartStats.DonorOf(robot, "Fore" + (1 - s)) : Garage.Stock;
+                Build b = Workshop.Fighter(fist)?.Build, a = Workshop.Fighter(fore)?.Build;
+                // Half as big a difference as across the ring: a siege fist this close would fill the view.
+                f.Size = b != null ? 1f + (b.Fist - 1f) * 0.45f : 1f;
+                f.Thick = a != null ? 1f + (a.Arm - 1f) * 0.45f : 1f;
+                f.T.localScale = Vector3.one * (GloveScale * f.Size);
+                if (f.From != fist) f.R.Show(Worn("fist", fist, s, b, m => Gauntlet.Fist(m, side)));
+                if (f.ForeFrom != fore) f.RFore.Show(Worn("fore", fore, s, a, m => Gauntlet.Forearm(m, side, ArmLen)));
+                f.From = fist;
+                f.ForeFrom = fore;
+            }
+        }
+
+        // Each fighter's gauntlets are built the first time they're worn.
+        static readonly Dictionary<string, MetalBuilder> worn = new Dictionary<string, MetalBuilder>();
+
+        static MetalBuilder Worn(string piece, string from, int s, Build paint, System.Action<MetalBuilder> build)
+        {
+            string key = piece + s + from;
+            if (worn.TryGetValue(key, out MetalBuilder m)) return m;
+            Gauntlet.Paint(from == Garage.Stock ? null : paint);
+            m = worn[key] = Shape(build);
+            Gauntlet.Paint(null);
+            return m;
+        }
 
         static MetalBuilder Shape(System.Action<MetalBuilder> build)
         {
@@ -268,6 +314,7 @@ namespace Pugiloid
         public DefenseResult ResolveIncoming(Attack a, Vector3 aimedAt)
         {
             if (Down) return DefenseResult.Evaded;
+            if (a.Move != null) return ResolveSpecial(a, aimedAt);
             if (Range > TheirReach(a.Kind)) return Evade("OUT OF REACH");
             float off = Flat(stance - aimedAt).magnitude;
             if (off > (a.Kind == AttackKind.Hook ? 0.75f : 0.42f)) return Evade("STEPPED OFF");
@@ -300,6 +347,34 @@ namespace Pugiloid
             return DefenseResult.Hit;
         }
 
+        /// <summary>A special has one right answer (RSB-T37), and nothing else helps.</summary>
+        DefenseResult ResolveSpecial(Attack a, Vector3 aimedAt)
+        {
+            if (Did(a.Right, a, aimedAt))
+                return a.Right == Answer.BlockHigh || a.Right == Answer.BlockLow || a.Right == Answer.BlockLate ? Block(a) : Evade();
+            float mult = OffBalance ? 1.25f : 1f;
+            if (a.Right != Answer.None && Did(a.Move.Worst, a, aimedAt)) mult *= 1.33f;
+            TakeHit(a.Damage * mult, a);
+            return DefenseResult.Hit;
+        }
+
+        /// <summary>Whether the pilot is giving that answer as the punch arrives.</summary>
+        bool Did(Answer answer, Attack a, Vector3 aimedAt)
+        {
+            bool high = GuardHigh(0) && GuardHigh(1);
+            switch (answer)
+            {
+                case Answer.BlockHigh: return high;
+                case Answer.BlockLow: return GuardLow(0) && GuardLow(1);
+                case Answer.BlockLate: return high && Mathf.Max(fists[0].GuardFor, fists[1].GuardFor) < SpecialMove.Fresh;
+                case Answer.Lean: return Evading;
+                case Answer.LeanAway: return Evading && lean * Sx(a.Side) < 0f;      // away from the fist that's coming
+                case Answer.Duck: return Ducking;
+                case Answer.Step: return Flat(stance - aimedAt).magnitude > 0.42f || Range > a.Move.Reach;
+                default: return false;
+            }
+        }
+
         /// <summary>A guard raised this late caught the punch on purpose: no chip, and a longer opening.</summary>
         const float PerfectWindow = 0.24f;
         public bool Perfect { get; private set; }
@@ -320,7 +395,7 @@ namespace Pugiloid
         {
             Blocks++;
             Perfect = fists[a.Side].GuardFor < PerfectWindow;
-            if (!Perfect) Hp = Mathf.Max(1f, Hp - a.Damage * 0.12f);
+            if (!Perfect) Hp = Mathf.Max(1f, Hp - a.Damage * 0.12f / Stats.Armour);
             AddRush(Perfect ? 0.2f : 0.14f);
             Charge.Gain(Perfect ? Charge.Perfect : Charge.Blocked);
             AudioHub.I.Play(Sfx.Block, 1f, Perfect ? 1.3f : 1f);
@@ -339,6 +414,7 @@ namespace Pugiloid
         void TakeHit(float dmg, Attack a)
         {
             TakenHits++;
+            dmg /= Stats.Armour;
             bool wasHealthy = Hp > MaxHp * 0.25f;
             Hp = Mathf.Max(0f, Hp - dmg);
             Charge.Drain(a.Kind == AttackKind.Body ? Charge.BodyBlow : Charge.HeadBlow);
@@ -383,7 +459,7 @@ namespace Pugiloid
             PilotInput inp = live ? raw : default;
 
             if (stun > 0f) stun -= dt;
-            daze = Mathf.MoveTowards(daze, 0f, dt * 0.09f);
+            daze = Mathf.MoveTowards(daze, 0f, dt * 0.09f * Stats.Clear);
             Charge.Tick(dt, fists[0].GuardHigh || fists[0].GuardLow || fists[1].GuardHigh || fists[1].GuardLow);
             if (measure > 0f) measure -= dt;
 
@@ -439,7 +515,7 @@ namespace Pugiloid
             Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
             if (m.sqrMagnitude < 0.0025f || rushOn) return;
             Vector3 f = Facing(), right = new Vector3(f.z, 0f, -f.x);
-            float speed = StepSpeed * (OffBalance ? 0.6f : 1f) * (Ducking ? 0.5f : 1f);
+            float speed = StepSpeed * Stats.Speed * (OffBalance ? 0.6f : 1f) * (Ducking ? 0.5f : 1f);
             stance += (right * m.x + f * m.y) * speed * dt;
             stance.x = Mathf.Clamp(stance.x, -2.6f, 2.6f);
             stance.z = Mathf.Clamp(stance.z, -3.3f, 2.4f);
@@ -647,6 +723,7 @@ namespace Pugiloid
             bool rushing = rushOn;
             float outT = rushing ? 0.05f : f.Type == PunchType.Hook ? 0.11f : f.Type == PunchType.Upper ? 0.1f : s == 0 ? 0.075f : 0.09f;
             float holdT = rushing ? 0.01f : 0.05f, backT = rushing ? 0.06f : 0.16f;
+            if (!rushing) { outT /= Stats.Speed; holdT /= Stats.Speed; backT /= Stats.Speed; }
             Vector3 rest = RestPose(s, f.GuardHigh, f.GuardLow, out Quaternion restRot);
             if (stun > 0f) rest += new Vector3(Sx(s) * 0.05f, -0.12f, -0.05f);
             if (Down) rest += new Vector3(Sx(s) * 0.15f, -0.5f, 0f);
@@ -738,7 +815,7 @@ namespace Pugiloid
         {
             float sx = Sx(s);
             Vector3 shoulder = new Vector3(sx * 0.34f, -0.5f, -0.05f);
-            Vector3 wrist = f.Pos + f.Rot * new Vector3(0f, 0f, -0.15f * GloveScale);
+            Vector3 wrist = f.Pos + f.Rot * new Vector3(0f, 0f, -0.15f * GloveScale * f.Size);
             Vector3 d = wrist - shoulder;
             float dist = d.magnitude;
             const float upperLen = ArmLen, foreLen = ArmLen;
@@ -763,6 +840,7 @@ namespace Pugiloid
             if (f.Ram.gameObject.activeSelf != ram) f.Ram.gameObject.SetActive(ram);
             Vector3 heel = over > 0f ? wrist - reach.normalized * ArmLen : elbow;
             Segment(f.Fore, heel, wrist);
+            f.Fore.localScale = Vector3.Scale(f.Fore.localScale, new Vector3(f.Thick, 1f, f.Thick));
             if (ram)
             {
                 Segment(f.Ram, elbow, heel + reach.normalized * 0.05f);
@@ -794,7 +872,7 @@ namespace Pugiloid
             int code = Combos.Code(s, f.Type);
             Combination combination = rush || f.Balance < Feet.GoodBalance || f.Behind < 1f ? null : Combos.Finishing(landedRun, code);
             float finish = combination != null ? 1f + combination.Bonus * f.Balance : 1f;
-            float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish) * PowerScale;
+            float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish) * PowerScale * Stats.Power;
             bool big = combination != null && combination.Punches.Length >= 3;
             bool loaded = !rush && f.Behind >= 1f && (big || (f.Load >= 1.25f && f.Balance >= 0.5f));
             Spot aimed = op != null ? op.OpenSpot : Spot.None;
