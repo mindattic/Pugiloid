@@ -57,6 +57,10 @@ namespace Pugiloid
         public int TakenHits { get; private set; }
 
         public Feet Feet { get; } = new Feet();
+        public Charge Charge { get; } = new Charge();
+        /// <summary>How punch drunk the pilot is, 0..1 (RSB-T40): the wear so far, and the last few hits still ringing.</summary>
+        public float Drunk => Mathf.Clamp01(0.7f * Mathf.Pow(1f - Hp / MaxHp, 1.3f) + daze);
+        float daze;
         public float Balance => Feet.Balance;
         /// <summary>Punches landed in a row, each within reach of the last.</summary>
         public int Combo { get; private set; }
@@ -98,7 +102,7 @@ namespace Pugiloid
             public FS S;
             public float T0;
             public PunchType Type;
-            public float Load, Balance, Combo;
+            public float Load, Balance, Combo, Behind;
             public bool Resolved;
             public PunchResult Result;
             public Vector3 Pos;
@@ -182,6 +186,8 @@ namespace Pugiloid
         {
             Hp = MaxHp;
             Rush = 0f;
+            daze = 0f;
+            Charge.Reset();
             Down = false;
             downBlend = 0f;
             rushLeft = 0;
@@ -303,6 +309,7 @@ namespace Pugiloid
             Perfect = false;
             Evades++;
             AddRush(0.22f);
+            Charge.Gain(Charge.Evaded);
             AudioHub.I.Play(Sfx.Dodge, 0.9f, 1.2f);
             Hud.Popup(text);
             if (Match.I != null) Match.I.Note(evaded: true);
@@ -315,6 +322,7 @@ namespace Pugiloid
             Perfect = fists[a.Side].GuardFor < PerfectWindow;
             if (!Perfect) Hp = Mathf.Max(1f, Hp - a.Damage * 0.12f);
             AddRush(Perfect ? 0.2f : 0.14f);
+            Charge.Gain(Perfect ? Charge.Perfect : Charge.Blocked);
             AudioHub.I.Play(Sfx.Block, 1f, Perfect ? 1.3f : 1f);
             if (Perfect) Hud.Popup("PERFECT BLOCK");
             Juice.I.Shake(0.025f);
@@ -333,6 +341,9 @@ namespace Pugiloid
             TakenHits++;
             bool wasHealthy = Hp > MaxHp * 0.25f;
             Hp = Mathf.Max(0f, Hp - dmg);
+            Charge.Drain(a.Kind == AttackKind.Body ? Charge.BodyBlow : Charge.HeadBlow);
+            daze = Mathf.Min(0.6f, daze + 0.12f + dmg * 0.012f);
+            if (PixelView.I != null) PixelView.I.Knock(Mathf.Clamp01(0.4f + dmg * 0.03f));
             AudioHub.I.Play(Sfx.Hurt);
             if (wasHealthy && Hp > 0f && Hp <= MaxHp * 0.25f) AudioHub.I.Play(Sfx.Danger, 0.8f);
             Juice.I.Shake(0.09f + dmg * 0.004f);
@@ -372,6 +383,8 @@ namespace Pugiloid
             PilotInput inp = live ? raw : default;
 
             if (stun > 0f) stun -= dt;
+            daze = Mathf.MoveTowards(daze, 0f, dt * 0.09f);
+            Charge.Tick(dt, fists[0].GuardHigh || fists[0].GuardLow || fists[1].GuardHigh || fists[1].GuardLow);
             if (measure > 0f) measure -= dt;
 
             Footwork(inp, dt);
@@ -589,7 +602,8 @@ namespace Pugiloid
             // The turn counts from this punch on: repeating a side costs the repeat, not the punch after it.
             Feet.Turn(s, t);
             f.Balance = Balance;
-            f.Combo = Mathf.Lerp(0.7f, 1f, f.Balance) * (1f + ComboBonus);
+            f.Behind = Charge.Spend(Charge.CostOf(s, t), f.Balance);
+            f.Combo = Mathf.Lerp(0.7f, 1f, f.Balance) * (1f + ComboBonus) * f.Behind;
             balanceSum += f.Balance;
             balanceCount++;
             if (Combo > 0) comboLeft = ComboWindow;
@@ -778,11 +792,11 @@ namespace Pugiloid
             float baseDmg = f.Type == PunchType.Straight ? (s == 0 ? 3.4f : 5f) : f.Type == PunchType.Hook ? 4.8f : 4.6f;
             float rangeMul = range < CloseRange ? (f.Type == PunchType.Straight ? 0.75f : 1.15f) : 1f;
             int code = Combos.Code(s, f.Type);
-            Combination combination = rush || f.Balance < Feet.GoodBalance ? null : Combos.Finishing(landedRun, code);
+            Combination combination = rush || f.Balance < Feet.GoodBalance || f.Behind < 1f ? null : Combos.Finishing(landedRun, code);
             float finish = combination != null ? 1f + combination.Bonus * f.Balance : 1f;
             float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish) * PowerScale;
             bool big = combination != null && combination.Punches.Length >= 3;
-            bool loaded = !rush && (big || (f.Load >= 1.25f && f.Balance >= 0.5f));
+            bool loaded = !rush && f.Behind >= 1f && (big || (f.Load >= 1.25f && f.Balance >= 0.5f));
             Spot aimed = op != null ? op.OpenSpot : Spot.None;
             PunchResult r;
             if (op == null) r = PunchResult.Ignored;
@@ -803,6 +817,7 @@ namespace Pugiloid
                     {
                         // Something solid to hit: the feet are set again, whichever hand it was.
                         Feet.Plant();
+                        Charge.Gain(Charge.Opening);
                         Hud.Popup(Openings.NameOf(aimed) + (op.Chain > 1 ? "  X" + op.Chain : "") + "!");
                     }
                     if (!rush)

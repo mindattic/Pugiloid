@@ -52,6 +52,7 @@ namespace Pugiloid
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-autoplay") autoplayFlag = true;
+                if (args[i] == "-takehits") takeHits = true;   // the bot stands there: for looking at the punch-drunk picture (RSB-T40)
                 if (args[i] == "-gym")
                 {
                     gymFlag = true;
@@ -137,7 +138,7 @@ namespace Pugiloid
         void StartDemo()
         {
             PlayerRig.I.Autoplay = true;
-            PlayerRig.I.Bot.Passive = false;
+            PlayerRig.I.Bot.Passive = takeHits;
             PlayerRig.I.Bot.Skill = 0.8f;
             PlayerRig.I.PowerScale = 1f;
             Match.I.Begin(Roster.All[demoIndex], true, won =>
@@ -166,7 +167,7 @@ namespace Pugiloid
         void StartBout()
         {
             PlayerRig.I.Autoplay = autoplayFlag || SelfTest || tour;
-            PlayerRig.I.Bot.Passive = false;
+            PlayerRig.I.Bot.Passive = takeHits;
             PlayerRig.I.Bot.Skill = 0.9f;
             Effects.I.Clear();
             SetMode(Mode.Bout);
@@ -174,6 +175,7 @@ namespace Pugiloid
         }
 
         int firstLesson;
+        bool takeHits;
         RobotDef exhibition;   // a robot from Robot Studio (RSB-T25): one bout, off the record
 
         static RobotDef LoadRobot(string path)

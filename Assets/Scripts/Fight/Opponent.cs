@@ -65,6 +65,8 @@ namespace Pugiloid
         public Spot OpenSpot => State == St.Opened ? open : Spot.None;
         public float OpenLeft => State == St.Opened && openLen > 0f ? Mathf.Clamp01(openLeft / openLen) : 0f;
         public int Chain { get; private set; }
+        public Charge Charge { get; } = new Charge();
+        bool resting;                      // its battery ran down: it covers up until there's enough to fight with
         public int ChainMax => Def != null ? Def.Chain : 0;
         Spot open;
         float openLeft, openLen;
@@ -185,6 +187,8 @@ namespace Pugiloid
             Posed = false;
             Dummy = Sparring = false;
             rockedFor = steadyLeft = 0f;
+            Charge.Reset();
+            resting = false;
             ResetPosition();
             MaxHp = def.Hp;
             Hp = def.Hp;
@@ -372,6 +376,7 @@ namespace Pugiloid
             {
                 slipTarget = side == 0 ? 0.42f : -0.42f;   // sway away from the punching fist
                 slipLeft = 0.38f;
+                Charge.Gain(Charge.Evaded);
                 return PunchResult.Missed;
             }
 
@@ -397,6 +402,8 @@ namespace Pugiloid
                 Flash(Anchor.Fist0, 0.8f);
                 Flash(Anchor.Fist1, 0.8f);
                 kickTorsoVel += new Vector3(0, 0, 0.15f);
+                Charge.Gain(Charge.Blocked);
+                if (PlayerRig.I != null) PlayerRig.I.Charge.Drain(Charge.Foiled * 0.5f);
                 if (Def.Counter > 0f && Random.value < Def.Counter)
                     StartAttack(CounterAttack(), 0.26f, 0);
                 return PunchResult.Blocked;
@@ -424,6 +431,7 @@ namespace Pugiloid
                 if (plateHp <= 0f) BreakPlate();
             }
             Hp = Dummy || Sparring ? MaxHp : Mathf.Max(0f, Hp - dmg);
+            Charge.Drain(high ? Charge.HeadBlow : Charge.BodyBlow);
 
             float k = Mathf.Clamp(power / 5f, 0.4f, 1.6f) * (counter ? 1.4f : 1f);
             float sideKick = side == 0 ? 1f : -1f;
@@ -650,8 +658,14 @@ namespace Pugiloid
                             break;
                         }
                     }
-                    attackTimer -= dt;
-                    if (attackTimer <= 0f)
+                    if (Charge.Low && !resting)
+                    {
+                        resting = true;
+                        Hud.Popup("IT'S RUNNING LOW");
+                    }
+                    else if (resting && Charge.Level > 60f) resting = false;
+                    if (!resting) attackTimer -= dt;
+                    if (attackTimer <= 0f && !resting)
                     {
                         int combo = Def.ComboMax > 1 && Random.value < Def.ComboChance ? Random.Range(1, Def.ComboMax) : 0;
                         StartAttack(Choose(1f), 0f, combo);
@@ -666,6 +680,9 @@ namespace Pugiloid
                             SetState(St.Feint);
                             break;
                         }
+                        Attack paid = Current;
+                        paid.Damage *= Charge.Spend(Charge.CostOf(paid.Kind));
+                        Current = paid;
                         strikeFrom = rig.Fist[Current.Side];
                         strikeAim = PlayerRig.I != null ? PlayerRig.I.HeadBase : PlayerRig.CamBase;
                         SetState(St.Strike);
@@ -719,9 +736,11 @@ namespace Pugiloid
             switch (r)
             {
                 case DefenseResult.Evaded:
+                    Charge.Drain(Charge.Foiled);
                     OpenUp(Openings.After(Current.Kind, Current.Side, false), Def.OpenTime * 1.1f, true);
                     return;
                 case DefenseResult.Blocked:
+                    Charge.Drain(Charge.Foiled * 0.6f);
                     Flash(Anchor.Fist0 + Current.Side, 1f);
                     // In the middle of its own combination it keeps coming; the last punch of it is the one to answer.
                     if (comboLeft <= 0)
@@ -744,6 +763,7 @@ namespace Pugiloid
             float dt = Time.deltaTime;
             if (!Posed) StateTime += dt;
             if (hitWindow > 0f) hitWindow -= dt;
+            if (!Posed) Charge.Tick(dt, State == St.Idle && !resting);
             if (steadyLeft > 0f) steadyLeft -= dt;
             if (coldFor > 0f) coldFor -= dt;
             if (State == St.Stagger) rockedFor += dt;

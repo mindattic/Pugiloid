@@ -107,6 +107,23 @@ punches open the robot up:
 
 After a broken chain it covers up for a few seconds and swings back.
 
+### Charge
+
+Under each fighter's armour is a **battery**, and both of you live by the same rules:
+
+- Every punch spends charge: a jab least, an uppercut most, and up to 60% more off balance.
+- It comes back when you stop punching, more slowly behind a guard.
+- **Defence pays.** A block, a perfect block or a dodge gives you charge and takes some from the puncher. So does a
+  punch into an opening, which covers most of its own cost.
+- Body blows drain it faster than head shots.
+- Run it flat and your punches still go out with as little as a third of their power, and no combination counts. A robot that runs low covers
+  up until it has recovered.
+
+### Punch drunk
+
+Each hit you take breaks up the reception. The more punishment you carry, the more the armour loses its outlines and
+clean shading, until the picture is coarse, dithered 16-bit pixels. It clears as the last hits wear off and between rounds.
+
 ### Power is stance
 
 Your body carries a **coil** (shoulders and hips wound to load the rear hand or the lead hand)

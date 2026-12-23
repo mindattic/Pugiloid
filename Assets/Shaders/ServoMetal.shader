@@ -19,6 +19,7 @@ Shader "Pugiloid/Metal"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
         CBUFFER_END
+        float _Drunk;   // 0 clear-headed .. 1 out on its feet (RSB-T40, PixelView)
 
         struct Attributes
         {
@@ -73,7 +74,13 @@ Shader "Pugiloid/Metal"
                 light = lerp(light, 1.0, step(0.5, i.color.g));
                 // A flash lifts dark metal as well as bright.
                 light = light * _Tint.r + max(0.0, _Tint.r - 1.0) * 0.18;
-                light = floor(clamp(light, 0.09, 1.0) * 11.0 + 0.5) / 11.0;
+                light = clamp(light, 0.09, 1.0);
+                // Punch drunk, the clean steps give way to a few shades mixed in a 4x4 dither, as a 16-bit console did it.
+                static const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+                uint2 at = uint2(i.positionCS.xy) & 3;
+                float spread = lerp(0.5, (bayer[at.y * 4 + at.x] + 0.5) / 16.0, saturate(_Drunk * 2.0));
+                float steps = round(lerp(11.0, 4.0, saturate(_Drunk * 1.4)));
+                light = floor(light * steps + spread) / steps;
                 return half4(light, 0, 0, 1);
             }
             ENDHLSL
@@ -96,7 +103,7 @@ Shader "Pugiloid/Metal"
                 float3 world = TransformObjectToWorld(i.positionOS.xyz);
                 float away = -TransformWorldToView(world).z;
                 // The same width on screen near or far.
-                world += TransformObjectToWorldNormal(i.smoothOS) * (0.0021 * max(away, 0.3));
+                world += TransformObjectToWorldNormal(i.smoothOS) * (0.0021 * saturate(1.0 - _Drunk * 1.5) * max(away, 0.3));
                 return TransformWorldToHClip(world);
             }
 

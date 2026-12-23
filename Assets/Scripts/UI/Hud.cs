@@ -234,16 +234,18 @@ namespace Pugiloid
             Opponent op = Opponent.I;
             PlayerRig pl = PlayerRig.I;
 
-            Ui.Fill(new Rect(0, 0, W, 92f), new Color(0, 0, 0, 0.55f));
-            Ui.Fill(new Rect(0, 92f, W, 2f), Pal.Dark);
+            Ui.Fill(new Rect(0, 0, W, 100f), new Color(0, 0, 0, 0.55f));
+            Ui.Fill(new Rect(0, 100f, W, 2f), Pal.Dark);
             Ui.Text(new Rect(24f, 8f, 400f, 30f), Hud.PilotName, 24, Pal.Bright, TextAnchor.MiddleLeft);
             Ui.Segments(new Rect(24f, 42f, W * 0.5f - 150f, 22f), pl.Hp / pl.MaxHp, 20, Pal.Bright, Pal.Dark);
             Ui.Text(new Rect(W - 424f, 8f, 400f, 30f), op.Def != null ? op.Def.Name : "", 24, Pal.Bright, TextAnchor.MiddleRight);
             Ui.Segments(new Rect(W * 0.5f + 126f, 42f, W * 0.5f - 150f, 22f), op.MaxHp > 0 ? op.Hp / op.MaxHp : 0f, 20, Pal.Bright, Pal.Dark, true);
-            Pips(24f, 70f, m.PlayerKnockdowns, false);
-            Pips(W - 24f, 70f, m.OppKnockdowns, true);
+            Battery(new Rect(24f, 69f, W * 0.25f, 10f), pl.Charge, false);
+            Battery(new Rect(W * 0.75f - 24f, 69f, W * 0.25f, 10f), op.Charge, true);
+            Pips(24f, 82f, m.PlayerKnockdowns, false);
+            Pips(W - 24f, 82f, m.OppKnockdowns, true);
             if (op.Def != null && op.Def.Special == Special.Plate)
-                Ui.Text(new Rect(W - 524f, 64f, 400f, 24f), op.PlateOn ? "FACE PLATE  ON" : "FACE PLATE  CRACKED", 15, op.PlateOn ? Pal.Mid : Pal.Bright, TextAnchor.MiddleRight);
+                Ui.Text(new Rect(W * 0.5f + 126f, 64f, W * 0.25f - 160f, 24f), op.PlateOn ? "FACE PLATE  ON" : "FACE PLATE  CRACKED", 15, op.PlateOn ? Pal.Mid : Pal.Bright, TextAnchor.MiddleLeft);
 
             Ui.Text(new Rect(W * 0.5f - 100f, 4f, 200f, 24f), m.Round > 0 ? "ROUND " + m.Round : "", 18, Pal.Mid);
             bool hurry = m.Phase == Match.Ph.Fight && m.TimeLeft < 10f;
@@ -276,6 +278,13 @@ namespace Pugiloid
                     Ui.Segments(new Rect(W * 0.5f - 200f, 508f, 400f, 18f), m.MashNeed > 0 ? m.Mash / m.MashNeed : 0f, 16, Pal.Bright, Pal.Dark);
                 }
             }
+        }
+
+        /// <summary>What's left in a fighter's battery (RSB-T39), under its armour. It blinks when there's no punch left in it.</summary>
+        static void Battery(Rect r, Charge c, bool right)
+        {
+            Ui.Segments(r, c.Fraction, 25, c.Low && Blink(5f) ? Pal.Dark : Pal.Mid, Pal.Dark, right);
+            if (c.Low) Ui.Text(new Rect(right ? r.x - 170f : r.xMax + 10f, r.y - 8f, 160f, 24f), "LOW CHARGE", 15, Pal.Bright, right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft);
         }
 
         /// <summary>
