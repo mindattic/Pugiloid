@@ -64,9 +64,14 @@ namespace Pugiloid
                 case Game.Mode.Title: DrawTitle(g); break;
                 case Game.Mode.Controls: DrawControls(); break;
                 case Game.Mode.Ladder: DrawLadder(g); break;
+                case Game.Mode.Story: StoryMode.I.Draw(); break;
                 case Game.Mode.Bout:
-                    DrawFight();
-                    DrawOverlays();
+                    if (StoryMode.I.InCorner) StoryMode.I.DrawCorner();     // between rounds of a story bout (RSB-T49)
+                    else
+                    {
+                        DrawFight();
+                        DrawOverlays();
+                    }
                     if (Match.I.Phase == Match.Ph.Result) DrawResult(true);
                     if (g.Paused) DrawPause(g);
                     break;
@@ -100,7 +105,8 @@ namespace Pugiloid
             Ui.Text(new Rect(0, 104f + 5f, W, 120f), "PUGILOID", 112, Pal.Dark);
             Ui.Text(new Rect(0, 104f, W, 120f), "PUGILOID", 112, Pal.Bright);
             Ui.Text(new Rect(0, 222f, W, 40f), "REMOTE ROBOT BOXING CIRCUIT", 28, Pal.Mid);
-            DrawMenu(g, 312f, g.MenuItems.Length > 7 ? 24 : 28);
+            int n = g.MenuItems.Length;      // room for one more line than there is now
+            DrawMenu(g, n > 8 ? 272f : 312f, n > 9 ? 20 : n > 8 ? 22 : n > 7 ? 24 : 28);
             Ui.Text(new Rect(0, Ui.Height - 74f, W, 30f), "RECORD  " + g.Wins + " W  -  " + g.Losses + " L", 20, Pal.Mid);
             Ui.Text(new Rect(0, Ui.Height - 44f, W, 30f), "M SOUND   C SCANLINES   V PIXELS   F FULLSCREEN", 18, Pal.Dark);
         }

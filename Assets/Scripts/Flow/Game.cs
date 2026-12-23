@@ -11,11 +11,11 @@ namespace Pugiloid
     /// rematch screen and the champion's ending. Progress and the win/loss record are saved in PlayerPrefs. Command
     /// line: -autoplay lets the bot pilot real bouts; -gym opens in the gym and -controls on the controls; -shots DIR runs the self-test, saving screenshots to DIR and quitting;
     /// -gallery DIR pictures every boxer and its move set to DIR and quits; -workshop opens the workshop with every part to hand, and nothing is saved;
-    /// -fight NAME is one bout against that fighter, off the record.
+    /// -fight NAME is one bout against that fighter, off the record; -story, -scene and -story-auto are in StoryMode.cs.
     /// </summary>
     public sealed class Game : MonoBehaviour
     {
-        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop }
+        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop, Story }
 
         public static Game I { get; private set; }
 
@@ -76,13 +76,14 @@ namespace Pugiloid
                 }
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
-            bool saves = !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag;
+            bool saves = !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag && !StoryMode.Pictures;
+            StorySave.ReadOnly = !saves;
             Garage.Open(saves, workshopFlag, Career.BeatOnOldLadder);
             RobotFiles.ReadOnly = !saves;
         }
 
-        /// <summary>Only a person's own circuit bouts are written down or win parts (RSB-T34).</summary>
-        bool OnRecord => exhibition == null && !autoplayFlag && !tour && !SelfTest && !workshopFlag && galleryDir == null;
+        /// <summary>Only a person's own circuit and story bouts are written down or win parts (RSB-T34, RSB-T49).</summary>
+        bool OnRecord => exhibition == null && !autoplayFlag && !tour && !SelfTest && !workshopFlag && galleryDir == null && !StoryMode.Pictures;
 
         void Start()
         {
@@ -97,6 +98,7 @@ namespace Pugiloid
                 ToGym();
             }
             else if (controlsFlag) SetMode(Mode.Controls);
+            else if (StoryMode.Pictures) ToStory(StoryMode.I.Open);
             else if (workshopFlag)
             {
                 if (opponentsFlag) RobotFiles.Samples(3);
@@ -108,6 +110,7 @@ namespace Pugiloid
 
         void SetMode(Mode m)
         {
+            if (State == Mode.Story && m != Mode.Story) StoryMode.I.Close();
             State = m;
             ModeTime = 0f;
             Menu = 0;
@@ -119,9 +122,9 @@ namespace Pugiloid
             switch (State)
             {
                 case Mode.Title:
-                    var items = new System.Collections.Generic.List<string> { "NEW CIRCUIT" };
+                    var items = new System.Collections.Generic.List<string> { "STORY", "NEW CIRCUIT" };
                     int next = Career.NextFrom(0);
-                    if (Career.Any && next < Roster.All.Length) items.Add("CONTINUE  (BOUT " + (next + 1) + ")");
+                    if (Career.Any && next < Roster.All.Length) items.Add("CONTINUE CIRCUIT  (BOUT " + (next + 1) + ")");
                     items.Add(Garage.HasNews ? "WORKSHOP  (NEW PARTS)" : "WORKSHOP");
                     items.Add("GYM");
                     items.Add("CONTROLS");
@@ -151,7 +154,7 @@ namespace Pugiloid
             Gym.I.Begin();
         }
 
-        bool workshopFromTitle = true;
+        bool workshopFromTitle = true, workshopFromStory;
 
         /// <summary>The pilot's own robot on the stand (RSB-T35); leaving goes back to the title or the ladder.</summary>
         /// <param name="opponents">Opens on the opponents (RSB-T46), as it always does after a bout with one of them.</param>
@@ -165,7 +168,11 @@ namespace Pugiloid
                 designed = false;
                 exhibition = null;
             }
-            else workshopFromTitle = State == Mode.Title;
+            else
+            {
+                workshopFromTitle = State == Mode.Title;
+                workshopFromStory = State == Mode.Story;
+            }
             SetPaused(false);
             Match.I.Stop();
             Opponent.I.Hide();
@@ -176,8 +183,42 @@ namespace Pugiloid
             WorkshopScreen.I.Open(opponents, at);
         }
 
+        /// <summary>This bout is one of the story's (RSB-T49), so the story hears how it went and nothing goes on the circuit's record.</summary>
+        public bool StoryBout { get; private set; }
+
+        /// <summary>Clears the ring and hands over to the story: Open from the title, Carry after a bout, Return from the workshop.</summary>
+        void ToStory(Action how)
+        {
+            exhibition = null;
+            designed = StoryBout = false;
+            SetPaused(false);
+            Match.I.Stop();
+            Opponent.I.Hide();
+            PlayerRig.I.ResetForBout();
+            Effects.I.Clear();
+            Hud.ClearTransient();
+            AudioHub.I.StopMusic();
+            SetMode(Mode.Story);
+            how();
+        }
+
+        void TickStory(GameInput gi)
+        {
+            switch (StoryMode.I.Tick(gi))
+            {
+                case StoryMode.Ask.Title: ToTitle(); break;
+                case StoryMode.Ask.Workshop: ToWorkshop(); break;
+                case StoryMode.Ask.Bout:
+                    StoryBout = true;
+                    Current = StoryMode.I.Fighter;
+                    StartBout();
+                    break;
+            }
+        }
+
         public void ToTitle()
         {
+            StoryBout = false;
             if (designed) { designed = false; exhibition = null; }
             SetPaused(false);
             Gym.I.Stop();
@@ -205,6 +246,7 @@ namespace Pugiloid
 
         void ToLadder()
         {
+            StoryBout = false;
             exhibition = null;
             designed = false;
             SetPaused(false);
@@ -220,7 +262,7 @@ namespace Pugiloid
 
         void StartBout()
         {
-            PlayerRig.I.Autoplay = autoplayFlag || SelfTest || tour;
+            PlayerRig.I.Autoplay = autoplayFlag || SelfTest || tour || StoryBout && StoryMode.Auto;
             PlayerRig.I.Bot.Passive = takeHits;
             PlayerRig.I.Bot.Skill = 0.9f;
             PlayerRig.I.Equip(SelfTest || tour ? null : Garage.Robot);
@@ -259,6 +301,12 @@ namespace Pugiloid
 
         void OnBoutDone(bool won)
         {
+            if (StoryBout)
+            {
+                StoryMode.I.BoutDone(won);
+                ToStory(StoryMode.I.Carry);
+                return;
+            }
             if (exhibition != null)
             {
                 SetMode(Mode.Retry);
@@ -346,6 +394,7 @@ namespace Pugiloid
                     else if (gi.Back) { ToTitle(); AudioHub.I.Play(Sfx.Back); }
                     else if (gi.Skip) LadderWorkshop();
                     break;
+                case Mode.Story: TickStory(gi); break;
                 case Mode.Workshop:
                     if (!WorkshopScreen.I.Tick(gi)) break;
                     WorkshopScreen.I.Close();
@@ -355,6 +404,7 @@ namespace Pugiloid
                         designed = true;
                         StartBout();
                     }
+                    else if (workshopFromStory) ToStory(StoryMode.I.Return);
                     else if (workshopFromTitle) ToTitle();
                     else ToLadder();
                     break;
@@ -439,7 +489,8 @@ namespace Pugiloid
             switch (State)
             {
                 case Mode.Title:
-                    if (item.StartsWith("NEW")) { Current = 0; fromTheTop = true; ToLadder(); }
+                    if (item == "STORY") ToStory(StoryMode.I.Open);
+                    else if (item.StartsWith("NEW")) { Current = 0; fromTheTop = true; ToLadder(); }
                     else if (item.StartsWith("CONTINUE")) { Current = Career.NextFrom(0); fromTheTop = false; ToLadder(); }
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();

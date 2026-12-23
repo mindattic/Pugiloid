@@ -28,6 +28,9 @@ namespace Pugiloid
             root.AddComponent<Match>();
             root.AddComponent<Gym>();
             root.AddComponent<WorkshopScreen>();
+            root.AddComponent<StoryAudio>();
+            root.AddComponent<StoryStage>();
+            root.AddComponent<StoryMode>();
             root.AddComponent<Game>();
             root.AddComponent<Hud>();
         }

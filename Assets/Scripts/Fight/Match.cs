@@ -33,6 +33,8 @@ namespace Pugiloid
         public string ResultTitle { get; private set; } = "";
         public string ResultSub { get; private set; } = "";
         public float FightSeconds { get; private set; }
+        /// <summary>What the corner would fix, at the end of a round.</summary>
+        public string Advice { get; private set; } = "";
         public bool Demo { get; private set; }
         public RobotDef Def { get; private set; }
 
@@ -195,7 +197,7 @@ namespace Pugiloid
                     break;
 
                 case Ph.RoundEnd:
-                    if (PhaseTime >= 2.6f)
+                    if (PhaseTime >= StoryMode.I.Rest(Round) || StoryMode.I.RestOver)     // the corner talks in a story bout (RSB-T49)
                     {
                         if (Round < Rounds)
                         {
@@ -283,7 +285,8 @@ namespace Pugiloid
             Opponent.I.Active = false;
             Opponent.I.Neutral();
             PlayerRig.I.Controls = false;
-            if (!Demo) Hud.Banner("END OF ROUND " + Round, Round < Rounds ? CornerAdvice(PlayerRig.I, Opponent.I) : "", 2.6f);
+            Advice = Round < Rounds ? CornerAdvice(PlayerRig.I, Opponent.I) : "";
+            if (!Demo) Hud.Banner("END OF ROUND " + Round, Advice, Mathf.Min(2.6f, StoryMode.I.Rest(Round)));
             Set(Ph.RoundEnd);
         }
 

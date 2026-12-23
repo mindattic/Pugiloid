@@ -231,6 +231,29 @@ There are ten opponents, and each one teaches something the next one relies on:
 Progress (who you've beaten), your win-loss record and your best winning time against each
 opponent are saved between sessions.
 
+## The story
+
+**STORY** is first on the title. Scrap Fighter's story is one season aboard the *Long Patience*, six years short of Tau Ceti, where quarrels
+are settled by scrap fighters in a drained water tank called the Well. You are the new Hand of Arc Nine. People call you Nine.
+
+- **Ten matters, ten bouts**, against the same ten fighters. The Clerk reads both claims before the bell, and says how it was settled after.
+- **Losing never ends it.** The matter goes against you for now, the Clerk enters an appeal, and you fight it again.
+- **Between rounds** you see your corner, which has something to say about the fighter in front of you. The people you beat come and stand there.
+- **Between matters** the season page shows what's settled, who stands with you and how far there is to go. The workshop is one press away.
+- **Story wins earn parts** just as circuit wins do. They don't count on the circuit's ladder, record or best times.
+- There is one real choice, after the ninth bout.
+
+It saves as you go, apart from the circuit. Leave in the middle of a scene and that part starts again; leave in the middle of a bout and the matter is read again.
+
+| In a scene | Keyboard and mouse | Pad |
+| --- | --- | --- |
+| Finish the line, then the next | Enter, Space, click | X (Cross) |
+| Skip the scene | Tab | Select |
+| What was said | up | D-pad up |
+| Menu | Esc | Start, Circle |
+
+The people and facts are in [docs/story-bible.md](docs/story-bible.md), and every word said is in `Assets/Scripts/Story/StoryScript.cs` and `StorySeason.cs`.
+
 ## The workshop: build your own robot
 
 Your machine starts as **ARC-9**, built from Rivet's parts. Beat a fighter on the circuit and you win some of its parts:
@@ -275,7 +298,7 @@ A whole robot of one fighter's parts comes to:
 | Sovereign | 108 | 105 | 112 | 80 | 105 | 114 |
 
 The fists and forearms you fit are the ones you see in front of you. Your robot goes into the circuit, the gym and `-robot` bouts;
-only your own circuit bouts win parts or go on your record.
+only your own circuit and story bouts win parts, and only circuit bouts go on your record.
 
 ## The workshop: design an opponent
 
@@ -313,6 +336,10 @@ fought.
 - `Pugiloid.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
 - `Pugiloid.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
   random ones to look at if you have none. Nothing done in that session is saved.
+- `Pugiloid.exe -story <n>` starts the story at settlement n (0 the opening, 11 the ending). `-scene <name>` plays one scene, such as
+  `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the season page and
+  `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
+  `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that and leaves the file shut. None of these save anything.
 - `.\tools\boxer-sheets.ps1` runs `Pugiloid.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   its special, rocked, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
@@ -334,6 +361,7 @@ fought.
 | `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
 | `Assets/Scripts/UI` | The HUD and menus, the workshop screen, the low-resolution pixel view |
 | `Assets/Scripts/Flow` | Game (title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures), RobotFiles (the opponents' files) |
+| `Assets/Scripts/Story` | The story: StoryScript and StorySeason (every word), Cast (the people), Sets (the places), Tableau (who stands where and what the camera does), StoryStage (puts it on screen), StoryMode and StoryPages (what comes next, and the words over it), StoryAudio, StorySave |
 | `Assets/Boxers` | The boxer sheets (`tools/boxer-sheets.ps1`) |
 | `Assets/Editor/BuildScript.cs` | URP asset, material, scene, player settings, and the batch build |
 
