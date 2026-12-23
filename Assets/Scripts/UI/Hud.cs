@@ -109,7 +109,7 @@ namespace ScrapFighter
             Ui.Fill(new Rect(W * 0.5f - 300f, 292f, 600f, Ui.Height - 292f), new Color(0, 0, 0, 0.72f));   // or the robot behind shines through the words
             DrawMenu(g, n > 8 ? 272f : 312f, n > 9 ? 20 : n > 8 ? 22 : n > 7 ? 24 : 28);
             Ui.Text(new Rect(0, Ui.Height - 74f, W, 30f), "RECORD  " + g.Wins + " W  -  " + g.Losses + " L", 20, Pal.Mid);
-            Ui.Text(new Rect(0, Ui.Height - 44f, W, 30f), "M SOUND   C SCANLINES   V PIXELS   F FULLSCREEN", 18, Pal.Dark);
+            Ui.Text(new Rect(0, Ui.Height - 44f, W, 30f), "M SOUND   C SCANLINES   V PIXELS   F FULLSCREEN", 18, Pal.Mid);
         }
 
         void DrawMenu(Game g, float top, int size)

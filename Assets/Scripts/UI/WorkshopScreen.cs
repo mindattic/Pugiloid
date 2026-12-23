@@ -45,7 +45,7 @@ namespace ScrapFighter
             public float Fly;         // 1 just picked .. 0 seated
         }
 
-        const float RowH = 21f, Top = 82f, ListTop = 106f, Bottom = 660f, LeftX = 24f, LeftW = 300f, RightW = 372f, TurnSpeed = 110f, IdleTurn = 14f;
+        const float RowH = 21f, Top = 82f, ListTop = 110f, Bottom = 660f, LeftX = 24f, LeftW = 300f, RightW = 372f, TurnSpeed = 110f, IdleTurn = 14f;
         static readonly Vector3 Stand = new Vector3(400f, 0f, 0f);     // well away from the ring
         const string Letters = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-";
 
@@ -889,7 +889,7 @@ namespace ScrapFighter
                 else if (w.Value != null) Ui.Text(inside, w.Value, 14, sel ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 if (click && r.Contains(e.mousePosition)) hit = i;
             }
-            if (scroll > 0) Ui.Text(new Rect(LeftX, ListTop - 12f, LeftW, 12f), "MORE ABOVE", 12, Pal.Mid, TextAnchor.MiddleRight);
+            if (scroll > 0) Ui.Text(new Rect(LeftX, ListTop - 14f, LeftW, 14f), "MORE ABOVE", 12, Pal.Mid, TextAnchor.MiddleRight);
             if (scroll + shown < rows.Count) Ui.Text(new Rect(LeftX, Bottom - 2f, LeftW, 14f), "MORE BELOW", 12, Pal.Mid, TextAnchor.MiddleRight);
             if (e.type == EventType.ScrollWheel && !Naming && new Rect(LeftX, ListTop, LeftW, Bottom - ListTop).Contains(e.mousePosition))
             {
