@@ -57,6 +57,8 @@ namespace Pugiloid
         const float RushWind = 0.5f, RushGap = 0.1f, RushPower = 2.6f, RushReach = 0.3f;
         /// <summary>How long a fighter's line may be down in all, over a whole bout.</summary>
         public const float HeldFor = 60f;
+        /// <summary>And how long at a time.</summary>
+        public const float HeldAtOnce = 20f;
         const int MashGap = 4;         // no hand is quicker than fifteen a second
 
         sealed class Swing
@@ -86,7 +88,7 @@ namespace Pugiloid
 
         readonly List<Swing> swings = new List<Swing>();
         readonly float[] mash = new float[2];
-        readonly int[] mashedAt = new int[2], heldLeft = new int[2];
+        readonly int[] mashedAt = new int[2], heldLeft = new int[2], goneFor = new int[2];
         readonly bool[] away = new bool[2];
         int clock, wait, nextId, countWait;
         BoutPhase heldFrom;
@@ -123,7 +125,9 @@ namespace Pugiloid
         public void Connection(int seat, int delay, int jitter, int view)
         {
             Fighter f = Fighters[seat];
-            f.Delay = Num.Clamp(delay, 0, Fighter.Rate / 4);
+            int allowed = Num.Min(delay, f.Trusted);
+            view -= delay - allowed;
+            f.Delay = Num.Clamp(allowed, 0, Fighter.Rate / 4);
             f.Jitter = Num.Clamp(jitter, 1, Fighter.Rate / 8);
             f.View = Num.Clamp(view, 0, Fighter.Rate / 3);
         }
@@ -141,7 +145,7 @@ namespace Pugiloid
                 mashedAt[seat] = arrived;
                 mash[seat] += 1f;
             }
-            f.Hear(Num.Clamp(stamp, arrived - f.Lag, arrived), what);
+            f.Hear(Num.Clamp(stamp, arrived - f.Lag, arrived), arrived, what);
         }
 
         /// <summary>A fighter's line dropped, or is back. The bout stops and waits, for so long in all.</summary>
@@ -149,9 +153,10 @@ namespace Pugiloid
         {
             if (Over || away[seat] == gone) return;
             away[seat] = gone;
+            goneFor[seat] = 0;
             if (gone)
             {
-                Fighters[seat].Hear(Tick, FighterInput.Nothing);
+                Fighters[seat].Hear(Tick, Tick, FighterInput.Nothing);
                 // Nobody starts anything new, but what's already on its way still lands: pulling the plug is no defence.
                 foreach (Fighter f in Fighters) f.LiveFrom = int.MaxValue;
             }
@@ -163,7 +168,8 @@ namespace Pugiloid
             }
         }
 
-        public float HeldLeft(int seat) => heldLeft[seat] / (float)Fighter.Rate;
+        /// <summary>How much longer the bout will wait for a fighter whose line is down.</summary>
+        public float HeldLeft(int seat) => Num.Min(heldLeft[seat], Fighter.Ticks(HeldAtOnce) - goneFor[seat]) / (float)Fighter.Rate;
 
         /// <summary>A fighter has left for good.</summary>
         public void Forfeit(int seat)
@@ -184,7 +190,7 @@ namespace Pugiloid
 
             if (Over) return;
             for (int s = 0; s < 2; s++)
-                if (away[s] && --heldLeft[s] <= 0) { End(1 - s, "WALKED OUT"); return; }
+                if (away[s] && (--heldLeft[s] <= 0 || ++goneFor[s] >= Fighter.Ticks(HeldAtOnce))) { End(1 - s, "WALKED OUT"); return; }
             if (Phase == BoutPhase.Held) return;
             if ((away[0] || away[1]) && swings.Count == 0 && !Out(Fighters[0]) && !Out(Fighters[1]))
             {
@@ -354,6 +360,7 @@ namespace Pugiloid
             }
             Posture p = at.Posture;
             DefenseResult r = Defence.Judge(kind, from, p, range, reach, Apart(at.X, at.Z, w.AimX, w.AimZ), out float mult, out string how);
+            if (r != DefenseResult.Hit && !w.Rush) at.Stopped(w.Start);
             if (r == DefenseResult.Evaded)
             {
                 e.Result = PunchResult.Missed;

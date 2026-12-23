@@ -1,0 +1,7 @@
+{
+  "_": "An example. Copy it to hosting.local.json, which git ignores, and put the real values there.",
+  "server": "https://scrapfighter.example.com",
+  "target": "root@server.example.com",
+  "key": "~/.ssh/id_ed25519",
+  "port": 3061
+}

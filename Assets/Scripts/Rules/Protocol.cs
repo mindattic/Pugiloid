@@ -35,7 +35,7 @@ namespace Pugiloid
         {
             switch (why)
             {
-                case Update: return "Your game and the server are different versions. Update your game to play online.";
+                case Update: return "Your game and the server are different versions. Update Scrap Fighter to play online.";
                 case Closed: return "That room has closed.";
                 case Full: return "Both corners are taken. You can still watch.";
                 case WrongPassword: return "Wrong password.";

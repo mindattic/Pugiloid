@@ -52,6 +52,12 @@ namespace Pugiloid
         /// <summary>In ticks: how long its messages take, how much more to wait for a late one, and how far behind the server it sees.</summary>
         public int Delay, Jitter, View;
         public int Lag => Delay + Jitter;
+        /// <summary>The most delay it's allowed for: less, once it has answered punches sooner than that delay leaves time to.</summary>
+        public int Trusted = Rate;
+        const int Quickest = 15, Proofs = 8;             // nobody sees a punch and picks the right answer much inside a quarter of a second
+        readonly List<int> answers = new List<int>();
+        /// <summary>When the message that last changed its guard, lean or crouch came in.</summary>
+        public int AnsweredAt { get; private set; }
 
         public float Hp = MaxHp, Rush;
         public float X, Z;
@@ -71,10 +77,11 @@ namespace Pugiloid
         public int Thrown, Landed, Blocks, Evades, BestCombo, Knockdowns;
         public float Points;
 
+        const Held Defending = Held.High0 | Held.Low0 | Held.High1 | Held.Low1 | Held.LeanLeft | Held.LeanRight | Held.Duck;
         FighterInput held = FighterInput.Nothing;
         bool leanLeft, leanRight;
         int queued = FighterInput.NoPunch, queueUntil, nextPunchAt;
-        readonly List<(int At, FighterInput What)> inbox = new List<(int, FighterInput)>();
+        readonly List<(int At, int Arrived, FighterInput What)> inbox = new List<(int, int, FighterInput)>();
 
         public Fighter(int seat, RobotPlan robot)
         {
@@ -128,12 +135,28 @@ namespace Pugiloid
         }
 
         /// <summary>Takes a message in, to be used when this fighter's clock gets to it. at is already held to what's believable.</summary>
-        public void Hear(int at, FighterInput what)
+        public void Hear(int at, int arrived, FighterInput what)
         {
             if (inbox.Count >= InputsKept) return;
             // In the order they were sent, whatever their stamps say.
             if (inbox.Count > 0) at = Math.Max(at, inbox[inbox.Count - 1].At);
-            inbox.Add((at, what));
+            inbox.Add((at, arrived, what));
+        }
+
+        /// <summary>
+        /// It stopped a punch thrown at that tick. A line that says it's slower than it is buys time to answer in, and this is
+        /// what gives it away: again and again the answer is here before a line that slow could have brought it.
+        /// </summary>
+        public void Stopped(int thrown)
+        {
+            int took = AnsweredAt - thrown - 2 * Delay;
+            if (took <= 0) return;                       // a guess, or it was covered already
+            answers.Add(took);
+            if (answers.Count < Proofs) return;
+            answers.Sort();
+            int usual = answers[Proofs / 2];
+            answers.Clear();
+            if (usual < Quickest) Trusted = Num.Max(0, Num.Min(Trusted, Delay) - (Quickest - usual + 1) / 2);
         }
 
         /// <summary>One tick of this fighter's own clock. The answer is a punch that sets off now, or NoPunch.</summary>
@@ -185,6 +208,7 @@ namespace Pugiloid
                 FighterInput i = inbox[n].What;
                 leanLeft |= (i.Held & Held.LeanLeft) != 0 && (held.Held & Held.LeanLeft) == 0;
                 leanRight |= (i.Held & Held.LeanRight) != 0 && (held.Held & Held.LeanRight) == 0;
+                if (((i.Held ^ held.Held) & Defending) != 0) AnsweredAt = inbox[n].Arrived;
                 held = i;
                 if (i.Punch == FighterInput.NoPunch || !Live || Helpless || Rushing || Now < StunUntil) continue;
                 // Hammering over a punch that's still waiting outruns the feet.

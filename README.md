@@ -324,6 +324,11 @@ They're saved as you change them, one file each, in the folder Robot Studio uses
 Studio leaves how an opponent fights as it was. A shared file goes in the same folder; one that's damaged is listed but can't be
 fought.
 
+## Online
+
+Two people can box each other with their own robots while others watch, through a small room server that referees every bout by the same rules for both.
+The screens for it are still being built. How it works, how to run it and how to put it on a server: [docs/online.md](docs/online.md).
+
 ## Build and run
 
 - `.\build.ps1` builds the Windows player to `Build\Windows\Pugiloid.exe` with Unity 7
@@ -358,6 +363,7 @@ fought.
 | `Assets/Scripts/Fight` | Roster (the ten fighters), Movesets (what each one throws, its special and its quirk, as data), Chassis (the shape of every body part), Rigging (joints and posing), Workshop (robots made of other robots' parts), Garage (your robot and the parts you've won), Designs (opponents people design), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
 | `Assets/Scripts/Rules` | What the game and the online server share, with no Unity in it (its own assembly): parts and what they're worth, robot files, punches, openings, combinations, feet, charge, and a whole bout between two pilots |
 | `Assets/Scripts/Net` | The game's line to that server; no screen uses it yet |
+| `Server` | The room server and its test bots |
 | `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
 | `Assets/Scripts/UI` | The HUD and menus, the workshop screen, the low-resolution pixel view |
 | `Assets/Scripts/Flow` | Game (title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures), RobotFiles (the opponents' files) |
