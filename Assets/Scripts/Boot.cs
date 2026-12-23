@@ -17,6 +17,7 @@ namespace ScrapFighter
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             var root = new GameObject("ScrapFighter");
+            if (PressKeys.On) root.AddComponent<PressKeys>();
             root.AddComponent<GameInput>();
             root.AddComponent<AudioHub>();
             root.AddComponent<Juice>();

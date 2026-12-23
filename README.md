@@ -345,6 +345,7 @@ The screens for it are still being built. How it works, how to run it and how to
   `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the season page and
   `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
   `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that and leaves the file shut. None of these save anything.
+- `ScrapFighter.exe -press "2:down 2.5:enter 6:w"` taps those keys at those seconds, for checking a screen with nobody at the keyboard, even behind other windows. It saves nothing, unless `-save-opponents` lets the workshop write its opponents' files.
 - `.\tools\boxer-sheets.ps1` runs `ScrapFighter.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   its special, rocked, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,

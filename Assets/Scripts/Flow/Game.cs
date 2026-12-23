@@ -11,7 +11,8 @@ namespace ScrapFighter
     /// rematch screen and the champion's ending. Progress and the win/loss record are saved in PlayerPrefs. Command
     /// line: -autoplay lets the bot pilot real bouts; -gym opens in the gym and -controls on the controls; -shots DIR runs the self-test, saving screenshots to DIR and quitting;
     /// -gallery DIR pictures every boxer and its move set to DIR and quits; -workshop opens the workshop with every part to hand, and nothing is saved;
-    /// -fight NAME is one bout against that fighter, off the record; -story, -scene and -story-auto are in StoryMode.cs.
+    /// -fight NAME is one bout against that fighter, off the record; -story, -scene and -story-auto are in StoryMode.cs;
+    /// -press and -save-opponents are in PressKeys.cs.
     /// </summary>
     public sealed class Game : MonoBehaviour
     {
@@ -76,14 +77,14 @@ namespace ScrapFighter
                 }
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
-            bool saves = !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag && !StoryMode.Pictures;
+            bool saves = !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag && !StoryMode.Pictures && !PressKeys.On;
             StorySave.ReadOnly = !saves;
             Garage.Open(saves, workshopFlag, Career.BeatOnOldLadder);
-            RobotFiles.ReadOnly = !saves;
+            RobotFiles.ReadOnly = !saves && !PressKeys.SavesOpponents;
         }
 
         /// <summary>Only a person's own circuit and story bouts are written down or win parts (RSB-T34, RSB-T49).</summary>
-        bool OnRecord => exhibition == null && !autoplayFlag && !tour && !SelfTest && !workshopFlag && galleryDir == null && !StoryMode.Pictures;
+        bool OnRecord => exhibition == null && !autoplayFlag && !tour && !SelfTest && !workshopFlag && galleryDir == null && !StoryMode.Pictures && !PressKeys.On;
 
         void Start()
         {
