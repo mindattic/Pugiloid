@@ -5,8 +5,8 @@ namespace ServoBout
 {
     /// <summary>
     /// The gym (RSB-T19): short lessons against a robot that stands open, one idea at a time - each punch and the way it
-    /// turns the feet, then the one-two, then balance held over a run, then a full combination - and last a sparring
-    /// round to block and slip in. After them the robot stands there to be hit for as long as you like.
+    /// turns the feet, then the one-two, then balance held over a run, then a full combination - and last sparring:
+    /// blocking and slipping, then answering through the openings that leaves. After them the robot stands there to be hit for as long as you like.
     /// </summary>
     public sealed class Gym : MonoBehaviour
     {
@@ -20,6 +20,8 @@ namespace ServoBout
             /// <summary>What a punch does to the count: +1, 0, or -1 to start it again.</summary>
             public Func<PunchReport, int> Score;
             public bool Sparring;
+            /// <summary>Counts blocks and evasions rather than punches.</summary>
+            public bool Defence;
         }
 
         public bool On { get; private set; }
@@ -42,6 +44,12 @@ namespace ServoBout
         static string Both(PunchType t) => K(0, t) + "   AND   " + K(1, t);
         static string OneTwo => K(0, PunchType.Straight) + ",   " + K(1, PunchType.Straight);
 
+        static string OpenKeys()
+        {
+            Spot s = Opponent.I.OpenSpot;
+            return s == Spot.None ? "BLOCK OR SLIP, THEN ANSWER" : Openings.NameOf(s) + "   " + Openings.Keys(s);
+        }
+
         void Awake()
         {
             I = this;
@@ -62,8 +70,12 @@ namespace ServoBout
                 new Lesson { Title = "ONE-TWO-THREE-TWO", Goal = 2, Body = "Jab, cross, left hook, cross. Each punch winds the next, and the last one lands with everything.",
                     Keys = () => OneTwo + ",   " + K(0, PunchType.Hook) + ",   " + K(1, PunchType.Straight),
                     Score = r => r.Landed && r.Combination == "ONE-TWO-THREE-TWO" ? 1 : 0 },
-                new Lesson { Title = "DEFENCE", Goal = 4, Sparring = true, Body = "It swings back now. Read the fist as it winds up, then block that side or lean out of the way.",
+                new Lesson { Title = "DEFENCE", Goal = 4, Sparring = true, Defence = true, Body = "It swings back now. Read the fist as it winds up, then block that side or lean out of the way.",
                     Keys = () => UnityEngine.InputSystem.Gamepad.current != null ? "BLOCK  L2 / R2     LEAN  L1 / R1" : "BLOCK  A / L     LEAN  Q / E", Score = r => 0 },
+                new Lesson { Title = "THE OPENING", Goal = 4, Sparring = true, Body = "Every punch it throws leaves a gap. Block or slip it, find the marker, and throw the punch it names.",
+                    Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening ? 1 : 0 },
+                new Lesson { Title = "THE DANCE", Goal = 2, Sparring = true, Body = "Hit the gap and it moves, and that opens the next. Follow it to the end twice. The chin hurts most.",
+                    Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening && Opponent.I.Chain >= Opponent.I.ChainMax ? 1 : 0 },
             };
         }
 
@@ -141,13 +153,13 @@ namespace ServoBout
                 if (passedFor <= 0f) StartLesson(index + 1);
                 return;
             }
-            if (lessons[index].Sparring)
+            if (lessons[index].Defence)
                 Count(PlayerRig.I.Blocks + PlayerRig.I.Evades - defenceFrom);
         }
 
         void OnPunch(PunchReport r)
         {
-            if (!On || !Ready || Done || Passed || lessons[index].Sparring) return;
+            if (!On || !Ready || Done || Passed || lessons[index].Defence) return;
             int add = lessons[index].Score(r);
             if (add < 0)
             {

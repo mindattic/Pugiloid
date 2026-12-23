@@ -39,6 +39,9 @@ namespace ServoBout
             lastW = lastH = 0;
         }
 
+        /// <summary>About how many rows of pixels the picture is drawn at: enough for the armour's edges to stay crisp.</summary>
+        public const float Lines = 360f;
+
         void LateUpdate()
         {
             Camera cam = PlayerRig.I != null ? PlayerRig.I.Cam : null;
@@ -51,7 +54,7 @@ namespace ServoBout
                 Release();
                 return;
             }
-            int k = Mathf.Max(1, Mathf.RoundToInt(Screen.height / 260f));
+            int k = Mathf.Max(1, Mathf.RoundToInt(Screen.height / Lines));
             int w = Mathf.Max(64, Screen.width / k), h = Mathf.Max(64, Screen.height / k);
             if (rt == null || w != lastW || h != lastH)
             {

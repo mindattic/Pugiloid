@@ -56,6 +56,7 @@ namespace ServoBout
                 if (args[i] == "-controls") controlsFlag = true;
                 if (args[i] == "--tour") tour = true;
                 if (args[i] == "-shots" && i + 1 < args.Length) shotsDir = args[i + 1];
+                if (args[i] == "-robot" && i + 1 < args.Length) exhibition = LoadRobot(args[i + 1]);
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
         }
@@ -66,6 +67,7 @@ namespace ServoBout
             ToTitle();
             if (shotsDir != null) StartCoroutine(ShotScript());
             else if (galleryDir != null) StartCoroutine(GalleryScript());
+            else if (exhibition != null) StartBout();
             else if (gymFlag) ToGym();
             else if (controlsFlag) SetMode(Mode.Controls);
         }
@@ -141,6 +143,7 @@ namespace ServoBout
 
         void ToLadder()
         {
+            exhibition = null;
             SetPaused(false);
             Match.I.Stop();
             Opponent.I.Hide();
@@ -159,11 +162,33 @@ namespace ServoBout
             PlayerRig.I.Bot.Skill = 0.9f;
             Effects.I.Clear();
             SetMode(Mode.Bout);
-            Match.I.Begin(Roster.All[Current], false, OnBoutDone);
+            Match.I.Begin(exhibition ?? Roster.All[Current], false, OnBoutDone);
+        }
+
+        RobotDef exhibition;   // a robot from Robot Studio (RSB-T25): one bout, off the record
+
+        static RobotDef LoadRobot(string path)
+        {
+            try
+            {
+                RobotDef d = Workshop.Make(JsonUtility.FromJson<RobotPlan>(File.ReadAllText(path)));
+                if (d == null) Debug.LogError("[ServoBout] no such base fighter in " + path);
+                return d;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[ServoBout] can't read the robot " + path + ": " + e.Message);
+                return null;
+            }
         }
 
         void OnBoutDone(bool won)
         {
+            if (exhibition != null)
+            {
+                SetMode(Mode.Retry);
+                return;
+            }
             if (tour)
             {
                 tourBouts++;
@@ -442,7 +467,7 @@ namespace ServoBout
             StartBout();
             yield return WaitFor(() => Match.I.Phase == Match.Ph.Fight, 15f);
             yield return new WaitForSecondsRealtime(3f);
-            yield return Shot("15-ninefold");
+            yield return Shot("15-sovereign");
 
             ToTitle();
             SetMode(Mode.Controls);

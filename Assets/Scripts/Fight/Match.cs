@@ -293,8 +293,8 @@ namespace ServoBout
             if (pl.Thrown < 8) return "Let your hands go";
             if (pl.AverageBalance < 0.65f) return "You're doubling up one side. Left, right, left";
             if (pl.TakenHits > pl.Blocks + pl.Evades) return "Watch which way the fist winds up, then move";
-            if (pl.Landed < pl.Thrown * 0.4f) return "You're hitting its guard. Go to the other height";
-            if (pl.BestCombo < 4) return "Don't stop at two. Jab, cross, left hook";
+            if (pl.Landed < pl.Thrown * 0.4f) return "Stop hitting its guard. Block, then hit the gap it leaves";
+            if (pl.BestCombo < 4) return "Hit the gap, then look for the next one";
             return "Good feet. Keep cycling your hands";
         }
 

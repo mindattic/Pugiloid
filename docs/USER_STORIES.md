@@ -41,3 +41,11 @@ _Nothing recorded yet._
 | RSB-T18 | 2026-12-22 | feature | closed | Balance from the average of foot turning scales combo power; jab, cross, hooks and uppercuts on D-pad+buttons or flicked on both analog sticks; input buffer, named combinations, feet and balance HUD, rumble | staged |
 | RSB-T19 | 2026-12-22 | feature | closed | A gym mode that teaches each punch, the foot turn, balance and named combinations against a robot that does not hit back until the last lessons; bout stats for balance and best combo | staged |
 | RSB-T20 | 2026-12-22 | feature | open | Balance-driven combinations works as one: wire its stories together and prove the feature's acceptance end to end | — |
+| RSB-T21 | 2026-12-22 | feature | open | The boxers and the pilot's arms look like sleek, purpose-built fighting machines, not assembled junk | — |
+| RSB-T22 | 2026-12-22 | feature | closed | Redraw all six robots and the pilot's gauntlets, arms and chest as sleek angular armour with tapered limbs; new taglines; no found objects | staged |
+| RSB-T23 | 2026-12-22 | feature | open | Robot Studio: an Electron app that shows every part of a robot and lets the owner swap and reassemble them, saved for the game to use | — |
+| RSB-T24 | 2026-12-22 | feature | closed | Every body part is its own piece in the game and the Studio: head, neck, upper torso, lower torso, shoulders, biceps, triceps, fists, pelvis, thighs, knees, ankles, feet (plus forearms and shins), with shared posing and part-swapping code | staged |
+| RSB-T25 | 2026-12-22 | feature | open | Robot Studio Electron app: 3D view of a robot assembled or exploded, a slot list, swap/remove/restore any part, save and load robots, fight one in the game | — |
+| RSB-T26 | 2026-12-22 | feature | closed | The pilot's own fists still look silly: drop the chest, and give the pilot detailed gauntlets (separate fingers, knuckles, thumb, wrist joint, sculpted forearm) held in a real boxing guard | staged |
+| RSB-T27 | 2026-12-22 | feature | closed | Defence opens a weak spot, the right punch into it opens the next: block or dodge, read the opening, chain the counters | staged |
+| RSB-T28 | 2026-12-22 | feature | open | Sleek robot fighters works as one: wire its stories together and prove the feature's acceptance end to end | — |

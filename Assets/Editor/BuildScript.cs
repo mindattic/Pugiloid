@@ -20,7 +20,7 @@ namespace ServoBout.EditorTools
         const string PipelinePath = "Assets/Settings/ServoBoutURP.asset";
         const string RendererPath = "Assets/Settings/ServoBoutURP_Renderer.asset";
         const string MaterialPath = "Assets/Resources/Materials/servo-shade-00.mat";
-        const string SpriteMaterialPath = "Assets/Resources/Materials/servo-sprite-00.mat";
+        const string MetalMaterialPath = "Assets/Resources/Materials/servo-metal-00.mat";
 
         [MenuItem("ServoBout/Setup Project")]
         public static void Setup()
@@ -85,7 +85,7 @@ namespace ServoBout.EditorTools
         static void EnsureMaterial()
         {
             EnsureMaterial(MaterialPath, "ServoBout/Shade");
-            EnsureMaterial(SpriteMaterialPath, "ServoBout/Sprite");   // RSB-T11: the boxers' sprite parts
+            EnsureMaterial(MetalMaterialPath, "ServoBout/Metal");   // RSB-T22: the robots' armour
         }
 
         static void EnsureMaterial(string path, string shaderName)

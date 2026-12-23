@@ -10,7 +10,7 @@ namespace ServoBout
         public PunchResult Result;
         public float Balance;
         public string Combination;      // the named combination it finished, or null
-        public bool Landed => Result == PunchResult.Hit || Result == PunchResult.Counter;
+        public bool Landed => Result == PunchResult.Hit || Result == PunchResult.Counter || Result == PunchResult.Opening;
     }
 
     public sealed class Combination

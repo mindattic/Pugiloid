@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ServoBout
 {
     public enum Guard { High, Low, Open }
-    public enum PunchResult { Ignored, Missed, Short, Blocked, Armor, Hit, Counter }
+    public enum PunchResult { Ignored, Missed, Short, Blocked, Armor, Hit, Counter, Opening }
     public enum DefenseResult { Hit, Blocked, Evaded }
 
     public struct Attack
@@ -17,15 +17,15 @@ namespace ServoBout
 
     /// <summary>
     /// The robot across the ring (RSB-T2). It is a set of separate parts with no parenting between them: every frame
-    /// the rig works out each joint (pelvis, torso, head, shoulders, elbows, fists) from the frame sizes, the pose and
-    /// the hit kicks, and each part rides its joint. Because the parts are independent they can fly in one by one to
+    /// the rig places the pelvis, chest, head, fists and feet from the frame sizes, the pose and the hit kicks, Rigging
+    /// solves the joints between them, and each part rides its joint. Because the parts are independent they can fly in one by one to
     /// assemble at the bell, slump into a heap at a knockdown and snap back together on the count, or burst apart on
     /// a knockout. The AI telegraphs every punch: the fist pulls back to a pose that says which punch is coming,
     /// flickers bright and chirps.
     /// </summary>
     public sealed class Opponent : MonoBehaviour
     {
-        public enum St { Offstage, Assembling, Idle, Windup, Strike, Recover, Stagger, Feint, Taunt, Down, Rising, KO, Victory }
+        public enum St { Offstage, Assembling, Idle, Windup, Strike, Recover, Stagger, Opened, Feint, Taunt, Down, Rising, KO, Victory }
 
         public static Opponent I { get; private set; }
 
@@ -54,15 +54,68 @@ namespace ServoBout
         bool Fighting => Active && (Sparring || (Match.I != null && Match.I.Live));
 
         public bool Busy => State == St.Assembling || State == St.Rising;
-        public bool Vulnerable => State == St.Windup || State == St.Recover || State == St.Stagger || State == St.Feint || State == St.Taunt;
+        public bool Vulnerable => State == St.Windup || State == St.Recover || State == St.Stagger || State == St.Opened || State == St.Feint || State == St.Taunt;
         public float TimeToImpact => State == St.Windup ? Current.Windup - StateTime + Current.StrikeTime
                                    : State == St.Strike ? Current.StrikeTime - StateTime : 99f;
         // World positions: the robot turns to face the pilot and follows them round the ring.
-        public Vector3 HeadPos => transform.TransformPoint(apos[(int)Anchor.Head]);
-        public Vector3 TorsoPos => transform.TransformPoint(apos[(int)Anchor.Torso]);
+        public Vector3 HeadPos => transform.TransformPoint(rig.Pos[(int)Anchor.Head]);
+        public Vector3 TorsoPos => transform.TransformPoint(rig.Pos[(int)Anchor.Torso]);
+
+        /// <summary>The gap it has left, how much of its time is left (1..0), and how many the pilot has found running (RSB-T27).</summary>
+        public Spot OpenSpot => State == St.Opened ? open : Spot.None;
+        public float OpenLeft => State == St.Opened && openLen > 0f ? Mathf.Clamp01(openLeft / openLen) : 0f;
+        public int Chain { get; private set; }
+        public int ChainMax => Def != null ? Def.Chain : 0;
+        Spot open;
+        float openLeft, openLen;
+        int chins;
+        float coldFor;                     // punches thrown at it on guard a moment ago
+
+        /// <summary>Where the gap is, in the world.</summary>
+        public Vector3 SpotPos
+        {
+            get
+            {
+                Quaternion r = transform.rotation;
+                switch (OpenSpot)
+                {
+                    case Spot.Face: return HeadPos + r * new Vector3(0f, 0.01f, -0.18f);
+                    case Spot.Chin: return HeadPos + r * new Vector3(0f, -0.17f, -0.15f);
+                    case Spot.HeadLeft: return HeadPos + r * new Vector3(-0.14f, 0.02f, -0.1f);
+                    case Spot.HeadRight: return HeadPos + r * new Vector3(0.14f, 0.02f, -0.1f);
+                    case Spot.BodyLeft: return TorsoPos + r * new Vector3(-0.2f * Def.Build.Torso, -0.14f, -0.14f);
+                    default: return TorsoPos + r * new Vector3(0.2f * Def.Build.Torso, -0.14f, -0.14f);
+                }
+            }
+        }
+
+        /// <summary>Leaves a gap for a moment. fresh starts a new chain; otherwise the pilot's last punch opened this one.</summary>
+        void OpenUp(Spot s, float seconds, bool fresh)
+        {
+            // Nothing on a plated head is a gap until the plate is off.
+            if (PlateOn && Openings.IsHead(s)) s = Chain % 2 == 0 ? Spot.BodyLeft : Spot.BodyRight;
+            if (fresh)
+            {
+                Chain = 0;
+                chins = 0;
+            }
+            open = s;
+            openLeft = openLen = seconds;
+            comboLeft = 0;
+            SetState(St.Opened);
+        }
+
+        /// <summary>It has seen enough: hands up, and it answers.</summary>
+        void CloseUp()
+        {
+            Guard = Random.value < Def.HighBias ? Guard.High : Guard.Low;
+            guardTimer = Random.Range(Def.GuardMin, Def.GuardMax);
+            attackTimer = Mathf.Min(attackTimer, Random.Range(0.35f, 0.8f));
+            SetState(St.Idle);
+        }
 
         /// <summary>How much armour a punch's power wears off: set so a robot takes a few good combinations to put down.</summary>
-        const float WearRate = 0.4f;
+        const float WearRate = 0.3f;
         /// <summary>How close it likes to work, and how fast it walks the pilot down.</summary>
         const float PreferredRange = 2.65f, ChaseRange = 2.85f, WalkSpeed = 0.9f;
 
@@ -70,7 +123,7 @@ namespace ServoBout
         {
             public GameObject Go;
             public Transform T;
-            public SpritePart S;
+            public MetalPart M;
             public PartSpec Spec;
             public float FloorY;
             public int Mode;                // 0 attached, 1 free (physics), 2 blending back
@@ -85,14 +138,21 @@ namespace ServoBout
         }
 
         readonly List<Part> parts = new List<Part>();
-        const int Anchors = (int)Anchor.Neck + 1;
-        readonly Vector3[] apos = new Vector3[Anchors];
-        readonly Quaternion[] arot = new Quaternion[Anchors];
-        readonly Vector3[] fist = new Vector3[2];
-        readonly Vector3[] elbow = new Vector3[2];
-        readonly float[] flash = new float[Anchors];
+        readonly Pose rig = new Pose();
+        readonly float[] flash = new float[RobotDef.Anchors];
+
+        /// <summary>A foot stays where it was put down until the body has moved off it, then steps.</summary>
+        struct Step
+        {
+            public Vector3 At, From;       // on the canvas, in the world
+            public Quaternion Rot, FromRot;
+            public float T;                // 0..1 through a step, 1 = planted
+        }
+        readonly Step[] feet = new Step[2];
+        const float StepTime = 0.17f, StepWhenOff = 0.15f, StepLift = 0.07f;
+        float lunge;                       // how far it has driven in behind a punch
         Vector3 kickHead, kickHeadVel, kickTorso, kickTorsoVel;
-        float lean, twist, slipX, slipTarget, slipLeft, lidLift;
+        float lean, twist, slipX, slipTarget, slipLeft, headLift;
         float guardTimer, attackTimer, adaptTimer, ventTimer, hitWindow, recoverLen, staggerLen;
         int comboLeft, hitsInWindow;
         float rockedFor, steadyLeft;     // how long it's been kept rocked, and how long it can't be again
@@ -128,12 +188,13 @@ namespace ServoBout
             ResetPosition();
             MaxHp = def.Hp;
             Hp = def.Hp;
-            PlateOn = def.Special == Special.Plate;
-            plateHp = def.PlateHp;
+            PlateOn = false;
+            foreach (PartSpec spec in def.Parts) PlateOn |= spec.Tag == "plate";   // any robot can wear one (Robot Studio)
+            plateHp = def.PlateHp > 0f ? def.PlateHp : 14f;
             Guard = Guard.High;
             Active = false;
             kickHead = kickHeadVel = kickTorso = kickTorsoVel = Vector3.zero;
-            lean = twist = slipX = slipTarget = lidLift = 0f;
+            lean = twist = slipX = slipTarget = headLift = lunge = 0f;
             zoneHits[0] = zoneHits[1] = 0;
             for (int i = 0; i < flash.Length; i++) flash[i] = 0f;
             // Per-bout AI clocks: left over from the last bout they fired at once (a vent at the first bell, a stale
@@ -145,27 +206,21 @@ namespace ServoBout
             hitsInWindow = 0;
             slipLeft = 0f;
 
-            var bake = System.Diagnostics.Stopwatch.StartNew();
+            var built = System.Diagnostics.Stopwatch.StartNew();
             foreach (PartSpec spec in def.Parts)
             {
-                if (spec.Segment && !def.Frame.Arms) continue;
-                // Every part is a sprite in 3D space (RSB-T11): a sheet baked from its found-object design, or a
-                // limb strip stretched between two joints.
                 var go = new GameObject(def.Name + "-" + spec.Anchor + (spec.Tag != null ? "-" + spec.Tag : ""));
                 go.transform.SetParent(transform, false);
-                bool fistPart = spec.Anchor == Anchor.Fist0 || spec.Anchor == Anchor.Fist1;
-                SpritePart sp = spec.Segment
-                    ? SpritePart.AddStrip(go, spec.SegW, spec.SegShade, spec.SegRibbed, 110f)
-                    : SpritePart.AddSheet(go, SpriteBaker.Bake(spec.Shape, go.name, fistPart ? 170f : spec.Anchor == Anchor.Head ? 130f : 100f));
+                Vector3 size = spec.Shape.Bounds.extents;
                 var p = new Part
                 {
-                    Go = go, T = go.transform, S = sp, Spec = spec,
-                    FloorY = spec.Segment ? spec.SegW * 0.5f : Mathf.Max(0.03f, Mathf.Min(spec.Shape.Bounds.extents.y, 0.18f))
+                    Go = go, T = go.transform, M = MetalPart.Add(go, spec.Shape), Spec = spec,
+                    FloorY = Mathf.Clamp(Mathf.Min(size.x, Mathf.Min(size.y, size.z)), 0.03f, 0.18f)
                 };
                 parts.Add(p);
                 go.SetActive(false);
             }
-            Debug.Log("[ServoBout] sprites " + def.Name + ": " + parts.Count + " parts baked in " + bake.ElapsedMilliseconds + " ms");
+            Debug.Log("[ServoBout] " + def.Name + ": " + parts.Count + " parts built in " + built.ElapsedMilliseconds + " ms");
             ComputeRig(0f, true);
             SetState(St.Offstage);
         }
@@ -262,7 +317,7 @@ namespace ServoBout
         /// <summary>Back to a neutral guard, e.g. at the bell, cancelling any punch in flight.</summary>
         public void Neutral()
         {
-            if (State == St.Windup || State == St.Strike || State == St.Recover || State == St.Stagger || State == St.Feint || State == St.Taunt)
+            if (State == St.Windup || State == St.Strike || State == St.Recover || State == St.Stagger || State == St.Opened || State == St.Feint || State == St.Taunt)
                 SetState(St.Idle);
             ResetAttackTimer(1f);
         }
@@ -282,7 +337,7 @@ namespace ServoBout
             Current = a;
             if (s == St.Strike)
             {
-                strikeFrom = fist[a.Side];
+                strikeFrom = rig.Fist[a.Side];
                 strikeAim = PlayerRig.CamBase;
             }
             State = s;
@@ -303,8 +358,9 @@ namespace ServoBout
 
         // ---------------------------------------------------------------- being punched
 
+        /// <param name="combination">It finished a named combination of three or more.</param>
         /// <param name="loaded">The pilot's whole body was behind it (a punch thrown from a wound stance).</param>
-        public PunchResult ReceivePunch(int side, PunchType type, float power, bool rush, bool loaded)
+        public PunchResult ReceivePunch(int side, PunchType type, float power, bool rush, bool loaded, bool combination)
         {
             if (!Active) return PunchResult.Ignored;
             if (State == St.Offstage || State == St.Assembling || State == St.Down || State == St.Rising || State == St.KO || State == St.Victory)
@@ -329,7 +385,10 @@ namespace ServoBout
             bool guarded = State == St.Idle && ((high && Guard == Guard.High) || (!high && Guard == Guard.Low));
             // Early in a wind-up a hit is a counter and knocks the punch away; late in it the punch is committed:
             // the hit still lands, but the punch comes through anyway.
-            bool counter = (State == St.Windup && StateTime < Current.Windup * 0.6f) || State == St.Feint;
+            // A punch thrown into a flurry isn't a counter: it has to be the one that was waited for.
+            bool flurry = coldFor > 0f;
+            if (!rush && State != St.Opened) coldFor = 0.9f;
+            bool counter = !flurry && (State == St.Windup && StateTime < Current.Windup * 0.6f) || State == St.Feint;
             bool committed = (State == St.Windup && !counter) || State == St.Strike;
             // A hook comes round the side of a high guard: it lands, softened.
             bool around = guarded && type == PunchType.Hook;
@@ -343,7 +402,21 @@ namespace ServoBout
                 return PunchResult.Blocked;
             }
 
-            float dmg = power * WearRate * (counter ? 1.6f : 1f) * (State == St.Taunt ? 1.4f : 1f) * (guarded ? (around && !rush ? 0.6f : 0.45f) : 1f);
+            // The dance: the punch that fits the gap, and what it does to it.
+            bool fits = State == St.Opened && !rush && Openings.Fits(open, side, type);
+            Spot spot = State == St.Opened ? open : Spot.None;
+            bool finish = false;
+            float worth;
+            if (fits)
+            {
+                Chain++;
+                finish = Chain >= Def.Chain;
+                worth = Openings.Worth(open) * (finish ? Openings.Finish : 1f);
+                if (open == Spot.Chin) { chins++; high = true; }
+            }
+            else worth = rush || counter || Dummy || State == St.Taunt || State == St.Stagger ? 1f : Openings.Chip;
+
+            float dmg = worth * power * WearRate * (counter ? 1.6f : 1f) * (State == St.Taunt ? 1.4f : 1f) * (guarded ? (around && !rush ? 0.6f : 0.45f) : 1f);
             if (!high && PlateOn)
             {
                 plateHp -= dmg;
@@ -389,10 +462,50 @@ namespace ServoBout
             hitsInWindow++;
             hitWindow = 1.2f;
 
-            if (counter) Stagger(0.65f, true);
-            else if (!committed && (rush || State == St.Taunt)) Stagger(0.42f);
-            else if (!committed && loaded) Stagger(0.45f);   // a punch with the whole body behind it rocks it
-            else if (!committed && hitsInWindow >= 3) { Stagger(0.5f); hitsInWindow = 0; }
+            if (State == St.Stagger && StateTime == 0f) return fits ? PunchResult.Opening : PunchResult.Hit;   // that cracked the plate
+            if (finish)
+            {
+                Hud.Callout("BREAK!");
+                Juice.I.HitStop(0.14f);
+                AudioHub.I.Play(Sfx.Armor, 0.9f, 0.6f);
+                if (Effects.I != null) Effects.I.Burst(HeadPos, 34, 4.5f);
+                kickTorsoVel += new Vector3(0f, 0.3f, 2.2f);
+                steadyLeft = 2.2f;
+                Stagger(0.75f, true);
+                return PunchResult.Opening;
+            }
+            if (fits)
+            {
+                OpenUp(Openings.Next(open, side, chins), Def.OpenTime * Mathf.Pow(Openings.Hurry, Chain), false);
+                return PunchResult.Opening;
+            }
+            if (spot != Spot.None)
+            {
+                // The wrong punch: it lands, but it wakes the robot up.
+                if (!rush) openLeft -= Openings.WrongPunch * openLen;
+                return PunchResult.Hit;
+            }
+
+            // From cold there are only two ways in: one punch timed into its wind-up, or a whole combination landed. Anything
+            // else just tells it where to put its hands, and it answers sooner.
+            if (counter) OpenUp(high ? Spot.Chin : side == 0 ? Spot.HeadLeft : Spot.HeadRight, Def.OpenTime, true);
+            else if (!committed && rush) Stagger(0.42f);
+            else if (!committed && State == St.Taunt) OpenUp(Spot.Face, Def.OpenTime, true);
+            else if (State == St.Idle && !Dummy)
+            {
+                if (combination && steadyLeft <= 0f)
+                {
+                    steadyLeft = 5f;
+                    OpenUp(high ? Spot.Chin : side == 0 ? Spot.HeadRight : Spot.HeadLeft, Def.OpenTime * 0.85f, true);
+                }
+                else
+                {
+                    Guard = high ? Guard.High : Guard.Low;
+                    guardTimer = Random.Range(Def.GuardMin, Def.GuardMax);
+                    attackTimer -= 0.35f;
+                }
+            }
+            else if (Dummy && loaded) Stagger(0.45f);
 
             return counter ? PunchResult.Counter : PunchResult.Hit;
         }
@@ -413,7 +526,7 @@ namespace ServoBout
             }
             AudioHub.I.Play(Sfx.Armor, 1f, 0.7f);
             AudioHub.I.Play(Sfx.Crash, 0.7f, 1.3f);
-            if (Effects.I != null) Effects.I.Burst(transform.TransformPoint(apos[(int)Anchor.Head] + new Vector3(0, 0, -0.3f)), 40, 4f);
+            if (Effects.I != null) Effects.I.Burst(transform.TransformPoint(rig.Pos[(int)Anchor.Head] + new Vector3(0, 0, -0.3f)), 40, 4f);
             Hud.Callout("PLATE CRACKED!");
             Stagger(0.8f, true);
         }
@@ -452,7 +565,10 @@ namespace ServoBout
             StateTime = 0f;
         }
 
-        void ResetAttackTimer(float scale = 1f) => attackTimer = Random.Range(Def.AttackMin, Def.AttackMax) * scale;
+        /// <summary>The robots' punches are what open them up, so they come often.</summary>
+        const float Tempo = 0.72f;
+
+        void ResetAttackTimer(float scale = 1f) => attackTimer = Random.Range(Def.AttackMin, Def.AttackMax) * scale * Tempo;
 
         Attack Make(AttackKind kind, int side, float windupScale)
         {
@@ -550,7 +666,7 @@ namespace ServoBout
                             SetState(St.Feint);
                             break;
                         }
-                        strikeFrom = fist[Current.Side];
+                        strikeFrom = rig.Fist[Current.Side];
                         strikeAim = PlayerRig.I != null ? PlayerRig.I.HeadBase : PlayerRig.CamBase;
                         SetState(St.Strike);
                         AudioHub.I.Play(Sfx.Whoosh, 0.8f, 0.8f);
@@ -584,6 +700,11 @@ namespace ServoBout
                     if (StateTime >= staggerLen) { SetState(St.Idle); attackTimer = Mathf.Min(attackTimer, 0.7f); }
                     break;
 
+                case St.Opened:
+                    openLeft -= dt;
+                    if (openLeft <= 0f) CloseUp();
+                    break;
+
                 case St.Taunt:
                     if (StateTime > 0.2f && StateTime < 1.4f && Effects.I != null && Random.value < 0.5f)
                         Effects.I.Steam(HeadPos + new Vector3(Random.Range(-0.2f, 0.2f), 0.15f, 0f));
@@ -597,8 +718,19 @@ namespace ServoBout
             DefenseResult r = PlayerRig.I != null ? PlayerRig.I.ResolveIncoming(Current, strikeAim) : DefenseResult.Evaded;
             switch (r)
             {
-                case DefenseResult.Evaded: recoverLen = 0.95f; comboLeft = 0; break;
-                case DefenseResult.Blocked: recoverLen = 0.5f; Flash(Anchor.Fist0 + Current.Side, 1f); break;
+                case DefenseResult.Evaded:
+                    OpenUp(Openings.After(Current.Kind, Current.Side, false), Def.OpenTime * 1.1f, true);
+                    return;
+                case DefenseResult.Blocked:
+                    Flash(Anchor.Fist0 + Current.Side, 1f);
+                    // In the middle of its own combination it keeps coming; the last punch of it is the one to answer.
+                    if (comboLeft <= 0)
+                    {
+                        OpenUp(Openings.After(Current.Kind, Current.Side, true), Def.OpenTime * (PlayerRig.I.Perfect ? Openings.PerfectBonus : 1f), true);
+                        return;
+                    }
+                    recoverLen = 0.4f;
+                    break;
                 default: recoverLen = 0.36f; break;
             }
             SetState(St.Recover);
@@ -613,13 +745,14 @@ namespace ServoBout
             if (!Posed) StateTime += dt;
             if (hitWindow > 0f) hitWindow -= dt;
             if (steadyLeft > 0f) steadyLeft -= dt;
+            if (coldFor > 0f) coldFor -= dt;
             if (State == St.Stagger) rockedFor += dt;
             else rockedFor = Mathf.Max(0f, rockedFor - dt * 1.5f);
 
             if (Posed) { }   // the gallery holds it where it was put
             else if (Fighting) Think(dt);
             else if (State == St.Windup || State == St.Strike || State == St.Feint) { SetState(St.Idle); ResetAttackTimer(); }
-            else if ((State == St.Recover && StateTime > recoverLen) || (State == St.Stagger && StateTime > staggerLen) || (State == St.Taunt && StateTime > 1.6f))
+            else if ((State == St.Recover && StateTime > recoverLen) || (State == St.Stagger && StateTime > staggerLen) || State == St.Opened || (State == St.Taunt && StateTime > 1.6f))
                 SetState(St.Idle);
 
             if (!Posed && (State == St.Assembling || State == St.Rising))
@@ -683,81 +816,130 @@ namespace ServoBout
             float bob = Mathf.Sin(t * 2.4f) * 0.03f;
             float sway = Mathf.Sin(t * 1.3f) * 0.07f + slipX;
 
-            float leanTarget = 0f, twistTarget = 0f;
+            // At rest it crouches a little toward the pilot, its left shoulder leading. A wind-up turns the punching
+            // shoulder away; the strike throws it back through.
+            float leanTarget = -7f, twistTarget = 9f;
+            float drive = 0f;
             if (State == St.Windup)
             {
                 float sx = Sx(Current.Side);
-                twistTarget = Current.Kind == AttackKind.Hook ? sx * 34f : sx * 14f;   // wide enough to turn the sprites a frame or two
-                leanTarget = Current.Kind == AttackKind.Upper ? 10f : -4f;
+                twistTarget = Current.Kind == AttackKind.Hook ? -sx * 36f : -sx * 22f;
+                leanTarget = Current.Kind == AttackKind.Upper ? -14f : Current.Kind == AttackKind.Body ? -12f : -4f;
             }
             else if (State == St.Strike)
             {
-                twistTarget = -Sx(Current.Side) * 14f;
-                leanTarget = Current.Kind == AttackKind.Upper ? -14f : -10f;
+                twistTarget = Sx(Current.Side) * (Current.Kind == AttackKind.Hook ? 34f : 28f);
+                leanTarget = Current.Kind == AttackKind.Upper ? -4f : -15f;
+                drive = LungeFor(Current);
             }
             else if (stag) leanTarget = 12f;
+            else if (State == St.Opened)
+            {
+                // It stands the way the gap says: head thrown back, turned off a temple, or stretched off its ribs.
+                leanTarget = open == Spot.Chin ? 11f : open == Spot.Face ? 2f : Openings.IsHead(open) ? -10f : 3f;
+                twistTarget = open == Spot.HeadLeft || open == Spot.BodyLeft ? -24f : open == Spot.HeadRight || open == Spot.BodyRight ? 24f : 0f;
+            }
             else if (State == St.Victory) leanTarget = 6f + Mathf.Sin(t * 6f) * 3f;
-            else if (State == St.Taunt) leanTarget = 8f;
-            float blend = snap ? 1f : 1f - Mathf.Exp(-dt * 9f);
+            else if (State == St.Taunt) leanTarget = 10f;
+            float blend = snap ? 1f : 1f - Mathf.Exp(-dt * (State == St.Strike ? 22f : 9f));
             lean = Mathf.Lerp(lean, leanTarget, blend);
             twist = Mathf.Lerp(twist, twistTarget, blend);
-            lidLift = Mathf.Lerp(lidLift, State == St.Taunt ? 0.3f : 0f, snap ? 1f : 1f - Mathf.Exp(-dt * 12f));
+            headLift = Mathf.Lerp(headLift, State == St.Taunt ? 0.07f : 0f, snap ? 1f : 1f - Mathf.Exp(-dt * 12f));
+            if (State == St.Strike) lunge = Mathf.Max(lunge, drive * Mathf.Clamp01(StateTime / Current.StrikeTime));
+            else lunge = snap ? 0f : Mathf.Lerp(lunge, 0f, 1f - Mathf.Exp(-dt * 7f));
 
-            Vector3 pelvis = new Vector3(sway, f.PelvisY + bob * 0.5f, 0f);
+            Vector3 pelvis = new Vector3(sway, f.PelvisY + bob * 0.5f - lunge * 0.1f, -lunge);
             Quaternion pelvisRot = Quaternion.Euler(0f, twist * 0.4f, 0f);
             Quaternion torsoRot = Quaternion.Euler(lean, twist, -sway * 25f);
             Vector3 torso = pelvis + torsoRot * new Vector3(0f, f.TorsoLift, 0f) + kickTorso;
-            Quaternion headRot = torsoRot * Quaternion.Euler(-kickHead.z * 40f + (stag ? 14f : 0f), kickHead.x * 30f, -kickHead.x * 20f + (State == St.Taunt ? 12f : 0f));
-            Vector3 head = torso + torsoRot * new Vector3(0f, f.Neck + bob * 0.3f + lidLift, 0f) + kickHead;
+            Quaternion headRot = Quaternion.Slerp(torsoRot, Quaternion.identity, stag ? 0.2f : 0.75f) * Quaternion.Euler(-kickHead.z * 40f + (stag ? 14f : OpenSpot == Spot.Chin ? 16f : 0f), kickHead.x * 30f, -kickHead.x * 20f + (State == St.Taunt ? 12f : 0f));
+            Vector3 head = torso + torsoRot * new Vector3(0f, f.Neck + bob * 0.3f + headLift, -0.02f) + kickHead;
 
-            Set(Anchor.Base, new Vector3(sway * 0.3f, 0f, 0f), Quaternion.Euler(0f, twist * 0.15f, 0f));
-            Set(Anchor.Pelvis, pelvis, pelvisRot);
-            Set(Anchor.Torso, torso, torsoRot);
-            Set(Anchor.Head, head, headRot);
-            Set(Anchor.Neck, Vector3.Lerp(torso, head, 0.6f), Quaternion.Slerp(torsoRot, headRot, 0.5f));
+            rig.Set(Anchor.Pelvis, pelvis, pelvisRot);
+            rig.Set(Anchor.Torso, torso, torsoRot);
+            rig.Set(Anchor.Head, head, headRot);
             for (int s = 0; s < 2; s++)
             {
-                float sx = Sx(s);
-                Vector3 sh = torso + torsoRot * new Vector3(sx * f.ShoulderW, f.ShoulderY, 0f);
-                Set(Anchor.Shoulder0 + s, sh, torsoRot * Quaternion.Euler(0f, 0f, f.Arms ? 0f : t * 90f * sx));
-
-                Vector3 target = FistTarget(s, head, torso, t);
                 if (State == St.Strike && s == Current.Side)
                 {
                     float u = Mathf.Clamp01(StateTime / Current.StrikeTime);
-                    fist[s] = StrikePath(strikeFrom, transform.InverseTransformPoint(strikeAim), Current, Mathf.Pow(u, 1.5f));
+                    rig.Fist[s] = StrikePath(strikeFrom, transform.InverseTransformPoint(strikeAim), Current, Mathf.Pow(u, 1.5f));
                 }
                 else
                 {
+                    Vector3 target = FistTarget(s, head, torso, t);
                     float rate = State == St.Windup && s == Current.Side ? 11f : State == St.Recover ? 9f : 14f;
-                    fist[s] = snap ? target : Vector3.Lerp(fist[s], target, 1f - Mathf.Exp(-dt * rate));
+                    rig.Fist[s] = snap ? target : Vector3.Lerp(rig.Fist[s], target, 1f - Mathf.Exp(-dt * rate));
                 }
-
-                Vector3 d = fist[s] - sh;
-                float dist = d.magnitude;
-                float L = f.ArmLen;
-                float bend = Mathf.Sqrt(Mathf.Max(0f, L * L - dist * dist * 0.25f));
-                Vector3 bendDir = new Vector3(sx * 0.7f, -0.7f, 0.15f).normalized;
-                elbow[s] = sh + d * 0.5f + bendDir * bend;
-
-                Vector3 fwd = f.Arms ? fist[s] - elbow[s] : fist[s] - sh;
-                if (State == St.Victory) fwd = Vector3.up;
-                Quaternion fr = fwd.sqrMagnitude > 1e-5f ? Quaternion.LookRotation(fwd, Vector3.up) : Quaternion.identity;
-                if (!f.Arms) fr *= Quaternion.Euler(0f, 0f, t * 120f * sx);
-                Set(Anchor.Fist0 + s, fist[s], fr);
-                SetSegment(Anchor.Upper0 + s, sh, elbow[s]);
-                SetSegment(Anchor.Fore0 + s, elbow[s], fist[s]);
             }
-            shadow.localPosition = new Vector3(pelvis.x, 0.01f, 0f);
+            Footwork(dt, snap);
+            Rigging.Solve(Def, rig);
+            shadow.localPosition = new Vector3(pelvis.x, 0.01f, pelvis.z);
+        }
+
+        /// <summary>How far it has to drive in for its arm to reach the pilot without coming off at the elbow.</summary>
+        float LungeFor(Attack a)
+        {
+            Vector3 aim = transform.InverseTransformPoint(strikeAim);
+            float arm = Def.Lengths[(int)Anchor.Bicep0 + a.Side] + Def.Lengths[(int)Anchor.Fore0 + a.Side];
+            float shoulder = a.Kind == AttackKind.Upper ? 0.2f : 0.45f;   // the lean and the turn carry it this far already
+            return Mathf.Clamp(-aim.z - 0.46f - arm - shoulder, 0f, 1.3f);
+        }
+
+        /// <summary>Plants each foot and steps it when the body has moved or turned off it, one foot at a time.</summary>
+        void Footwork(float dt, bool snap)
+        {
+            for (int s = 0; s < 2; s++)
+            {
+                bool lead = s == 1;
+                Vector3 home = Rigging.FootHome(Def, s) + new Vector3(slipX * 0.3f, 0f, -lunge * (lead ? 1.05f : 0.6f));
+                Vector3 at = transform.TransformPoint(home);
+                Quaternion turn = transform.rotation * Rigging.FootTurn(s);
+                ref Step f = ref feet[s];
+                if (snap)
+                {
+                    f.At = f.From = at;
+                    f.Rot = f.FromRot = turn;
+                    f.T = 1f;
+                }
+                else if (f.T >= 1f)
+                {
+                    bool off = (at - f.At).magnitude > StepWhenOff || Quaternion.Angle(turn, f.Rot) > 22f;
+                    // Driving in, both feet go at once; otherwise the other one has to be down first.
+                    if (off && (feet[1 - s].T >= 1f || State == St.Strike))
+                    {
+                        f.From = f.At;
+                        f.FromRot = f.Rot;
+                        f.T = 0f;
+                    }
+                }
+                Vector3 p = f.At;
+                Quaternion q = f.Rot;
+                if (f.T < 1f)
+                {
+                    f.T = Mathf.Min(1f, f.T + dt / StepTime);
+                    float e = f.T * f.T * (3f - 2f * f.T);
+                    p = Vector3.Lerp(f.From, at, e) + Vector3.up * (Mathf.Sin(f.T * Mathf.PI) * StepLift);
+                    q = Quaternion.Slerp(f.FromRot, turn, e);
+                    if (f.T >= 1f)
+                    {
+                        f.At = at;
+                        f.Rot = turn;
+                    }
+                }
+                rig.Foot[s] = transform.InverseTransformPoint(p);
+                rig.FootRot[s] = Quaternion.Inverse(transform.rotation) * q;
+            }
         }
 
         Vector3 FistTarget(int s, Vector3 head, Vector3 torso, float t)
         {
             Frame f = Def.Frame;
             float sx = Sx(s);
-            Vector3 high = head + new Vector3(sx * 0.2f, -0.24f, -0.4f);
-            Vector3 low = torso + new Vector3(sx * 0.22f, -0.14f, -0.46f);
-            Vector3 open = torso + new Vector3(sx * f.ShoulderW * 0.9f, -0.28f, -0.22f);
+            float glove = Mathf.Max(1f, Def.FistSize[s] * 0.88f);
+            Vector3 high = head + new Vector3(sx * 0.19f * glove, -0.26f, -0.42f);
+            Vector3 low = torso + new Vector3(sx * 0.17f * glove, -0.16f, -0.5f);
+            Vector3 rest = torso + new Vector3(sx * f.ShoulderW * 0.9f, -0.28f, -0.22f);
             Vector3 orbit = Def.Special == Special.Orbit
                 ? new Vector3(Mathf.Cos(t * 3f + s * Mathf.PI), Mathf.Sin(t * 3f + s * Mathf.PI), 0f) * 0.09f
                 : new Vector3(0f, Mathf.Sin(t * 4f + s * 1.7f) * 0.025f, 0f);
@@ -770,15 +952,24 @@ namespace ServoBout
                 case St.Strike:
                 case St.Recover:
                 case St.Feint:
-                    return open;
+                    return rest;
+                case St.Opened:
+                {
+                    bool temple = Openings.IsHead(open);
+                    if (open == Spot.Face || open == Spot.Chin) return torso + new Vector3(sx * (f.ShoulderW + 0.24f), open == Spot.Chin ? -0.1f : -0.3f, -0.12f);
+                    bool bare = s == (open == Spot.HeadLeft || open == Spot.BodyLeft ? 0 : 1);
+                    if (!bare) return high;
+                    return temple ? torso + new Vector3(sx * (f.ShoulderW + 0.1f), -0.42f, -0.12f)       // the hand is down
+                                : torso + new Vector3(sx * (f.ShoulderW + 0.3f), 0.26f, -0.2f);                      // the arm is up and out
+                }
                 case St.Stagger:
-                    return open + new Vector3(sx * 0.1f, -0.15f, 0.1f);
+                    return rest + new Vector3(sx * 0.1f, -0.15f, 0.1f);
                 case St.Taunt:
                     return torso + new Vector3(sx * (f.ShoulderW + 0.35f), 0.1f + Mathf.Sin(t * 10f) * 0.05f, -0.05f);
                 case St.Victory:
                     return head + new Vector3(sx * 0.45f, 0.45f + Mathf.Abs(Mathf.Sin(t * 5f + s)) * 0.12f, 0f);
                 default:
-                    return (Guard == Guard.High ? high : Guard == Guard.Low ? low : open) + orbit;
+                    return (Guard == Guard.High ? high : Guard == Guard.Low ? low : rest) + orbit;
             }
         }
 
@@ -823,36 +1014,12 @@ namespace ServoBout
             return v * v * from + 2f * v * u * ctrl + u * u * to;
         }
 
-        void Set(Anchor a, Vector3 p, Quaternion r)
-        {
-            apos[(int)a] = p;
-            arot[(int)a] = r;
-        }
-
-        readonly Vector3[] segA = new Vector3[4], segB = new Vector3[4];
-
-        void SetSegment(Anchor a, Vector3 from, Vector3 to)
-        {
-            int i = (int)a - (int)Anchor.Upper0;
-            segA[i] = from;
-            segB[i] = to;
-        }
-
         void TargetOf(Part p, out Vector3 pos, out Quaternion rot, out Vector3 scale)
         {
-            Anchor a = p.Spec.Anchor;
-            if (p.Spec.Segment)
-            {
-                int i = (int)a - (int)Anchor.Upper0;
-                Vector3 d = segB[i] - segA[i];
-                pos = segA[i];
-                rot = d.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(d, Vector3.up) : Quaternion.identity;
-                scale = new Vector3(1f, 1f, Mathf.Max(0.01f, d.magnitude));
-                return;
-            }
-            pos = apos[(int)a];
-            rot = arot[(int)a];
-            scale = Vector3.one;
+            int a = (int)p.Spec.Anchor;
+            pos = rig.Pos[a];
+            rot = rig.Rot[a];
+            scale = rig.ScaleOf(p.Spec);
         }
 
         void DriveParts(float dt)
@@ -903,7 +1070,13 @@ namespace ServoBout
                 float tint = 1f + flash[(int)p.Spec.Anchor];
                 if (flicker > 0f && p.Spec.Anchor == Anchor.Fist0 + Current.Side) tint += flicker;
                 if (p.Spec.Tag == "plate" && PlateOn) tint += flash[(int)Anchor.Head] * 0.5f;
-                p.S.Tint = tint;
+                if (State == St.Opened)
+                {
+                    Anchor a = p.Spec.Anchor;
+                    bool lit = Openings.IsHead(open) ? a == Anchor.Head : a == Anchor.Torso || a == Anchor.Waist;
+                    if (lit) tint += 0.25f + 0.25f * Mathf.Sin(Time.time * 22f);
+                }
+                p.M.Tint = tint;
             }
         }
 
@@ -924,7 +1097,7 @@ namespace ServoBout
             p.Spin = spin;
             p.Pos = p.T.localPosition;
             p.Rot = p.T.localRotation;
-            p.Scale = p.T.localScale;
+            p.Scale = p.T.localScale = Vector3.one;   // a limb that was stretched into a punch lets go of it
         }
     }
 }

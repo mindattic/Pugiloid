@@ -3,8 +3,8 @@ using UnityEngine;
 namespace ServoBout
 {
     /// <summary>
-    /// The four-shade palette (RSB-T2): void black and three reds. 3D meshes carry a shade index in their vertex
-    /// colour and the ServoBout/Shade shader snaps to these levels; the HUD draws with the same four colours.
+    /// The four-shade palette (RSB-T2): void black and three reds. The arena's meshes carry a shade index in their vertex
+    /// colour and the ServoBout/Shade shader snaps to these levels; the HUD draws with the same four colours. The robots' armour is lit in finer steps of the same red.
     /// </summary>
     public static class Pal
     {
@@ -26,21 +26,21 @@ namespace ServoBout
         static readonly int TintId = Shader.PropertyToID("_Tint");
         public static int Tint => TintId;
 
-        static Material sprite;
+        static Material metal;
 
-        /// <summary>The cut-out sprite material every boxer part draws with (RSB-T11).</summary>
-        public static Material SpriteMaterial
+        /// <summary>The lit armour every robot and the pilot's arms draw with (RSB-T22).</summary>
+        public static Material MetalMaterial
         {
             get
             {
-                if (sprite != null) return sprite;
-                sprite = Resources.Load<Material>("Materials/servo-sprite-00");
-                if (sprite == null)
+                if (metal != null) return metal;
+                metal = Resources.Load<Material>("Materials/servo-metal-00");
+                if (metal == null)
                 {
-                    Shader s = Shader.Find("ServoBout/Sprite");
-                    sprite = new Material(s != null ? s : Shader.Find("Universal Render Pipeline/Unlit"));
+                    Shader s = Shader.Find("ServoBout/Metal");
+                    metal = new Material(s != null ? s : Shader.Find("Universal Render Pipeline/Unlit"));
                 }
-                return sprite;
+                return metal;
             }
         }
 

@@ -198,7 +198,7 @@ namespace ServoBout
             Stat(px + 24f, 318f, "POWER", def.Damage / 14f);
             Stat(px + 24f, 356f, "SPEED", 0.42f / def.Windup);
             Stat(px + 24f, 394f, "CUNNING", (def.Feint + def.Slip + def.Counter) * 1.4f + (def.Smart ? 0.3f : 0f) + def.ComboMax * 0.12f);
-            Ui.Text(new Rect(px + 24f, 444f, 560f, 60f), def.Tip, 17, Pal.Bright, TextAnchor.UpperLeft);
+            Ui.Text(new Rect(px + 24f, 444f, 560f, 60f), def.Tip.Replace(". ", ".\n"), 17, Pal.Bright, TextAnchor.UpperLeft);
             float best = PlayerPrefs.GetFloat(Game.BestKey(g.Current), 0f);
             if (best > 0f) Ui.Text(new Rect(px + 24f, 510f, 560f, 26f), "BEST WIN  " + Clock(best), 18, Pal.Mid, TextAnchor.MiddleLeft);
 
@@ -258,6 +258,7 @@ namespace ServoBout
             Ui.Segments(rr, pl.Rush, 10, ready && !Blink(5f) ? Pal.Mid : Pal.Bright, Pal.Dark);
             DrawStance(pl);
             DrawCombo(pl);
+            DrawOpening();
 
             // The count.
             if (m.Phase == Match.Ph.OppDown || m.Phase == Match.Ph.PlayerDown)
@@ -314,6 +315,37 @@ namespace ServoBout
                     pl.Balance >= Feet.GoodBalance ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
         }
 
+        /// <summary>Brackets on the gap the robot has left, closing in as it runs out, with the punch that fits beside them (RSB-T27).</summary>
+        static void DrawOpening()
+        {
+            Opponent op = Opponent.I;
+            Spot s = op.OpenSpot;
+            if (s == Spot.None) return;
+            Vector3 v = PlayerRig.I.Cam.WorldToViewportPoint(op.SpotPos);
+            if (v.z <= 0f) return;
+            float x = v.x * Ui.Width, y = (1f - v.y) * Ui.Height, left = op.OpenLeft;
+            float r = 30f + 46f * left, arm = 16f, w = 4f;
+            Color c = left > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark;
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = i % 2 == 0 ? -1f : 1f, sy = i < 2 ? -1f : 1f, cx = x + sx * r, cy = y + sy * r;
+                for (int shade = 1; shade >= 0; shade--)
+                {
+                    float g = shade * 2f;   // a black edge, so it reads over bright armour
+                    Color k = shade == 1 ? Color.black : c;
+                    Ui.Fill(new Rect(Mathf.Min(cx, cx - sx * arm) - g, cy - w * 0.5f - g, arm + g * 2f, w + g * 2f), k);
+                    Ui.Fill(new Rect(cx - w * 0.5f - g, Mathf.Min(cy, cy - sy * arm) - g, w + g * 2f, arm + g * 2f), k);
+                }
+            }
+            // The label goes to the side the hand comes from.
+            bool onLeft = s == Spot.HeadLeft || s == Spot.BodyLeft;
+            float lw = 230f;
+            var at = new Rect(onLeft ? x - 88f - lw : x + 88f, y - 26f, lw, 54f);
+            TextAnchor to = onLeft ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+            Ui.Text(new Rect(at.x, at.y, lw, 32f), Openings.Keys(s), 28, Pal.Bright, to);
+            Ui.Text(new Rect(at.x, at.y + 30f, lw, 22f), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax, 20, Pal.Bright, to);
+        }
+
         /// <summary>The gym: the lesson across the top, the pilot's readouts below.</summary>
         void DrawGym()
         {
@@ -330,6 +362,7 @@ namespace ServoBout
                 Ui.Segments(new Rect(W * 0.5f - 150f, 126f, 300f, 14f), gym.Progress / (float)gym.Goal, gym.Goal, Pal.Bright, Pal.Dark);
             DrawStance(PlayerRig.I);
             DrawCombo(PlayerRig.I);
+            DrawOpening();
         }
 
         /// <summary>A centred track from -1 to +1 with a marker; an end lights when that side is wound.</summary>
@@ -430,13 +463,13 @@ namespace ServoBout
         void DrawScanlines()
         {
             if (Event.current.type != EventType.Repaint) return;
-            int k = Mathf.Max(2, Mathf.RoundToInt(Screen.height / 260f));
+            int k = Mathf.Max(2, Mathf.RoundToInt(Screen.height / PixelView.Lines));
             if (scanTex == null || scanK != k)
             {
                 scanK = k;
                 if (scanTex != null) Destroy(scanTex);
                 scanTex = new Texture2D(1, k, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
-                for (int y = 0; y < k; y++) scanTex.SetPixel(0, y, new Color(0, 0, 0, y == 0 ? 0.42f : 0f));
+                for (int y = 0; y < k; y++) scanTex.SetPixel(0, y, new Color(0, 0, 0, y == 0 ? 0.22f : 0f));
                 scanTex.Apply();
             }
             GUI.DrawTextureWithTexCoords(new Rect(0, 0, Screen.width, Screen.height), scanTex, new Rect(0, 0, 1, Screen.height / (float)k));

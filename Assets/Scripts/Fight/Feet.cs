@@ -55,6 +55,15 @@ namespace ServoBout
             Measure();
         }
 
+        /// <summary>A punch into an opening meets something solid, which squares the feet up again.</summary>
+        public void Plant()
+        {
+            for (int i = 0; i < Window; i++) turns[i] *= 0.3f;
+            pivotLeft = Mathf.Min(pivotLeft, 0.05f);
+            shaken *= 0.5f;
+            Measure();
+        }
+
         /// <summary>Knocks the base about: a hit taken, or punches hammered faster than the feet can follow.</summary>
         public void Shake(float amount) => shaken = Mathf.Min(0.6f, shaken + amount);
 

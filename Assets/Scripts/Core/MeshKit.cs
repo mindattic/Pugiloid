@@ -20,12 +20,6 @@ namespace ServoBout
 
         public bool Empty => verts.Count == 0;
 
-        // The sprite baker (RSB-T11) rasterises these straight into a sprite sheet.
-        internal List<Vector3> Verts => verts;
-        internal List<Color32> Colors => cols;
-        internal List<int> Tris => tris;
-        internal List<int> Lines => lines;
-
         public Bounds Bounds
         {
             get

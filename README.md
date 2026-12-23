@@ -4,23 +4,22 @@
 [![Retro.ServoBout tour](https://mindattic.com/projects/retro-servobout/shots/retro-servobout-shot-00.jpg)](https://mindattic.com/projects/retro-servobout/)
 <!-- /mindattic:showcase -->
 
-An original first-person robot-boxing game made in Unity 7. You pilot a fighting frame by remote,
-and its two gauntlets sit in front of you, each worked by its own keys. Across the ring, every
-opponent is stacked together from separate pieces of salvaged equipment into a rough humanoid:
-paint cans for legs, a car battery for hips, a toolbox chest and a CRT-monitor head. The parts fly in and lock together at the bell,
-collapse into a heap when the robot is knocked down, pull back together if it beats the count,
+An original first-person robot-boxing game made in Unity 7. You pilot a boxing machine by remote,
+and its two gauntlets sit in front of you, each worked by its own keys. Across the ring stand six
+purpose-built fighters: athletic, angular machines in sculpted armour, with lit visors and glowing cores.
+They step, turn their shoulders into punches and drive in behind them. Each is made of separate parts that fly in
+and lock together at the bell, collapse into a heap at a knockdown, pull back together if the robot beats the count,
 and burst apart on a knockout.
 
-The whole game is drawn in four shades: black and three reds (`#000000`, `#550000`, `#AA0000`,
-`#FF0000`). It renders at about 240 lines and is scaled up with scanlines on top. All meshes,
-art and sound are generated in code at start-up, and the project imports no assets.
+Everything is red on black. The ring and the HUD use four shades (`#000000`, `#550000`, `#AA0000`, `#FF0000`);
+the armour is lit in finer steps of the same red. The picture is drawn at about 360 lines and scaled up with
+scanlines on top. All meshes, art and sound are generated in code at start-up, and the project imports no assets.
 
 The design brief is [servobout.md](servobout.md).
 
 ## Play
 
-You see your robot's arms (fist, piston forearm and upper arm, each its own piece) and the top
-of its chest plate. Each hand throws three punches; the lead (left) hand's straight is the jab,
+You see your machine's two fists, held up in a guard. Each hand throws three punches; the lead (left) hand's straight is the jab,
 the rear (right) hand's is the cross.
 
 The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pause menu; it's remembered.
@@ -39,7 +38,34 @@ The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pau
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
 V full-resolution view, F fullscreen. The pad rumbles with the hits.
 
-New to it? **GYM** on the title teaches each punch, balance, combinations and defence in eight short lessons.
+New to it? **GYM** on the title teaches each punch, balance, combinations and defence in ten short lessons.
+
+### The dance: defend, read the gap, answer
+
+A robot on guard gives away next to nothing: a punch thrown cold is blocked or barely marks it, and it answers sooner. **Its own punches
+are what open it up.** Block one, or make it miss, and it leaves a gap. Brackets close in on the gap while it lasts, with
+the punch that fits beside them.
+
+| It throws | Block it and it leaves | Slip or duck it and it leaves |
+| --- | --- | --- |
+| Jab | its face: jab or cross | the temple on that side: hook over the arm |
+| Hook | the ribs on that side: uppercut | the far temple: hook |
+| Uppercut | the temple on that side: hook | its chin: either uppercut |
+| Body blow | the temple on that side: hook | its face: jab or cross |
+
+Land the punch that fits and the robot moves, which opens the next gap:
+
+- The **face** knocks its head back and lifts the chin.
+- The **chin** does the most damage and stays up for a second uppercut. The same hand twice is fine.
+- A **temple** makes it cover that side and bare the ribs on the other.
+- The **ribs** fold it over, chin down on to an uppercut.
+
+So one blocked jab can become cross, uppercut, uppercut, body, and the last punch of a full chain **breaks** it.
+A punch into a gap squares your feet up, so it never costs balance. The wrong punch, or waiting, lets it cover up, and then
+it swings back. Raising your guard just before the punch lands is a **perfect block**: no damage, and a longer gap.
+
+Two other things open it: a **counter** (one punch timed into its wind-up; mashing doesn't count), and landing a whole
+named combination of three or more punches.
 
 ### Balance and combos
 
@@ -59,7 +85,7 @@ turns you half as far as the rest. **Balance is the average of your last four tu
 Your feet are drawn at the bottom left, next to the gauge. Left alone they settle back to centre, faster if you step.
 
 Landing a **named combination** on at least 60% balance powers up its last punch, and the ones of three or more
-punches rock the robot:
+punches open the robot up:
 
 | Combination | Punches | Last punch |
 | --- | --- | --- |
@@ -73,7 +99,7 @@ punches rock the robot:
 | One-two-three-two | jab, cross, left hook, cross | +40% |
 | Four corners | left hook, right hook, left uppercut, right uppercut | +40% |
 
-A robot kept rocked for a couple of seconds covers up and swings back.
+After a broken chain it covers up for a few seconds and swings back.
 
 ### Power is stance
 
@@ -93,8 +119,8 @@ hard they land:
 - **Block**, and the free hand is cocked to answer.
 
 The hand that's loaded glows, and the stance gauge at the bottom left shows your feet, your
-balance, the coil and the range. A punch with the whole body behind it is a **power** punch: it hits
-harder and rocks the robot.
+balance, the coil and the range. A punch with the whole body behind it is a **power** punch and hits
+harder.
 
 ### Range
 
@@ -125,7 +151,6 @@ A blocked punch still does a little damage to you (12%).
   comes up under it.
 - A punch that lands early in a wind-up is a **counter**. It does 1.6x damage and knocks the
   attack away. Late in the wind-up the punch is committed: your hit lands, but so does theirs.
-- Three clean hits in quick succession stagger the robot and leave it open.
 - Blocks and evasions charge the **Rush** meter. When it's full, your next punch becomes a
   ten-hit flurry at that height. You can't guard while it runs.
 
@@ -143,23 +168,17 @@ A blocked punch still does a little damage to you (12%).
 
 There are six opponents, and each one teaches something the next one relies on:
 
-1. **Rivet** (workshop scrap: paint cans, car battery, toolbox, CRT monitor, gear shoulders,
-   sledgehammer fists). It only jabs and body blows, and changes its guard slowly.
-2. **Kettledrum** (boiler room: tyre, hubcap, oil drum, pressure-cooker head, gauge shoulders,
-   propane-tank fists). It throws heavy hooks and keeps its guard low.
-   Every so often it vents: its lid blows, steam pours out, and its guard drops.
-3. **Longshank** (street corner: traffic-cone feet, road barrier, road-sign chest,
-   traffic-light head, bollard fists) has fast long jabs and uppercuts. It sways away from about
-   one punch in five.
-4. **Whirligig** (office floor: swivel-chair base, washing-machine torso, desk-fan head,
-   spinning fan shoulders, floating shop-vac fists). Its fists float free, it throws three-punch combinations, and
-   some of its wind-ups are feints.
-5. **Bulwark** (scrapyard: cinder-block legs, pallet, fridge torso, microwave head, anvil fists).
-   Its safe-door face plate stops every high punch until body
-   blows crack it off.
-6. **Ninefold** (the main stage: mic-stand legs, flight cases, amp-stack torso, studio-camera
-   head, spotlight shoulders, amp-head fists) is the reigning champion. It feints, slips, aims at the side your guard doesn't
-   cover, and punishes blocked punches with a fast counter.
+1. **Rivet**, a gym-built sparring frame with an open headguard and a round core. It only jabs and body blows,
+   and changes its guard slowly.
+2. **Furnace**, a broad brawler with a glowing grille. It throws heavy hooks and keeps its guard low.
+   Every so often it vents its core: steam pours out and its guard drops.
+3. **Stiletto**, tall, narrow and bright, with a raked crest. It has fast long jabs and uppercuts, and sways away
+   from about one punch in five.
+4. **Cyclone**, a rounded racing shell with turbines in its shoulders. Its fists never stop circling, it throws
+   three-punch combinations, and some of its wind-ups are feints.
+5. **Bulwark**, a siege-plated super heavyweight. Its face plate stops every high punch until body blows crack it off.
+6. **Sovereign**, the reigning champion, with tiered shoulders and three blades on its helmet. It feints, slips, aims
+   at the side your guard doesn't cover, and punishes blocked punches with a fast counter.
 
 Progress (how far you've reached), your win-loss record and your best winning time against each
 opponent are saved between sessions.
@@ -171,25 +190,33 @@ opponent are saved between sessions.
 - `run.bat` / `run.ps1` is the standard menu: 1) Release deploys the build to
   `R:\Apps\Retro.ServoBout`, 2) Run starts the deployed copy.
 - `ServoBout.exe -autoplay` lets the built-in pilot bot fight the circuit.
+- `ServoBout.exe -robot <file.json>` fights a robot saved in Robot Studio: one bout, off the record.
 - `ServoBout.exe -gym` opens straight in the gym, `-controls` on the controls screen.
 - `.\tools\boxer-sheets.ps1` runs `ServoBout.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   rocked, venting, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
   with a line-up of all six in `0-lineup.png`.
 - `ServoBout.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
-  Bulwark and Ninefold and saves 18 screenshots to `<dir>`. Then the game quits. Each shot logs
+  Bulwark and Sovereign and saves 18 screenshots to `<dir>`. Then the game quits. Each shot logs
   its mean red level, so a build that renders a black window fails visibly.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `Assets/Shaders/ServoShade.shader` | The one 3D shader: vertex-colour shade snapped to the four reds |
-| `Assets/Scripts/Core` | Palette, mesh builder (flat-shaded solids plus edge lines), input, hit-stop and shake |
-| `Assets/Scripts/Fight` | Roster (the six robots, part by part), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
+| `Assets/Shaders/ServoShade.shader` | The arena's shader: vertex-colour shade snapped to the four reds |
+| `Assets/Shaders/ServoMetal.shader` | The armour's shader: lit flat facets, highlight, rim light, glow and a black outline round every plate |
+| `Assets/Scripts/Core` | Palette, mesh builder (flat-shaded solids plus edge lines), `MetalBuilder` (lofted bodies, bevelled plates, rods) and `MetalPart`, input, hit-stop and shake |
+| `Assets/Scripts/Fight` | Roster (the six fighters), Chassis (the shape of every body part), Rigging (joints and posing), Workshop (robots made of other robots' parts), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
 | `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
 | `Assets/Scripts/UI` | The HUD and menus, the low-resolution pixel view |
 | `Assets/Scripts/Flow/Game.cs` | Title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures |
-| `Assets/Scripts/Core/SpriteKit.cs`, `Assets/Shaders/ServoSprite.shader` | Every boxer part baked to a sprite sheet (16 turns x 5 tilts) and drawn as a sprite in 3D space |
 | `Assets/Boxers` | The boxer sheets (`tools/boxer-sheets.ps1`) |
 | `Assets/Editor/BuildScript.cs` | URP asset, material, scene, player settings, and the batch build |
+
+## The parts
+
+Every robot is built from the same slots, and any of them can come off another robot: head, neck, upper torso,
+lower torso, pelvis, and on each side a shoulder, biceps, triceps, forearm, fist, thigh, knee, shin, ankle and foot,
+plus Bulwark's face plate. A part brings its proportions with it: the upper torso sets where the shoulders and neck sit,
+the pelvis how wide the hips are, and the legs how tall the robot stands. It still fights like its base fighter.

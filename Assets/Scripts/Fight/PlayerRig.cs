@@ -92,8 +92,9 @@ namespace ServoBout
 
         sealed class Fist
         {
-            public Transform T, Fore, Upper;
-            public SpritePart R, RFore, RUpper;
+            public Transform T, Fore, Ram;
+            public MetalPart R, RFore;
+            public float GuardFor;         // how long this hand has been up
             public FS S;
             public float T0;
             public PunchType Type;
@@ -108,8 +109,6 @@ namespace ServoBout
         }
 
         readonly Fist[] fists = new Fist[2];
-        Transform chest;
-        SpritePart chestR;
         Vector3 stance = CamBase;
         float duck, tall, lean, leanDir, leanMin, rollT, rollDir;
         float coil = CoilRest, weight = WeightRest, measure, stepPhase;
@@ -145,22 +144,19 @@ namespace ServoBout
             for (int s = 0; s < 2; s++)
             {
                 string n = s == 0 ? "Left" : "Right";
-                // Sprites in 3D space (RSB-T11): the gauntlet from its sheet, the forearm and bicep as limb strips.
+                // The upper arms are out of sight below the view, so there are none.
                 GameObject go = Piece(n + "Fist", camGo.transform);
-                go.transform.localScale = Vector3.one * 0.6f;
+                go.transform.localScale = Vector3.one * GloveScale;
                 GameObject fore = Piece(n + "Forearm", camGo.transform);
-                GameObject upper = Piece(n + "UpperArm", camGo.transform);
+                float side = Sx(s);
                 fists[s] = new Fist
                 {
-                    T = go.transform, R = SpritePart.AddSheet(go, SpriteBaker.Bake(BuildGauntlet(Sx(s)), go.name, 300f)),
-                    Fore = fore.transform, RFore = SpritePart.AddStrip(fore, 0.075f, 2, false, 220f),
-                    Upper = upper.transform, RUpper = SpritePart.AddStrip(upper, 0.09f, 1, true, 220f)
+                    T = go.transform, R = MetalPart.Add(go, Shape(m => Gauntlet.Fist(m, side))),
+                    Fore = fore.transform, RFore = MetalPart.Add(fore, Shape(m => Gauntlet.Forearm(m, side, ArmLen))),
+                    Ram = MetalPart.Add(Piece(n + "Ram", camGo.transform), Shape(Gauntlet.Ram)).transform
                 };
                 fists[s].Pos = RestPose(s, false, false, out fists[s].Rot);
             }
-            GameObject ch = Piece("Chest", camGo.transform);
-            chest = ch.transform;
-            chestR = SpritePart.AddSheet(ch, SpriteBaker.Bake(BuildChest(), "Chest", 300f));
             PlaceCamera(0f);
         }
 
@@ -171,27 +167,13 @@ namespace ServoBout
             return go;
         }
 
-        static ShapeBuilder BuildGauntlet(float sx)
-        {
-            var sb = new ShapeBuilder();
-            // Knuckles face +Z (away from the pilot); the cuff meets the forearm piece behind.
-            sb.Box(new Vector3(0f, 0f, 0f), new Vector3(0.2f, 0.17f, 0.2f), 2);
-            sb.Box(new Vector3(0f, 0.02f, 0.115f), new Vector3(0.19f, 0.1f, 0.04f), 3);
-            for (int i = 0; i < 3; i++)
-                sb.Line(new Vector3(-0.07f + i * 0.07f, 0.075f, 0.14f), new Vector3(-0.07f + i * 0.07f, -0.04f, 0.14f), 1);
-            sb.Box(new Vector3(-sx * 0.11f, -0.03f, 0.02f), new Vector3(0.05f, 0.08f, 0.12f), 2);   // thumb guard
-            sb.Box(new Vector3(0f, -0.01f, -0.14f), new Vector3(0.18f, 0.15f, 0.08f), 1);           // cuff
-            return sb;
-        }
+        const float ArmLen = 0.44f, GloveScale = 0.86f;
 
-        static ShapeBuilder BuildChest()
+        static MetalBuilder Shape(System.Action<MetalBuilder> build)
         {
-            var sb = new ShapeBuilder();
-            sb.Box(Vector3.zero, new Vector3(0.56f, 0.12f, 0.08f), 1, 2);
-            sb.Box(new Vector3(0f, 0.05f, -0.03f), new Vector3(0.3f, 0.06f, 0.05f), 2, 3);
-            for (int i = -2; i <= 2; i++)
-                sb.Line(new Vector3(i * 0.1f, 0.08f, -0.052f), new Vector3(i * 0.1f, -0.08f, -0.052f), 2);
-            return sb;
+            var m = new MetalBuilder();
+            build(m);
+            return m;
         }
 
         // ---------------------------------------------------------------- the match calls these
@@ -256,16 +238,15 @@ namespace ServoBout
             Feet.Reset();
         }
 
-        /// <summary>Shows or hides the pilot's arms and chest (the boxer gallery, RSB-T13, pictures the robot alone).</summary>
+        /// <summary>Shows or hides the pilot's arms (the boxer gallery, RSB-T13, pictures the robot alone).</summary>
         public void ShowPilot(bool on)
         {
             foreach (Fist f in fists)
             {
                 f.T.gameObject.SetActive(on);
                 f.Fore.gameObject.SetActive(on);
-                f.Upper.gameObject.SetActive(on);
+                if (!on) f.Ram.gameObject.SetActive(false);
             }
-            chest.gameObject.SetActive(on);
         }
 
         public bool GuardHigh(int side) => fists[side].GuardHigh;
@@ -313,8 +294,13 @@ namespace ServoBout
             return DefenseResult.Hit;
         }
 
+        /// <summary>A guard raised this late caught the punch on purpose: no chip, and a longer opening.</summary>
+        const float PerfectWindow = 0.24f;
+        public bool Perfect { get; private set; }
+
         DefenseResult Evade(string text = "EVADE")
         {
+            Perfect = false;
             Evades++;
             AddRush(0.22f);
             AudioHub.I.Play(Sfx.Dodge, 0.9f, 1.2f);
@@ -326,9 +312,11 @@ namespace ServoBout
         DefenseResult Block(Attack a)
         {
             Blocks++;
-            Hp = Mathf.Max(1f, Hp - a.Damage * 0.12f);
-            AddRush(0.14f);
-            AudioHub.I.Play(Sfx.Block);
+            Perfect = fists[a.Side].GuardFor < PerfectWindow;
+            if (!Perfect) Hp = Mathf.Max(1f, Hp - a.Damage * 0.12f);
+            AddRush(Perfect ? 0.2f : 0.14f);
+            AudioHub.I.Play(Sfx.Block, 1f, Perfect ? 1.3f : 1f);
+            if (Perfect) Hud.Popup("PERFECT BLOCK");
             Juice.I.Shake(0.025f);
             Juice.I.Rumble(0.15f, 0.4f, 0.1f);
             fists[a.Side].Flash = 1.5f;
@@ -403,6 +391,7 @@ namespace ServoBout
                 bool canAct = live && stun <= 0f && !rushOn;
                 f.GuardHigh = canAct && f.S == FS.Idle && inp.GuardHigh(s);
                 f.GuardLow = canAct && f.S == FS.Idle && !f.GuardHigh && inp.GuardLow(s);
+                f.GuardFor = f.GuardHigh || f.GuardLow ? f.GuardFor + dt : 0f;
 
                 // The queued punch goes the moment its hand is home and the feet have planted.
                 if (canAct && queueLeft > 0f && queuedSide == s && f.S == FS.Idle && Feet.Planted)
@@ -709,7 +698,7 @@ namespace ServoBout
             float tint = 1f + f.Flash + glow;
             f.R.Tint = tint;
             f.RFore.Tint = 1f + f.Flash * 0.5f;
-            f.RUpper.Tint = 1f;
+            
         }
 
         static Vector3 Bezier(Vector3 a, Vector3 c, Vector3 b, float u)
@@ -718,15 +707,15 @@ namespace ServoBout
             return v * v * a + 2f * v * u * c + u * u * b;
         }
 
-        /// <summary>Shoulder, elbow, fist: the upper arm keeps its length, the forearm is a piston that extends to the fist.</summary>
+        /// <summary>Shoulder, elbow, fist: the upper arm keeps its length, the forearm rides a piston out to the fist.</summary>
         void Arm(int s, Fist f, float hookness, float upness)
         {
             float sx = Sx(s);
-            Vector3 shoulder = new Vector3(sx * 0.4f, -0.62f, -0.16f);
-            Vector3 wrist = f.Pos + f.Rot * new Vector3(0f, -0.01f, -0.13f);
+            Vector3 shoulder = new Vector3(sx * 0.34f, -0.5f, -0.05f);
+            Vector3 wrist = f.Pos + f.Rot * new Vector3(0f, 0f, -0.15f * GloveScale);
             Vector3 d = wrist - shoulder;
             float dist = d.magnitude;
-            const float upperLen = 0.44f, foreLen = 0.46f;
+            const float upperLen = ArmLen, foreLen = ArmLen;
             Vector3 bend = new Vector3(sx * 0.75f, -0.65f, 0f);
             bend = Vector3.Lerp(bend, new Vector3(sx * 0.6f, 0.55f, 0f), hookness);   // a hook lifts the elbow
             bend = Vector3.Lerp(bend, new Vector3(sx * 0.15f, -1f, 0f), upness);      // an uppercut tucks it
@@ -741,17 +730,27 @@ namespace ServoBout
             }
             else elbow = shoulder + dn * (upperLen * 0.92f) + bend * (upperLen * 0.38f);
             f.Elbow = elbow;
-            Segment(f.Upper, shoulder, elbow);
-            Segment(f.Fore, elbow, wrist);
+            // Past arm's length the forearm keeps its shape and rides out on its ram.
+            Vector3 reach = wrist - elbow;
+            float over = reach.magnitude - ArmLen;
+            bool ram = over > 0.02f && f.Fore.gameObject.activeSelf;
+            if (f.Ram.gameObject.activeSelf != ram) f.Ram.gameObject.SetActive(ram);
+            Vector3 heel = over > 0f ? wrist - reach.normalized * ArmLen : elbow;
+            Segment(f.Fore, heel, wrist);
+            if (ram)
+            {
+                Segment(f.Ram, elbow, heel + reach.normalized * 0.05f);
+                f.Ram.localScale = new Vector3(1f, over + 0.05f, 1f);
+            }
         }
 
-        static void Segment(Transform t, Vector3 a, Vector3 b)
+        // A limb is modelled round its middle, up toward the wrist.
+        static void Segment(Transform t, Vector3 low, Vector3 high)
         {
-            Vector3 d = b - a;
-            float len = d.magnitude;
-            t.localPosition = a;
-            t.localRotation = len > 1e-5f ? Quaternion.LookRotation(d, Vector3.up) : Quaternion.identity;
-            t.localScale = new Vector3(1f, 1f, Mathf.Max(0.01f, len));
+            Vector3 d = high - low;
+            t.localPosition = (low + high) * 0.5f;
+            t.localRotation = Rigging.Along(d.sqrMagnitude > 1e-8f ? d : Vector3.up, Vector3.right);
+            t.localScale = new Vector3(1f, Mathf.Max(0.05f, d.magnitude / ArmLen), 1f);
         }
 
         static float OurReach(int s, PunchType t) =>
@@ -772,19 +771,28 @@ namespace ServoBout
             float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish) * PowerScale;
             bool big = combination != null && combination.Punches.Length >= 3;
             bool loaded = !rush && (big || (f.Load >= 1.25f && f.Balance >= 0.5f));
+            Spot aimed = op != null ? op.OpenSpot : Spot.None;
             PunchResult r;
             if (op == null) r = PunchResult.Ignored;
             else if (range > reach && op.Active) r = PunchResult.Short;
-            else r = op.ReceivePunch(s, f.Type, power, rush, loaded);
+            else r = op.ReceivePunch(s, f.Type, power, rush, loaded, big);
             f.Result = r;
             Vector3 at = f.T.position + f.T.forward * 0.12f;
             switch (r)
             {
                 case PunchResult.Hit:
                 case PunchResult.Counter:
+                case PunchResult.Opening:
                     Landed++;
                     bool counter = r == PunchResult.Counter;
-                    bool heavy = counter || loaded;
+                    bool opening = r == PunchResult.Opening;
+                    bool heavy = counter || loaded || opening;
+                    if (opening)
+                    {
+                        // Something solid to hit: the feet are set again, whichever hand it was.
+                        Feet.Plant();
+                        Hud.Popup(Openings.NameOf(aimed) + (op.Chain > 1 ? "  X" + op.Chain : "") + "!");
+                    }
                     if (!rush)
                     {
                         Combo++;
@@ -796,13 +804,13 @@ namespace ServoBout
                     AudioHub.I.Play(heavy ? Sfx.HeavyHit : Sfx.Hit, 1f, rush ? 1.25f : 1f + 0.035f * Mathf.Min(Combo - 1, 8));
                     if (big) AudioHub.I.Play(Sfx.Ready, 0.55f, 1.2f);
                     Juice.I.Rumble(heavy ? 0.6f : 0.2f, heavy ? 0.7f : 0.45f, heavy ? 0.16f : 0.08f);
-                    Juice.I.HitStop(counter ? 0.09f : loaded ? 0.075f : rush ? 0.02f : 0.045f);
+                    Juice.I.HitStop(counter || aimed == Spot.Chin && opening ? 0.09f : opening ? 0.065f : loaded ? 0.075f : rush ? 0.02f : 0.045f);
                     Juice.I.Shake(heavy ? 0.05f : 0.025f);
                     if (Effects.I != null) Effects.I.Burst(at, heavy ? 26 : 12, heavy ? 4f : 2.6f);
                     if (counter) Hud.Popup("COUNTER!");
                     if (combination != null) Hud.Popup(combination.Name + (big ? "!" : ""));
-                    else if (loaded && !counter) Hud.Popup("POWER " + Name(s, f.Type) + "!");
-                    if (!rush) AddRush(counter ? 0.12f : loaded ? 0.06f : 0.03f);
+                    else if (loaded && !counter && !opening) Hud.Popup("POWER " + Name(s, f.Type) + "!");
+                    if (!rush) AddRush(counter ? 0.12f : opening ? 0.045f : loaded ? 0.06f : 0.03f);
                     if (Match.I != null) Match.I.Note(landed: true);
                     break;
                 case PunchResult.Blocked:
@@ -832,26 +840,26 @@ namespace ServoBout
             float sx = Sx(s);
             if (gHigh)
             {
-                rot = Quaternion.Euler(-62f, -sx * 32f, sx * 8f);
-                return new Vector3(sx * 0.12f, -0.12f, 0.5f);
+                rot = Quaternion.Euler(-62f, -sx * 14f, -sx * 24f);
+                return new Vector3(sx * 0.115f, -0.1f, 0.52f);
             }
             if (gLow)
             {
-                rot = Quaternion.Euler(-20f, -sx * 40f, sx * 4f);
-                return new Vector3(sx * 0.17f, -0.36f, 0.55f);
+                rot = Quaternion.Euler(-24f, -sx * 38f, -sx * 20f);
+                return new Vector3(sx * 0.16f, -0.29f, 0.56f);
             }
             float bob = Mathf.Sin(Time.time * 3f + s * 1.3f) * 0.008f;
-            // The loaded hand sits cocked back: the rear when coiled, the lead when wound the other way.
+            // Hands up in front of the chin, the lead a little ahead. The loaded hand is drawn back and turned in.
             float cock = s == 1 ? Mathf.Max(0f, coil) : Mathf.Max(0f, -coil);
-            rot = Quaternion.Euler(-14f, -sx * (12f + cock * 10f), 0f);
-            return new Vector3(sx * (0.32f + cock * 0.04f), -0.34f + bob - cock * 0.02f, 0.7f - cock * 0.12f);
+            rot = Quaternion.Euler(-34f - cock * 6f, -sx * (20f + cock * 8f), -sx * 14f);
+            return new Vector3(sx * (0.215f + cock * 0.03f), (s == 0 ? -0.175f : -0.195f) + bob - cock * 0.015f, (s == 0 ? 0.64f : 0.6f) - cock * 0.07f);
         }
 
         Vector3 PunchTargetLocal(int s, PunchType t)
         {
             Opponent op = Opponent.I;
             float sx = Sx(s);
-            bool high = t != PunchType.Upper;
+            bool high = t != PunchType.Upper || (op != null && op.OpenSpot == Spot.Chin);   // up under the chin when it's there
             if (op == null || op.State == Opponent.St.Offstage)
                 return new Vector3(sx * 0.1f, high ? 0f : -0.5f, 1.6f);
             Vector3 world = high ? op.HeadPos + op.transform.rotation * new Vector3(sx * (t == PunchType.Hook ? 0.16f : 0.08f), -0.02f, -0.3f)
@@ -883,11 +891,6 @@ namespace ServoBout
 
             Cam.transform.localPosition = pos + (Juice.I != null ? Juice.I.ShakeOffset : Vector3.zero);
             Cam.transform.localRotation = rot;
-
-            // The chest plate sits at the bottom of the view and turns against the head with the coil.
-            chest.localPosition = new Vector3(-coil * 0.04f, -0.285f, 0.42f);
-            chest.localRotation = Quaternion.Euler(-8f, -coil * 12f, lean * 7f);
-            chestR.Tint = 1f;
         }
     }
 }

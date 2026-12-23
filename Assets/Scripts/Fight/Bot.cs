@@ -4,7 +4,7 @@ namespace ServoBout
 {
     /// <summary>
     /// A pilot that reads the opponent's telegraphs the way a person would (RSB-T2): it picks a defence for each wind-up
-    /// pose, holds it through the impact, and punches the open zone between attacks. It plays the -shots self-test and
+    /// pose, holds it through the impact, follows the openings that leaves, and probes between attacks. It plays the -shots self-test and
     /// the title screen's demo bout. Skill is the chance it reads a punch right; Passive makes it stand and take hits.
     /// </summary>
     public sealed class Bot
@@ -19,6 +19,9 @@ namespace ServoBout
         bool tracking, willDefend, dodged, tryCounter;
         float react, punchCd, mashCd, lastStateTime;
         Opponent.St lastState;
+        Spot seen;
+        int seenChain;
+        bool misread;
 
         public void Reset()
         {
@@ -88,6 +91,30 @@ namespace ServoBout
             if (rig.Range > PlayerRig.LongRange - 0.1f) p.Move = new Vector2(0f, 1f);
 
             punchCd -= dt;
+            if (op.OpenSpot != Spot.None)
+            {
+                // Read the gap, then hit it with the hand that fits; now and then it reads it wrong.
+                if (op.OpenSpot != seen || op.Chain != seenChain)
+                {
+                    seen = op.OpenSpot;
+                    seenChain = op.Chain;
+                    punchCd = Random.Range(0.14f, 0.32f);
+                    misread = Random.value > Mathf.Lerp(0.7f, 1f, Skill);
+                }
+                if (punchCd > 0f) return p;
+                int hand = Random.Range(0, 2);
+                for (int i = 0; i < 6; i++)
+                {
+                    int side = (hand + i) % 2;
+                    var type = (PunchType)(i / 2);
+                    if (Openings.Fits(seen, side, type) == misread || rig.FistBusy(side)) continue;
+                    p.Press(side, type);
+                    punchCd = 0.35f;
+                    return p;
+                }
+                return p;
+            }
+            seen = Spot.None;
             if (punchCd > 0f) return p;
             bool open = op.Vulnerable && (op.State != Opponent.St.Windup || (tryCounter && op.StateTime < op.Current.Windup * 0.5f));
             if (!open && op.State != Opponent.St.Idle) return p;
@@ -109,7 +136,7 @@ namespace ServoBout
             else { s = 0; t = PunchType.Straight; }                                                 // the jab
             if (rig.FistBusy(s)) return p;
             p.Press(s, t);
-            punchCd = (open ? Random.Range(0.12f, 0.22f) : Random.Range(0.35f, 0.75f)) / Mathf.Max(0.2f, Aggression);
+            punchCd = (open ? Random.Range(0.12f, 0.22f) : Random.Range(1.2f, 2.6f)) / Mathf.Max(0.2f, Aggression);
             return p;
         }
 
