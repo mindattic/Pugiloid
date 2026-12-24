@@ -1,7 +1,7 @@
 # Scrap Fighter
 
 <!-- mindattic:showcase -->
-[![Scrap Fighter tour](https://mindattic.com/projects/retro-servobout/shots/retro-servobout-shot-00.jpg)](https://mindattic.com/projects/retro-servobout/)
+[![Scrap Fighter tour](https://mindattic.com/projects/scrapfighter/shots/scrapfighter-shot-00.jpg)](https://mindattic.com/projects/scrapfighter/)
 <!-- /mindattic:showcase -->
 
 An original first-person robot-boxing game made in Unity 7. The red-on-black look is a nod to the Virtual Boy; everything else is its own. You pilot a boxing machine by remote,
