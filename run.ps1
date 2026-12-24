@@ -54,7 +54,16 @@ $Override = @{
     # ReleaseArgs = @()                         # keep empty for a true standalone run
     Tour        = @('--tour')
     # PreBuild    = { param($Config, $Out) }    # or a cmd.exe line with {config} and {out}
-    # PostBuild   = 'copy /y extra.json "{out}"'
+    # /release builds with its own Unity method, not BuildScript.Build, so the room server's address is written here.
+    # The repo is public: never print the address.
+    PostBuild   = {
+        param($Config, $Out)
+        $settings = Join-Path $PSScriptRoot 'tools\hosting\hosting.local.json'
+        $file = Join-Path $Out 'server.txt'
+        $server = if (Test-Path -LiteralPath $settings) { (Get-Content -LiteralPath $settings -Raw | ConvertFrom-Json).server }
+        if ($server) { [IO.File]::WriteAllText($file, "$server`n"); Write-Host '  room server written to server.txt' }
+        else { Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue; Write-Host '  no room server set up: online play is off in this build' }
+    }
     # Keep        = @('appsettings.json')       # deploy-folder paths a redeploy never deletes or overwrites
     # Plan        = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\src\MyApp\MyApp.csproj") }
 }
