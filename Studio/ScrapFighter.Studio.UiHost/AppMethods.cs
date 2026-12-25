@@ -21,6 +21,9 @@ public sealed class AppMethods(StudioHost studio) : IScrapFighterStudioMethods
     public Task<Said> StudioRobotFightAsync(Nothing p, CancellationToken cancel) => Task.Run(studio.Fight, cancel);
     public Task<Said> StudioPartSetAsync(StudioPartSetParams p, CancellationToken cancel) => Task.FromResult(studio.SetPart(p.Slot, p.From, p.BothSides));
     public Task<Said> StudioPartResetAsync(StudioPartResetParams p, CancellationToken cancel) => Task.FromResult(studio.ResetPart(p.Slot, p.BothSides));
+    public Task<Said> StudioTraitSetAsync(StudioTraitSetParams p, CancellationToken cancel) => Task.FromResult(studio.SetTrait(p.Trait, p.Choice));
+    public Task<Said> StudioTraitResetAsync(Nothing p, CancellationToken cancel) => Task.FromResult(studio.ResetTraits());
+    public Task<StudioTryResult> StudioTryAsync(StudioTryParams p, CancellationToken cancel) => Task.FromResult(new StudioTryResult(studio.Try(p.Field, p.Choice, p.BothSides)));
     public Task<Said> StudioRobotReassembleAsync(Nothing p, CancellationToken cancel) => Task.FromResult(studio.Reassemble());
     public Task<Said> StudioRobotStripAsync(Nothing p, CancellationToken cancel) => Task.FromResult(studio.Strip());
     public Task<Said> StudioRobotRandomiseAsync(Nothing p, CancellationToken cancel) => Task.FromResult(studio.Randomise());

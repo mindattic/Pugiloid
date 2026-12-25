@@ -1,7 +1,7 @@
 import { defineContract, t } from "@mindattic/electron-bridge/contract";
 
 // What Robot Studio's window asks of its .NET backend. The robot being built, its undo history, the saved files and the
-// game's shapes, joints and part swapping live there (the game's own C#); the camera, the selected slot, the pose shown
+// game's shapes, joints and part swapping live there (the game's own C#, and what its workshop runs on); the camera, the selected slot, the pose shown
 // and every animation are the renderer's.
 //
 // Every position, rotation and normal is already in three.js's right-handed space: Wire.cs flips Z once, so the robot
@@ -12,12 +12,52 @@ const Slot = t
     id: t.string().describe("The slot's name in the game: an anchor such as Bicep0, or Plate."),
     label: t.string().describe("Workshop.LabelOf: Right bicep, Upper torso."),
     group: t.string().describe("The heading it is listed under."),
+    job: t.string().describe("What it's for: Power, then speed."),
     twin: t.nullable(t.string()).describe("The same slot on the other side; null when there is none."),
     from: t.array(t.string()).describe("The fighters that have a part for it."),
   })
   .named("SlotInfo");
 
-const Fighter = t.object({ name: t.string(), tagline: t.string() }).named("FighterInfo");
+const Fighter = t
+  .object({
+    name: t.string(),
+    tagline: t.string(),
+    parts: t.string().describe("What its parts are like, in a few words."),
+    grade: t.string().describe("How hard it is: 4 / 10."),
+  })
+  .named("FighterInfo");
+
+const Trait = t
+  .object({
+    id: t.string().describe("Moves, Special, Quirk, or one of the four tempers."),
+    label: t.string(),
+    job: t.string(),
+    temper: t.boolean().describe("Its choices are steps from -2 to 2, not fighters."),
+    choices: t.array(
+      t
+        .object({
+          choice: t.string().describe("A fighter's name, or a step."),
+          name: t.string(),
+          line: t.string().describe("What it does; may be empty."),
+          answer: t.string().describe("The defence that answers it; only a special has one."),
+        })
+        .named("TraitChoice"),
+    ),
+  })
+  .named("TraitInfo");
+
+const TraitState = t
+  .object({ trait: t.string(), choice: t.string(), original: t.string().describe("What the base fighter has.") })
+  .named("TraitState");
+
+const Readout = t
+  .object({
+    stats: t.array(t.number()).describe("In the order of studio.catalog's stats; 100 is an all-RIVET robot."),
+    difficulty: t.number().describe("1 to 10."),
+    grade: t.string(),
+    about: t.string().describe("Who on the ladder it is as hard as: LIKE FURNACE."),
+  })
+  .named("ReadoutInfo");
 
 const Part = t
   .object({
@@ -54,6 +94,7 @@ const SavedRobot = t
     name: t.string(),
     base: t.string(),
     changed: t.integer().describe("How many slots differ from the base fighter."),
+    fights: t.string().describe("How hard it is; empty when it can't be opened."),
     savedAt: t.string().describe("ISO 8601 UTC time."),
     problem: t.nullable(t.string()).describe("Why it can't be opened; null when it can."),
   })
@@ -83,7 +124,7 @@ export default defineContract({
       description: "How a fighter or a saved robot stands, for its picture. No parts when there is no such robot.",
     },
     "studio.robot.new": {
-      params: t.object({ base: t.string() }),
+      params: t.object({ base: t.string().describe("Empty for a random robot.") }),
       result: Said,
       description: "Starts again from a fighter as it stands. Drops unsaved changes: ask first.",
     },
@@ -119,6 +160,21 @@ export default defineContract({
       result: Said,
       description: "Puts the base fighter's own part back.",
     },
+    "studio.trait.set": {
+      params: t.object({ trait: t.string(), choice: t.string() }),
+      result: Said,
+      description: "Whose moves, special or quirk it has, or one step of its temper. One undo step.",
+    },
+    "studio.trait.reset": { params: Nothing, result: Said, description: "Fights like its base again." },
+    "studio.try": {
+      params: t.object({
+        field: t.string().describe("A slot or a trait."),
+        choice: t.string(),
+        bothSides: t.boolean(),
+      }),
+      result: t.object({ readout: t.nullable(Readout) }),
+      description: "What the robot would come to with one thing changed. Changes nothing.",
+    },
     "studio.robot.reassemble": { params: Nothing, result: Said, description: "Puts every original part back." },
     "studio.robot.strip": { params: Nothing, result: Said, description: "Takes every part off." },
     "studio.robot.randomise": { params: Nothing, result: Said, description: "A random fighter's part in every slot, the same on both sides." },
@@ -130,6 +186,9 @@ export default defineContract({
       fighters: t.array(Fighter),
       groups: t.array(t.string()),
       slots: t.array(Slot).describe("Head to foot, in the order they are listed."),
+      traits: t.array(Trait),
+      stats: t.array(t.string()),
+      longestName: t.integer(),
     }),
     "studio.robot": t.object({
       name: t.string(),
@@ -137,6 +196,8 @@ export default defineContract({
       file: t.nullable(t.string()).describe("The file it was opened from or saved to; null when it was never saved."),
       dirty: t.boolean(),
       slots: t.array(SlotState),
+      traits: t.array(TraitState),
+      readout: Readout,
       parts: t.array(Part),
       undo: t.nullable(t.string()).describe("What undo would take back."),
       redo: t.nullable(t.string()),

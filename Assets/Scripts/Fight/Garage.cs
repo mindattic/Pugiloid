@@ -24,15 +24,6 @@ namespace ScrapFighter
             public List<string> beaten = new List<string>();    // whose first-win parts have been handed over
         }
 
-        /// <summary>The slots head to foot, as Robot Studio groups them, without their sides.</summary>
-        public static readonly (string Name, string[] Stems)[] Groups =
-        {
-            ("HEAD AND NECK", new[] { "Head", Workshop.Plate, "Neck" }),
-            ("TORSO", new[] { "Torso", "Waist", "Pelvis" }),
-            ("ARMS", new[] { "Shoulder", "Bicep", "Tricep", "Fore", "Fist" }),
-            ("LEGS", new[] { "Thigh", "Knee", "Shin", "Ankle", "Foot" }),
-        };
-
         static Kept kept = Fresh();
         static bool saves;
         static readonly HashSet<string> news = new HashSet<string>();
@@ -118,26 +109,10 @@ namespace ScrapFighter
         static List<string> StemsOf(RobotDef d)
         {
             var stems = new List<string>();
-            foreach (var g in Groups)
+            foreach (var g in Slots.Groups)
                 foreach (string stem in g.Stems)
-                    if (Makes(d, stem)) stems.Add(stem);
+                    if (Slots.Makes(d.Name, stem)) stems.Add(stem);
             return stems;
-        }
-
-        static bool Makes(RobotDef d, string stem)
-        {
-            foreach (PartSpec p in d.Parts) if (PartStats.StemOf(Workshop.SlotOf(p)) == stem) return true;
-            return false;
-        }
-
-        /// <summary>Whose parts could go in a slot, in the circuit's order. The face plate can also be left off ("").</summary>
-        public static List<string> DonorsFor(string slot)
-        {
-            string stem = PartStats.StemOf(slot);
-            var list = new List<string>();
-            if (stem == Workshop.Plate) list.Add("");
-            foreach (RobotDef d in Roster.All) if (Makes(d, stem)) list.Add(d.Name);
-            return list;
         }
 
         /// <summary>RIVET's parts are always to hand; the rest have to be won.</summary>
@@ -149,13 +124,6 @@ namespace ScrapFighter
 
         public static bool IsNew(string slot, string fighter) => news.Contains(Id(slot, fighter));
         public static void Seen(string slot, string fighter) => news.Remove(Id(slot, fighter));
-
-        /// <summary>What a slot is called with its left and right taken together: "Fists", "Upper torso".</summary>
-        public static string LabelOf(string stem)
-        {
-            if (stem == Workshop.Plate || Enum.IsDefined(typeof(Anchor), stem)) return Workshop.LabelOf(stem);
-            return stem == "Foot" ? "Feet" : stem == "Fore" ? "Forearms" : stem + "s";
-        }
 
         /// <summary>
         /// A circuit win: some of the beaten robot's parts, never one that's owned already. The first win hands over three,
@@ -171,10 +139,10 @@ namespace ScrapFighter
             {
                 var left = new List<(string stem, int group)>();
                 var apart = new List<(string stem, int group)>();
-                for (int g = 0; g < Groups.Length; g++)
-                    foreach (string stem in Groups[g].Stems)
+                for (int g = 0; g < Slots.Groups.Length; g++)
+                    foreach (string stem in Slots.Groups[g].Stems)
                     {
-                        if (beaten.Name == Stock || !Makes(beaten, stem) || kept.owned.Contains(Id(stem, beaten.Name))) continue;
+                        if (beaten.Name == Stock || !Slots.Makes(beaten.Name, stem) || kept.owned.Contains(Id(stem, beaten.Name))) continue;
                         left.Add((stem, g));
                         if (!groups.Contains(g)) apart.Add((stem, g));
                     }
@@ -184,7 +152,7 @@ namespace ScrapFighter
                 kept.owned.Add(Id(pick.stem, beaten.Name));
                 news.Add(Id(pick.stem, beaten.Name));
                 groups.Add(pick.group);
-                won.Add(LabelOf(pick.stem));
+                won.Add(Slots.LabelOf(pick.stem));
             }
             Write();
             return won;
@@ -192,45 +160,11 @@ namespace ScrapFighter
 
         // ---------------------------------------------------------------- the robot
 
-        /// <summary>A copy of a robot with one part changed, on both sides if asked.</summary>
-        public static RobotPlan With(RobotPlan plan, string slot, bool both, string fighter)
-        {
-            RobotPlan p = Designs.Copy(plan);
-            p.parts.Clear();
-            string stem = PartStats.StemOf(slot);
-            foreach (SlotChoice c in plan.parts)
-                if (c.slot != slot && !(both && PartStats.StemOf(c.slot) == stem)) p.parts.Add(c);
-            // The base's own part is what a slot has when it isn't listed.
-            if (fighter == plan.@base || (fighter == "" && stem == Workshop.Plate && !HasPlate(plan.@base))) return p;
-            if (both && stem != slot)
-            {
-                p.parts.Add(new SlotChoice { slot = stem + "0", from = fighter });
-                p.parts.Add(new SlotChoice { slot = stem + "1", from = fighter });
-            }
-            else p.parts.Add(new SlotChoice { slot = slot, from = fighter });
-            return p;
-        }
-
-        /// <summary>What's in a slot now: the fighter it came off, or "" for no face plate.</summary>
-        public static string Fitted(string slot) => FittedOn(Robot, slot);
-
-        public static string FittedOn(RobotPlan plan, string slot)
-        {
-            string who = PartStats.DonorOf(plan, slot);
-            return slot == Workshop.Plate && !HasPlate(who) ? "" : who;
-        }
-
-        static bool HasPlate(string fighter)
-        {
-            RobotDef d = Workshop.Fighter(fighter);
-            return d != null && Makes(d, Workshop.Plate);
-        }
-
         /// <summary>Puts a part on if it's owned.</summary>
         public static bool Fit(string slot, bool both, string fighter)
         {
             if (!Owns(slot, fighter)) return false;
-            Use(With(Robot, slot, both, fighter));
+            Use(Slots.With(Robot, slot, both, fighter));
             return true;
         }
 
@@ -244,20 +178,7 @@ namespace ScrapFighter
         /// <summary>A robot thrown together from the parts that are owned.</summary>
         public static void Randomise(bool pairs)
         {
-            RobotPlan p = StockRobot(Name);
-            foreach (var g in Groups)
-                foreach (string stem in g.Stems)
-                {
-                    bool paired = stem != Workshop.Plate && !Enum.IsDefined(typeof(Anchor), stem);
-                    for (int s = 0; s < (paired && !pairs ? 2 : 1); s++)
-                    {
-                        string slot = paired ? stem + s : stem;
-                        List<string> donors = DonorsFor(slot);
-                        donors.RemoveAll(d => !Owns(slot, d));
-                        p = With(p, slot, pairs, donors[UnityEngine.Random.Range(0, donors.Count)]);
-                    }
-                }
-            Use(p);
+            Use(Designs.Mix(StockRobot(Name), pairs, n => UnityEngine.Random.Range(0, n), slot => Slots.DonorsFor(slot).FindAll(d => Owns(slot, d))));
         }
 
         public static void Rename(string name)

@@ -11,5 +11,7 @@ export type Catalog = StateOf<Contract, "studio.catalog">;
 export type Library = StateOf<Contract, "studio.library">;
 export type SlotInfo = Catalog["slots"][number];
 export type SlotState = RobotState["slots"][number];
+export type TraitInfo = Catalog["traits"][number];
+export type Readout = RobotState["readout"];
 export type PlacedPart = RobotState["parts"][number];
 export type PartMesh = ResultOf<Contract, "studio.fighter.meshes">["meshes"][number];

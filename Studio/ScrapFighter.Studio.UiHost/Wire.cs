@@ -37,14 +37,14 @@ public static class Wire
     }
 
     /// <summary>Where every part of a robot is, on guard and with its hands down.</summary>
-    public static PlacedPart[] Parts(Robot robot)
+    public static PlacedPart[] Parts(RobotPlan plan)
     {
-        RobotDef def = Workshop.Make(robot.Plan());
+        RobotDef def = Workshop.Make(plan);
         Pose guard = Rigging.Stand(def, true), down = Rigging.Stand(def, false);
         return [.. def.Parts.Select(p =>
         {
             string slot = Workshop.SlotOf(p);
-            return new PlacedPart(slot, robot.From[slot], p.Order, Placed(guard, p), Placed(down, p));
+            return new PlacedPart(slot, Slots.On(plan, slot), p.Order, Placed(guard, p), Placed(down, p));
         })];
     }
 

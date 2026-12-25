@@ -1,6 +1,7 @@
 import { Badge, Button, IconButton, Textbox } from "@mindattic/electron-react";
 import { useEffect, useRef, useState } from "react";
 import { host, type RobotState } from "../host";
+import { likeness } from "../words";
 import type { Studio } from "../useStudio";
 
 export interface RobotBarProps {
@@ -12,6 +13,7 @@ export interface RobotBarProps {
 /** The robot's name, undo and redo, save, and the way into the ring. */
 export function RobotBar({ robot, studio, onFight }: RobotBarProps) {
   const game = host.useHostState("studio.game");
+  const catalog = host.useHostState("studio.catalog");
   const [typed, setTyped] = useState<string>();
   const { typing, rename } = studio;
   const cancelled = useRef(false);
@@ -35,7 +37,7 @@ export function RobotBar({ robot, studio, onFight }: RobotBarProps) {
         className="bar__name"
         fieldClassName="bar__name-field"
         spellCheck={false}
-        maxLength={24}
+        maxLength={catalog?.longestName}
         value={typed ?? robot.name}
         onValueChange={setTyped}
         onBlur={() => {
@@ -49,7 +51,7 @@ export function RobotBar({ robot, studio, onFight }: RobotBarProps) {
           event.currentTarget.blur();
         }}
       />
-      <span className="bar__about">Fights like {robot.base}</span>
+      <span className="bar__about">Built on {robot.base}. Difficulty {robot.readout.grade}, {likeness(robot.readout.about)}</span>
       <Badge kind={unsaved ? "warn" : "neutral"}>{robot.file === null ? "Not saved yet" : robot.dirty ? "Unsaved changes" : "Saved"}</Badge>
       <span className="bar__gap" />
       <IconButton

@@ -58,6 +58,18 @@ public interface IScrapFighterStudioMethods
     [HostMethod(ScrapFighterStudioMethodNames.StudioPartReset)]
     Task<Said> StudioPartResetAsync(StudioPartResetParams parameters, CancellationToken cancellationToken);
 
+    /// <summary>Whose moves, special or quirk it has, or one step of its temper. One undo step.</summary>
+    [HostMethod(ScrapFighterStudioMethodNames.StudioTraitSet)]
+    Task<Said> StudioTraitSetAsync(StudioTraitSetParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Fights like its base again.</summary>
+    [HostMethod(ScrapFighterStudioMethodNames.StudioTraitReset)]
+    Task<Said> StudioTraitResetAsync(Nothing parameters, CancellationToken cancellationToken);
+
+    /// <summary>What the robot would come to with one thing changed. Changes nothing.</summary>
+    [HostMethod(ScrapFighterStudioMethodNames.StudioTry)]
+    Task<StudioTryResult> StudioTryAsync(StudioTryParams parameters, CancellationToken cancellationToken);
+
     /// <summary>Puts every original part back.</summary>
     [HostMethod(ScrapFighterStudioMethodNames.StudioRobotReassemble)]
     Task<Said> StudioRobotReassembleAsync(Nothing parameters, CancellationToken cancellationToken);

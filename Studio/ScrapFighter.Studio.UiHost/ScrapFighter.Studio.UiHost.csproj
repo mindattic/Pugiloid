@@ -8,6 +8,7 @@
     <RootNamespace>ScrapFighter.Studio.UiHost</RootNamespace>
     <IsPackable>false</IsPackable>
     <GameRepo>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</GameRepo>
+    <SharedEditing>$(GameRepo)\Assets\Scripts\Editing\</SharedEditing>
     <ElectronApp>$(MSBuildProjectDirectory)\..\ScrapFighter.Studio.Electron</ElectronApp>
     <ContractGenerator>$(ElectronApp)\node_modules\@mindattic\electron-bridge\bin\mindattic-contract.mjs</ContractGenerator>
   </PropertyGroup>
@@ -22,9 +23,29 @@
     <Compile Include="..\..\Assets\Scripts\Fight\Chassis.cs" Link="Game\Chassis.cs" />
     <Compile Include="..\..\Assets\Scripts\Fight\Roster.cs" Link="Game\Roster.cs" />
     <Compile Include="..\..\Assets\Scripts\Fight\Rigging.cs" Link="Game\Rigging.cs" />
-    <Compile Include="..\..\Assets\Scripts\Fight\Workshop.cs" Link="Game\Workshop.cs" />
+    <Compile Include="..\..\Assets\Scripts\Fight\Movesets.cs" Link="Game\Movesets.cs" />
     <Compile Include="..\..\Assets\Scripts\Rules\*.cs" LinkBase="Game\Rules" />
+    <!-- What an editor decides: the slots, the ways of fighting, the numbers, the names, the files and the undo. The game's workshop runs on the same files (RSB-T74). -->
+    <Compile Include="$(SharedEditing)*.cs" LinkBase="Game\Editing" />
   </ItemGroup>
+
+  <!-- The two editors can't drift apart: the build stops if any of the shared files is left out here, or if there is a copy. -->
+  <Target Name="CheckSharedEditing" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <SharedFile Include="$(SharedEditing)*.cs" />
+      <NeededFile Include="EditSession;RobotStore;PlanJson;Slots;Traits;Readout;Designs;Workshop" />
+      <SharedPath Include="@(SharedFile->'%(FullPath)')" />
+      <CompiledPath Include="@(Compile->'%(FullPath)')" />
+      <LeftOut Include="@(SharedPath)" Exclude="@(CompiledPath)" />
+      <Missing Include="@(NeededFile)" Exclude="@(SharedFile->'%(Filename)')" />
+      <OwnFile Include="@(CompiledPath)" Exclude="@(SharedPath)" />
+      <NotCopied Include="@(OwnFile->'%(Filename)')" Exclude="@(SharedFile->'%(Filename)')" />
+      <Copied Include="@(OwnFile->'%(Filename)')" Exclude="@(NotCopied)" />
+    </ItemGroup>
+    <Error Condition="'@(LeftOut)' != ''" Text="Robot Studio must compile everything in Assets\Scripts\Editing, which it shares with the game's workshop. Left out: @(LeftOut)" />
+    <Error Condition="'@(Missing)' != ''" Text="Gone from Assets\Scripts\Editing, which Robot Studio shares with the game's workshop: @(Missing)" />
+    <Error Condition="'@(Copied)' != ''" Text="Robot Studio must use the shared file in Assets\Scripts\Editing, not one of its own: @(Copied)" />
+  </Target>
 
   <!-- Where the game's own build lands, for a Studio that runs from somewhere else. -->
   <ItemGroup>

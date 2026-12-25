@@ -27,6 +27,8 @@ export function useStudio() {
   const { call: fight } = host.useHostCall("studio.robot.fight");
   const { call: setPart } = host.useHostCall("studio.part.set");
   const { call: resetPart } = host.useHostCall("studio.part.reset");
+  const { call: setTrait } = host.useHostCall("studio.trait.set");
+  const { call: resetTraits } = host.useHostCall("studio.trait.reset");
   const { call: reassemble } = host.useHostCall("studio.robot.reassemble");
   const { call: strip } = host.useHostCall("studio.robot.strip");
   const { call: randomise } = host.useHostCall("studio.robot.randomise");
@@ -61,6 +63,8 @@ export function useStudio() {
     fight: async () => report(await fight({}), true),
     setPart: async (slot: string, from: string, bothSides: boolean) => report(await setPart({ slot, from, bothSides })),
     resetPart: async (slot: string, bothSides: boolean) => report(await resetPart({ slot, bothSides })),
+    setTrait: async (trait: string, choice: string) => report(await setTrait({ trait, choice })),
+    resetTraits: async () => report(await resetTraits({})),
     reassemble: async () => report(await reassemble({})),
     strip: async () => report(await strip({})),
     randomise: async () => report(await randomise({})),

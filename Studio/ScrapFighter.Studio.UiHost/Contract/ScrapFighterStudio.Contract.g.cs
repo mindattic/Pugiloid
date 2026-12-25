@@ -47,6 +47,7 @@ public sealed record PlacedPart(
 public sealed record StudioPreviewResult(
     [property: JsonPropertyName("parts")] IReadOnlyList<PlacedPart> Parts);
 
+/// <param name="Base">Empty for a random robot.</param>
 public sealed record StudioRobotNewParams(
     [property: JsonPropertyName("base")] string Base);
 
@@ -96,33 +97,88 @@ public sealed record StudioPartResetParams(
     [property: JsonPropertyName("slot")] string Slot,
     [property: JsonPropertyName("bothSides")] bool BothSides);
 
+public sealed record StudioTraitSetParams(
+    [property: JsonPropertyName("trait")] string Trait,
+    [property: JsonPropertyName("choice")] string Choice);
+
+/// <param name="Field">A slot or a trait.</param>
+public sealed record StudioTryParams(
+    [property: JsonPropertyName("field")] string Field,
+    [property: JsonPropertyName("choice")] string Choice,
+    [property: JsonPropertyName("bothSides")] bool BothSides);
+
+/// <param name="Stats">In the order of studio.catalog's stats; 100 is an all-RIVET robot.</param>
+/// <param name="Difficulty">1 to 10.</param>
+/// <param name="About">Who on the ladder it is as hard as: LIKE FURNACE.</param>
+public sealed record ReadoutInfo(
+    [property: JsonPropertyName("stats")] IReadOnlyList<double> Stats,
+    [property: JsonPropertyName("difficulty")] double Difficulty,
+    [property: JsonPropertyName("grade")] string Grade,
+    [property: JsonPropertyName("about")] string About);
+
+public sealed record StudioTryResult(
+    [property: JsonPropertyName("readout")] ReadoutInfo? Readout);
+
+/// <param name="Parts">What its parts are like, in a few words.</param>
+/// <param name="Grade">How hard it is: 4 / 10.</param>
 public sealed record FighterInfo(
     [property: JsonPropertyName("name")] string Name,
-    [property: JsonPropertyName("tagline")] string Tagline);
+    [property: JsonPropertyName("tagline")] string Tagline,
+    [property: JsonPropertyName("parts")] string Parts,
+    [property: JsonPropertyName("grade")] string Grade);
 
 /// <param name="Id">The slot's name in the game: an anchor such as Bicep0, or Plate.</param>
 /// <param name="Label">Workshop.LabelOf: Right bicep, Upper torso.</param>
 /// <param name="Group">The heading it is listed under.</param>
+/// <param name="Job">What it's for: Power, then speed.</param>
 /// <param name="Twin">The same slot on the other side; null when there is none.</param>
 /// <param name="From">The fighters that have a part for it.</param>
 public sealed record SlotInfo(
     [property: JsonPropertyName("id")] string Id,
     [property: JsonPropertyName("label")] string Label,
     [property: JsonPropertyName("group")] string Group,
+    [property: JsonPropertyName("job")] string Job,
     [property: JsonPropertyName("twin")] string? Twin,
     [property: JsonPropertyName("from")] IReadOnlyList<string> From);
+
+/// <param name="Choice">A fighter's name, or a step.</param>
+/// <param name="Line">What it does; may be empty.</param>
+/// <param name="Answer">The defence that answers it; only a special has one.</param>
+public sealed record TraitChoice(
+    [property: JsonPropertyName("choice")] string Choice,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("line")] string Line,
+    [property: JsonPropertyName("answer")] string Answer);
+
+/// <param name="Id">Moves, Special, Quirk, or one of the four tempers.</param>
+/// <param name="Temper">Its choices are steps from -2 to 2, not fighters.</param>
+public sealed record TraitInfo(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("job")] string Job,
+    [property: JsonPropertyName("temper")] bool Temper,
+    [property: JsonPropertyName("choices")] IReadOnlyList<TraitChoice> Choices);
 
 /// <param name="Slots">Head to foot, in the order they are listed.</param>
 public sealed record StudioCatalogState(
     [property: JsonPropertyName("fighters")] IReadOnlyList<FighterInfo> Fighters,
     [property: JsonPropertyName("groups")] IReadOnlyList<string> Groups,
-    [property: JsonPropertyName("slots")] IReadOnlyList<SlotInfo> Slots);
+    [property: JsonPropertyName("slots")] IReadOnlyList<SlotInfo> Slots,
+    [property: JsonPropertyName("traits")] IReadOnlyList<TraitInfo> Traits,
+    [property: JsonPropertyName("stats")] IReadOnlyList<string> Stats,
+    [property: JsonPropertyName("longestName")] long LongestName);
 
 /// <param name="From">The fighter whose part is on; empty when the slot is bare.</param>
 /// <param name="Original">What the base fighter has there; empty for nothing.</param>
 public sealed record SlotState(
     [property: JsonPropertyName("slot")] string Slot,
     [property: JsonPropertyName("from")] string From,
+    [property: JsonPropertyName("original")] string Original);
+
+/// <param name="Original">What the base fighter has.</param>
+public sealed record TraitState(
+    [property: JsonPropertyName("trait")] string Trait,
+    [property: JsonPropertyName("choice")] string Choice,
     [property: JsonPropertyName("original")] string Original);
 
 /// <param name="File">The file it was opened from or saved to; null when it was never saved.</param>
@@ -133,12 +189,15 @@ public sealed record StudioRobotState(
     [property: JsonPropertyName("file")] string? File,
     [property: JsonPropertyName("dirty")] bool Dirty,
     [property: JsonPropertyName("slots")] IReadOnlyList<SlotState> Slots,
+    [property: JsonPropertyName("traits")] IReadOnlyList<TraitState> Traits,
+    [property: JsonPropertyName("readout")] ReadoutInfo Readout,
     [property: JsonPropertyName("parts")] IReadOnlyList<PlacedPart> Parts,
     [property: JsonPropertyName("undo")] string? Undo,
     [property: JsonPropertyName("redo")] string? Redo);
 
 /// <param name="File">Its file name without .json: what open, duplicate and delete take.</param>
 /// <param name="Changed">How many slots differ from the base fighter.</param>
+/// <param name="Fights">How hard it is; empty when it can't be opened.</param>
 /// <param name="SavedAt">ISO 8601 UTC time.</param>
 /// <param name="Problem">Why it can't be opened; null when it can.</param>
 public sealed record SavedRobot(
@@ -146,6 +205,7 @@ public sealed record SavedRobot(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("base")] string Base,
     [property: JsonPropertyName("changed")] long Changed,
+    [property: JsonPropertyName("fights")] string Fights,
     [property: JsonPropertyName("savedAt")] string SavedAt,
     [property: JsonPropertyName("problem")] string? Problem);
 
@@ -177,6 +237,9 @@ public static class ScrapFighterStudioMethodNames
     public const string StudioRobotFight = "studio.robot.fight";
     public const string StudioPartSet = "studio.part.set";
     public const string StudioPartReset = "studio.part.reset";
+    public const string StudioTraitSet = "studio.trait.set";
+    public const string StudioTraitReset = "studio.trait.reset";
+    public const string StudioTry = "studio.try";
     public const string StudioRobotReassemble = "studio.robot.reassemble";
     public const string StudioRobotStrip = "studio.robot.strip";
     public const string StudioRobotRandomise = "studio.robot.randomise";

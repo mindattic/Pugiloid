@@ -23,8 +23,6 @@ namespace ScrapFighter
         static int Hold(int v) => Math.Max(-Steps, Math.Min(Steps, v));
         static float Hold(float v, float least, float most) => Math.Max(least, Math.Min(most, v));
 
-        static readonly HashSet<string> slots = new HashSet<string>(Enum.GetNames(typeof(Anchor))) { Workshop.Plate };
-
         /// <summary>
         /// A plan fit to use, whoever wrote it: unknown slots, fighters and moves are dropped, so the base's own stand in, and
         /// the temper is held to its range. Null when the base isn't a fighter.
@@ -43,12 +41,10 @@ namespace ScrapFighter
                 for (int i = 0; i < p.parts.Count && i < MostParts; i++)
                 {
                     SlotChoice s = p.parts[i];
-                    if (s == null || s.slot == null || !slots.Contains(s.slot)) continue;
+                    if (s == null || s.slot == null) continue;
                     from[s.slot] = string.IsNullOrEmpty(s.from) ? "" : Workshop.Fighter(s.from)?.Name ?? home.Name;
                 }
-            foreach (KeyValuePair<string, string> s in from)
-                if (s.Value != home.Name) c.parts.Add(new SlotChoice { slot = s.Key, from = s.Value });
-            return c;
+            return Slots.Rebuilt(c, slot => from.TryGetValue(slot, out string who) ? who : home.Name);
         }
 
         /// <summary>A fighter's name as the roster has it. Empty stands for the base.</summary>
@@ -229,25 +225,29 @@ namespace ScrapFighter
             string Any() => Roster.All[roll(Roster.All.Length)].Name;
             var p = new RobotPlan { name = words[roll(words.Length)], @base = Any(), moves = Any(), special = Any(), quirk = Any() };
             for (int i = 0; i < Tempers.Length; i++) SetTemper(p, i, roll(3) - 1);
-            return Mix(p, true, roll);
+            return Mix(Clean(p), true, roll);
         }
 
-        /// <summary>The same opponent in other robots' parts.</summary>
-        public static RobotPlan Mix(RobotPlan plan, bool pairs, Func<int, int> roll)
+        /// <summary>The same opponent in other robots' parts. pairs gives a left and right the same.</summary>
+        public static RobotPlan Mix(RobotPlan plan, bool pairs, Func<int, int> roll, Func<string, List<string>> donorsFor = null)
         {
-            RobotPlan p = Copy(plan);
-            foreach (var g in Garage.Groups)
-                foreach (string stem in g.Stems)
-                {
-                    bool two = !slots.Contains(stem);
-                    for (int s = 0; s < (two && !pairs ? 2 : 1); s++)
-                    {
-                        string slot = two ? stem + s : stem;
-                        List<string> donors = Garage.DonorsFor(slot);
-                        p = Garage.With(p, slot, pairs, donors[roll(donors.Count)]);
-                    }
-                }
-            return p;
+            var picks = new Dictionary<string, string>();
+            return Slots.Rebuilt(plan, slot =>
+            {
+                string twin = Slots.TwinOf(slot);
+                if (pairs && twin != null && picks.TryGetValue(twin, out string same)) return same;
+                List<string> donors = (donorsFor ?? Slots.DonorsFor)(slot);
+                return picks[slot] = donors[roll(donors.Count)];
+            });
+        }
+
+        /// <summary>The same way of fighting and the same parts, whatever order they're written in and whatever it's called.</summary>
+        public static bool Same(RobotPlan a, RobotPlan b)
+        {
+            if (a.@base != b.@base) return false;
+            foreach (Trait t in Traits.All) if (Traits.On(a, t) != Traits.On(b, t)) return false;
+            foreach (string slot in Slots.All) if (Slots.On(a, slot) != Slots.On(b, slot)) return false;
+            return true;
         }
     }
 }

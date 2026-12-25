@@ -248,6 +248,137 @@ body {
   font-size: var(--ma-text-sm);
 }
 
+.fighters__random {
+  grid-column: 1 / -1;
+}
+
+.parts__foot {
+  display: grid;
+  padding: var(--ma-space-6) var(--ma-space-4);
+}
+
+/* ---- ways of fighting ---- */
+
+.choices {
+  display: grid;
+  gap: var(--ma-space-3);
+}
+
+.choice {
+  padding: var(--ma-space-4) var(--ma-space-5);
+}
+
+.choice > .ma-btn__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ma-space-1);
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+
+.choice[aria-current] {
+  outline: 2px solid var(--ma-focus);
+  outline-offset: -2px;
+}
+
+.choice__head {
+  display: flex;
+  gap: var(--ma-space-4);
+  justify-content: space-between;
+}
+
+.choice__name {
+  font-weight: var(--ma-font-weight-semibold);
+}
+
+.choice__whose,
+.choice__line {
+  color: var(--ma-muted);
+  font-size: var(--ma-text-sm);
+}
+
+/* ---- the stats: what a candidate would add is bright, what it would lose is an outline ---- */
+
+.stats {
+  flex: none;
+  padding: 0 var(--ma-space-8) var(--ma-space-5);
+  border-top: 1px solid var(--ma-chrome-border);
+}
+
+.stats .heading {
+  padding-inline: 0;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 28px 40px;
+  gap: var(--ma-space-4);
+  align-items: center;
+  min-height: 20px;
+  font-size: var(--ma-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__name {
+  color: var(--ma-muted);
+}
+
+.stat__bar {
+  position: relative;
+  height: 8px;
+  background: var(--stage-edge);
+}
+
+.stat__fill,
+.stat__change,
+.stat__even {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.stat__fill {
+  left: 0;
+  background: var(--ma-accent);
+}
+
+.stat__change {
+  background: var(--ma-link);
+}
+
+.stat__change--less {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--ma-warn);
+}
+
+.stat__even {
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--ma-muted);
+}
+
+.stat__value,
+.stat__by {
+  text-align: right;
+}
+
+.stat__by {
+  color: var(--ma-link);
+}
+
+.stat__by--less {
+  color: var(--ma-warn);
+}
+
+.stats__hard {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--ma-space-3) 0 0;
+  font-size: var(--ma-text-sm);
+}
+
 /* ---- the whole robot ---- */
 
 .whole {

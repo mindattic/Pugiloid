@@ -19,8 +19,6 @@ namespace ScrapFighter
         enum Act { None, Random, Stock, Rename, Sides, Leave, New, Fight }
         /// <summary>The pilot's robot; the opponents; who a new one starts from; and one opponent being changed.</summary>
         enum Page { Mine, List, Start, Edit }
-        /// <summary>How an opponent fights, a row each. From Temper on, they're Designs' tempers in order.</summary>
-        enum Trait { None, Moves, Special, Quirk, Temper }
 
         sealed class Row
         {
@@ -55,7 +53,8 @@ namespace ScrapFighter
         int row, donor, scroll;
         bool pairs = true, leaving, open;
         Page page;
-        RobotPlan editing;            // the opponent on the stand while it's changed
+        // The opponent on the stand while it's changed. Robot Studio changes one through the same thing.
+        EditSession session;
         RobotPlan rolled;             // the random one on offer
         RobotDef foe;                 // the opponent on the stand, as it would fight
         float hard, hardWas;          // how hard it is, with what's being tried on and without
@@ -82,17 +81,21 @@ namespace ScrapFighter
         StringBuilder letters;
         int cursor;
 
-        void Awake() => I = this;
+        void Awake()
+        {
+            I = this;
+            session = new EditSession(RobotFiles.Store);
+        }
 
         void OnDestroy() => Close();
 
         /// <summary>The opponent the pilot has asked to box; Game starts the bout.</summary>
         public RobotDef Bout { get; private set; }
         /// <summary>The name of the opponent the list is on, to come back to.</summary>
-        public string Subject => page == Page.Edit ? editing.name : rows.Count > 0 ? Now.File?.Name : null;
+        public string Subject => page == Page.Edit ? session.Plan.name : rows.Count > 0 ? Now.File?.Name : null;
         bool Designing => page != Page.Mine;
-        RobotPlan Plan => page == Page.Edit ? editing : Garage.Robot;
-        int NameMost => page == Page.Edit ? RobotFiles.MaxName : Garage.NameLength;
+        RobotPlan Plan => page == Page.Edit ? session.Plan : Garage.Robot;
+        int NameMost => page == Page.Edit ? RobotStore.MaxName : Garage.NameLength;
         bool Owns(string slot, string fighter) => page == Page.Edit || slot == null || Garage.Owns(slot, fighter);
 
         Row Now => rows[row];
@@ -136,11 +139,7 @@ namespace ScrapFighter
             Go(opponents ? Page.List : Page.Mine);
         }
 
-        void Roll()
-        {
-            rolled = Designs.Random(n => Random.Range(0, n));
-            rolled.name = RobotFiles.FreeName(rolled.name);
-        }
+        void Roll() => rolled = session.StartOf(n => Random.Range(0, n));
 
         public void Close()
         {
@@ -203,7 +202,7 @@ namespace ScrapFighter
             rows.Add(new Row { Label = "YOUR OPPONENTS" });
             rows.Add(new Row { Act = Act.New, Label = "NEW OPPONENT" });
             foreach (RobotFile f in RobotFiles.All)
-                rows.Add(new Row { File = f, Label = f.Name, Value = f.Plan == null ? "DAMAGED" : Grade(Designs.Difficulty(Designs.Make(f.Plan))) });
+                rows.Add(new Row { File = f, Label = f.Name, Value = f.Plan == null ? "DAMAGED" : Readout.Grade(Readout.Of(f.Plan).Difficulty) });
             rows.Add(new Row { Act = Act.Leave, Label = "DONE" });
         }
 
@@ -211,32 +210,27 @@ namespace ScrapFighter
         {
             rows.Add(new Row { Label = "START FROM" });
             rows.Add(new Row { Fighter = "", Label = "A RANDOM ONE" });
-            foreach (RobotDef d in Roster.All) rows.Add(new Row { Fighter = d.Name, Label = d.Name, Value = Grade(Designs.Difficulty(d)) });
+            foreach (RobotDef d in Roster.All) rows.Add(new Row { Fighter = d.Name, Label = d.Name, Value = Readout.Grade(Designs.Difficulty(d)) });
             rows.Add(new Row { Act = Act.Leave, Label = "BACK TO THE LIST" });
         }
-
-        static string Grade(float hard) => Mathf.RoundToInt(hard) + " / 10";
 
         void RobotRows()
         {
             bool foes = page == Page.Edit;
             if (foes)
             {
-                rows.Add(new Row { Label = "HOW IT FIGHTS  (FROM " + editing.@base + ")" });
+                rows.Add(new Row { Label = "HOW IT FIGHTS  (FROM " + session.Plan.@base + ")" });
                 rows.Add(new Row { Act = Act.Rename, Label = "NAME" });
-                rows.Add(new Row { Trait = Trait.Moves, Label = "MOVES" });
-                rows.Add(new Row { Trait = Trait.Special, Label = "SPECIAL" });
-                rows.Add(new Row { Trait = Trait.Quirk, Label = "QUIRK" });
-                for (int i = 0; i < Designs.Tempers.Length; i++) rows.Add(new Row { Trait = Trait.Temper + i, Label = Designs.Tempers[i] });
+                foreach (Trait t in Traits.All) rows.Add(new Row { Trait = t, Label = Traits.LabelOf(t) });
             }
-            foreach (var g in Garage.Groups)
+            foreach (var g in Slots.Groups)
             {
-                rows.Add(new Row { Label = g.Name });
+                rows.Add(new Row { Label = g.Name.ToUpperInvariant() });
                 foreach (string stem in g.Stems)
                 {
-                    bool two = stem != Workshop.Plate && !System.Enum.IsDefined(typeof(Anchor), stem);
-                    if (!two) rows.Add(new Row { Slot = stem, Label = Garage.LabelOf(stem).ToUpperInvariant() });
-                    else if (pairs) rows.Add(new Row { Slot = stem + "1", Label = Garage.LabelOf(stem).ToUpperInvariant() });
+                    bool two = Slots.Paired(stem);
+                    if (!two) rows.Add(new Row { Slot = stem, Label = Slots.LabelOf(stem).ToUpperInvariant() });
+                    else if (pairs) rows.Add(new Row { Slot = stem + "1", Label = Slots.LabelOf(stem).ToUpperInvariant() });
                     else
                         foreach (string s in new[] { "1", "0" }) rows.Add(new Row { Slot = stem + s, Label = Workshop.LabelOf(stem + s).ToUpperInvariant() });
                 }
@@ -244,7 +238,7 @@ namespace ScrapFighter
             rows.Add(new Row { Label = "WHOLE ROBOT" });
             rows.Add(new Row { Act = Act.Sides, Label = "BOTH SIDES AT ONCE  " + (pairs ? "ON" : "OFF") });
             rows.Add(new Row { Act = Act.Random, Label = foes ? "RANDOM PARTS" : "RANDOMISE" });
-            rows.Add(new Row { Act = Act.Stock, Label = foes ? "BACK TO " + editing.@base + "'S PARTS" : "PUT BACK STOCK" });
+            rows.Add(new Row { Act = Act.Stock, Label = foes ? "BACK TO " + session.Plan.@base + "'S PARTS" : "PUT BACK STOCK" });
             if (foes) rows.Add(new Row { Act = Act.Fight, Label = "FIGHT IT" });
             else rows.Add(new Row { Act = Act.Rename, Label = "RENAME" });
             rows.Add(new Row { Act = Act.Leave, Label = "DONE" });
@@ -253,48 +247,21 @@ namespace ScrapFighter
         /// <summary>What could go in a row: whose part or way of fighting it is, or a temper's step as a number.</summary>
         List<string> ChoicesFor(Row r)
         {
-            if (r.Slot != null) return Garage.DonorsFor(r.Slot);
-            var list = new List<string>();
-            if (r.Trait >= Trait.Temper) for (int i = -Designs.Steps; i <= Designs.Steps; i++) list.Add(i.ToString());
-            else if (r.Trait != Trait.None) foreach (RobotDef d in Roster.All) list.Add(d.Name);
+            if (r.Slot == null) return Traits.ChoicesFor(r.Trait);
+            List<string> list = Slots.DonorsFor(r.Slot);
+            // Any of an opponent's parts can be left off, as in Robot Studio. The pilot's own robot has to box.
+            if (page == Page.Edit && list[0] != "") list.Insert(0, "");
             return list;
         }
 
         /// <summary>What's in a row now.</summary>
-        string Fitted(Row r)
-        {
-            if (r.Slot != null) return Garage.FittedOn(Plan, r.Slot);
-            switch (r.Trait)
-            {
-                case Trait.None: return null;
-                case Trait.Moves: return Designs.MovesOf(Plan);
-                case Trait.Special: return Designs.SpecialOf(Plan);
-                case Trait.Quirk: return Designs.QuirkOf(Plan);
-                default: return Designs.TemperOf(Plan, r.Trait - Trait.Temper).ToString();
-            }
-        }
+        string Fitted(Row r) => r.Slot != null ? Slots.On(Plan, r.Slot) : Traits.On(Plan, r.Trait);
 
         /// <summary>The robot with something else in a row.</summary>
-        RobotPlan With(Row r, string choice)
-        {
-            if (r.Slot != null) return Garage.With(Plan, r.Slot, pairs, choice);
-            RobotPlan p = Designs.Copy(Plan);
-            string who = choice == p.@base ? "" : choice;
-            if (r.Trait == Trait.Moves) p.moves = who;
-            else if (r.Trait == Trait.Special) p.special = who;
-            else if (r.Trait == Trait.Quirk) p.quirk = who;
-            else if (r.Trait >= Trait.Temper) Designs.SetTemper(p, r.Trait - Trait.Temper, int.Parse(choice));
-            return p;
-        }
+        RobotPlan With(Row r, string choice) => r.Slot != null ? Slots.With(Plan, r.Slot, pairs, choice) : Traits.With(Plan, r.Trait, choice);
 
         /// <summary>What a choice is called in its row.</summary>
-        static string NameOf(Row r, string choice)
-        {
-            if (r.Trait >= Trait.Temper) return Designs.StepNames(r.Trait - Trait.Temper)[int.Parse(choice) + Designs.Steps];
-            if (r.Trait == Trait.Special) return Movesets.For(choice).Special.Name;
-            if (r.Trait == Trait.Quirk) return Movesets.For(choice).Quirk.Name;
-            return choice == "" ? "NONE" : choice;
-        }
+        static string NameOf(Row r, string choice) => r.Slot == null ? Traits.NameOf(r.Trait, choice) : choice == "" ? "NONE" : choice;
 
         void Pick(int i)
         {
@@ -332,12 +299,13 @@ namespace ScrapFighter
             if (page == Page.List || page == Page.Start)
             {
                 RobotPlan on = Now.File != null ? Now.File.Plan : Now.Fighter == "" ? rolled : Now.Fighter != null ? new RobotPlan { name = Now.Fighter, @base = Now.Fighter } : null;
-                foe = on != null ? Designs.Make(on) : null;
+                Readout it = Readout.Of(on);
+                foe = it?.Def;
                 Show(on);
-                if (foe == null) return;
-                now = next = PartStats.Of(on);
-                hard = hardWas = Designs.Difficulty(foe);
-                about = Designs.About(foe);
+                if (it == null) return;
+                now = next = it.Stats;
+                hard = hardWas = it.Difficulty;
+                about = it.About;
                 return;
             }
             RobotPlan plan = Plan;
@@ -351,22 +319,17 @@ namespace ScrapFighter
             next = PartStats.Of(plan);
             if (page == Page.Edit)
             {
-                foe = Designs.Make(plan);
-                hard = Designs.Difficulty(foe);
-                about = Designs.About(foe);
-                hardWas = Designs.Difficulty(Designs.Make(editing));
+                Readout it = Readout.Of(plan);
+                foe = it.Def;
+                hard = it.Difficulty;
+                about = it.About;
+                hardWas = Readout.Of(session.Plan).Difficulty;
             }
             Show(plan);
         }
 
         /// <summary>The robot back in its base's own parts.</summary>
-        RobotPlan Stripped()
-        {
-            if (page == Page.Mine) return Garage.StockRobot(Garage.Name);
-            RobotPlan p = Designs.Copy(editing);
-            p.parts.Clear();
-            return p;
-        }
+        RobotPlan Stripped() => EditSession.Stock(Plan);
 
         void Say(string text)
         {
@@ -394,14 +357,12 @@ namespace ScrapFighter
             RobotFile f = Now.File;
             AudioHub.I.Play(Sfx.Select);
             if (what == "FIGHT") Box(f.Plan);
-            else if (what == "EDIT") Edit(f.Plan);
+            else if (what == "EDIT") Edit(f.Plan, f.Name);
             else if (what == "COPY")
             {
-                RobotPlan p = Designs.Copy(f.Plan);
-                p.name = RobotFiles.FreeName(p.name);
-                string problem = RobotFiles.Save(p);
-                BuildRows(problem == null ? p.name : f.Name);
-                Say(problem ?? "COPIED TO " + p.name);
+                string problem = RobotFiles.Store.Copy(f, out string name);
+                BuildRows(problem == null ? name : f.Name);
+                Say(problem ?? "COPIED TO " + name);
             }
             else if (what == "DELETE")
             {
@@ -412,7 +373,7 @@ namespace ScrapFighter
             else if (what == Sure[1])
             {
                 int at = row;
-                string problem = RobotFiles.Delete(f);
+                string problem = RobotFiles.Store.Delete(f);
                 BuildRows(null);
                 if (RobotFiles.All.Count > 0) Pick(Mathf.Min(at, RobotFiles.All.Count + 1));
                 Say(problem ?? f.Name + " IS GONE");
@@ -424,16 +385,15 @@ namespace ScrapFighter
             }
             else
             {
-                RobotPlan p = Now.Fighter == "" ? rolled : new RobotPlan { name = RobotFiles.FreeName(Now.Fighter), @base = Now.Fighter };
-                string problem = RobotFiles.Save(p);
-                if (problem != null) { Say(problem); return; }
-                Edit(p);
+                session.Open(Now.Fighter == "" ? rolled : session.StartOf(Now.Fighter), null);
+                if (session.Save(false, out string problem) != EditSession.Outcome.Saved) { Say(problem); return; }
+                Go(Page.Edit);
             }
         }
 
-        void Edit(RobotPlan plan)
+        void Edit(RobotPlan plan, string file)
         {
-            editing = plan;
+            session.Open(plan, file);
             Go(Page.Edit);
         }
 
@@ -443,17 +403,29 @@ namespace ScrapFighter
             leaving = Bout != null;
         }
 
-        /// <summary>Puts the changed opponent on the stand and saves it.</summary>
-        void Keep(RobotPlan plan, string say)
+        /// <summary>Saves the opponent as it has just been changed, and shows it.</summary>
+        void Keep(string say)
         {
-            editing = plan;
-            Say(RobotFiles.Save(plan) ?? say);
+            session.Save(false, out string problem);
+            Say(problem ?? say);
             Look();
+        }
+
+        /// <summary>A step back or forward for an opponent.</summary>
+        void Rewind(bool back)
+        {
+            string what = back ? session.Undo() : session.Redo();
+            AudioHub.I.Play(what == null ? Sfx.Back : Sfx.Clink);
+            if (what == null) { Say(back ? "NOTHING TO UNDO" : "NOTHING TO REDO"); return; }
+            // Another robot has taken the name this step would put back.
+            if (session.Save(false, out string problem) == EditSession.Outcome.Exists) what = back ? session.Redo() : session.Undo();
+            Pick(row);
+            Say(problem ?? (back ? "UNDID " : "REDID ") + what);
         }
 
         void Leave()
         {
-            if (page == Page.Edit) Go(Page.List, editing.name);
+            if (page == Page.Edit) Go(Page.List, session.File ?? session.Plan.name);
             else if (page == Page.Start) Go(Page.List);
             else leaving = true;
         }
@@ -464,7 +436,9 @@ namespace ScrapFighter
             if (page == Page.Edit)
             {
                 AudioHub.I.Play(Sfx.Clink);
-                Keep(With(Now, Candidate), Candidate == "" ? "TAKEN OFF" : Now.Slot != null ? "FITTED" : "SET");
+                if (Now.Slot != null) session.SetPart(Now.Slot, pairs, Candidate);
+                else session.SetTrait(Now.Trait, Candidate);
+                Keep(Candidate == "" ? "TAKEN OFF" : Now.Slot != null ? "FITTED" : "SET");
                 return;
             }
             if (!Garage.Fit(Now.Slot, pairs, Candidate))
@@ -484,11 +458,15 @@ namespace ScrapFighter
             switch (act)
             {
                 case Act.Random when page == Page.Edit:
-                    Keep(Designs.Mix(editing, pairs, n => Random.Range(0, n)), "BUILT FROM ANYTHING");
+                    session.Mix(pairs, n => Random.Range(0, n));
+                    Keep("BUILT FROM ANYTHING");
                     break;
-                case Act.Stock when page == Page.Edit: Keep(Stripped(), "BACK TO " + editing.@base + "'S PARTS"); break;
+                case Act.Stock when page == Page.Edit:
+                    session.ResetParts();
+                    Keep("BACK TO " + session.Plan.@base + "'S PARTS");
+                    break;
                 case Act.New: Go(Page.Start); break;
-                case Act.Fight: Box(editing); break;
+                case Act.Fight: Box(session.Plan); break;
                 case Act.Random:
                     Garage.Randomise(pairs);
                     Say("BUILT FROM WHAT YOU OWN");
@@ -531,9 +509,10 @@ namespace ScrapFighter
             if (keep && page == Page.Edit)
             {
                 // A name that won't do as a file's is said, and stays up to be put right.
-                string name = RobotFiles.Tidy(letters.ToString()), problem = RobotFiles.Rename(editing, name);
-                if (problem != null) { Say(problem); return; }
-                editing = RobotFiles.Find(name)?.Plan ?? editing;
+                string was = session.Plan.name, problem = session.Rename(letters.ToString());
+                if (problem == null && session.Save(false, out problem) != EditSession.Outcome.Saved && session.Plan.name != was) session.Undo();
+                if (problem != null && session.Plan.name == was) { Say(problem); return; }
+                if (problem != null) Say(problem);
             }
             else if (keep) Garage.Rename(letters.ToString());
             if (Keyboard.current != null) Keyboard.current.onTextInput -= Typed;
@@ -644,6 +623,11 @@ namespace ScrapFighter
             Keyboard kb = Keyboard.current;
             if ((kb != null && kb.digit1Key.wasPressedThisFrame) || (pad != null && pad.leftTrigger.wasPressedThisFrame)) { SwitchTo(false); return false; }
             if ((kb != null && kb.digit2Key.wasPressedThisFrame) || (pad != null && pad.rightTrigger.wasPressedThisFrame)) { SwitchTo(true); return false; }
+            if (page == Page.Edit)
+            {
+                bool back = (kb != null && kb.zKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame);
+                if (back || (kb != null && kb.yKey.wasPressedThisFrame) || (pad != null && pad.leftStickButton.wasPressedThisFrame)) { Rewind(back); return false; }
+            }
             if (move.y != 0) Step(-move.y);
             else if (move.x != 0 && Now.Choice)
             {
@@ -790,7 +774,7 @@ namespace ScrapFighter
             if (rt != null && e.type == EventType.Repaint) GUI.DrawTexture(st, rt, ScaleMode.StretchToFill, false);
             Ui.Fill(new Rect(0, 62f, W, 2f), Pal.Dark);
             Ui.Text(new Rect(LeftX, 10f, 300f, 48f), "WORKSHOP", 40, Pal.Bright, TextAnchor.MiddleLeft);
-            string count = Designing ? (RobotFiles.ReadOnly ? "NOTHING SAVED" : RobotFiles.FolderProblem != null ? RobotFiles.FolderProblem.ToUpperInvariant() : "OPPONENTS  " + RobotFiles.All.Count)
+            string count = Designing ? (RobotFiles.ReadOnly ? "NOTHING SAVED" : RobotFiles.Store.FolderProblem != null ? RobotFiles.Store.FolderProblem.ToUpperInvariant() : "OPPONENTS  " + RobotFiles.All.Count)
                          : Garage.Unlocked ? "ALL PARTS OPEN, NOTHING SAVED" : "PARTS WON  " + Garage.Owned + " / " + Garage.Winnable;
             Ui.Text(new Rect(W - 424f, 14f, 400f, 40f), count, 18, Pal.Mid, TextAnchor.MiddleRight);
             DrawName(st);
@@ -883,7 +867,7 @@ namespace ScrapFighter
                 else if (w.Trait != Trait.None)
                 {
                     string has = Fitted(w);
-                    bool changed = w.Trait >= Trait.Temper ? has != "0" : has != Plan.@base;
+                    bool changed = has != Traits.Own(Plan, w.Trait);
                     Ui.Text(inside, NameOf(w, has), 14, sel || changed ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 }
                 else if (w.Value != null) Ui.Text(inside, w.Value, 14, sel ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
@@ -988,7 +972,7 @@ namespace ScrapFighter
                 if (on) Ui.Fill(new Rect(r.x + 8f, r.center.y - 4f, 8f, 8f), Pal.Bright);
                 Color c = sel ? Pal.Bright : owned ? Pal.Mid : Pal.Dark;
                 Ui.Text(new Rect(r.x + 26f, r.y, 200f, r.height), NameOf(Now, who), 17, c, TextAnchor.MiddleLeft);
-                string tag = foes ? (Now.Trait >= Trait.Temper ? "" : Now.Trait > Trait.Moves ? who : who == Plan.@base ? "ITS OWN" : "")
+                string tag = foes ? (Traits.IsTemper(Now.Trait) ? "" : Now.Trait > Trait.Moves ? who : who == Plan.@base ? "ITS OWN" : "")
                            : on ? "FITTED" : !owned ? "LOCKED" : Garage.IsNew(Now.Slot, who) ? "NEW" : who == Garage.Stock ? "STOCK" : who == "" ? "" : "OWNED";
                 Ui.Text(new Rect(r.x, r.y, r.width - 10f, r.height), tag, 14, c, TextAnchor.MiddleRight);
                 if (!r.Contains(e.mousePosition) || Naming) continue;
@@ -1016,28 +1000,13 @@ namespace ScrapFighter
             FitIt();
         }
 
-        static string JobOf(Row r)
-        {
-            switch (r.Trait)
-            {
-                case Trait.None: return PartStats.JobOf(PartStats.StemOf(r.Slot));
-                case Trait.Moves: return "What it throws, and to what rhythm";
-                case Trait.Special: return "Its big punch, with one right answer";
-                case Trait.Quirk: return "The habit that gives it away";
-                default: return Designs.TemperLines[r.Trait - Trait.Temper];
-            }
-        }
+        static string JobOf(Row r) => r.Slot != null ? PartStats.JobOf(PartStats.StemOf(r.Slot)) : Traits.JobOf(r.Trait);
 
         static void Describe(Row r, string choice, out string line, out string more)
         {
-            line = more = "";
-            if (r.Trait == Trait.Moves) line = Movesets.For(choice).Summary.ToUpperInvariant();
-            else if (r.Trait == Trait.Quirk) line = Designs.QuirkLine(choice).ToUpperInvariant();
-            else if (r.Trait == Trait.Special)
-            {
-                line = Designs.SpecialLine(choice).ToUpperInvariant();
-                more = "ANSWER  " + Designs.AnswerOf(Movesets.For(choice).Special).ToUpperInvariant();
-            }
+            line = Traits.LineOf(r.Trait, choice).ToUpperInvariant();
+            more = Traits.AnswerTo(r.Trait, choice).ToUpperInvariant();
+            if (more != "") more = "ANSWER  " + more;
         }
 
         void DrawAct(float x)
@@ -1048,7 +1017,7 @@ namespace ScrapFighter
                 case Act.New: says = new[] { "NEW OPPONENT", "Start from one of the ten fighters,", "or a random one, and change it." }; break;
                 case Act.Fight: says = new[] { "FIGHT IT", "One bout, off the record.", "It wins you no parts." }; break;
                 case Act.Random when page == Page.Edit: says = new[] { "RANDOM PARTS", "A new body from anybody's parts.", "How it fights stays." }; break;
-                case Act.Stock when page == Page.Edit: says = new[] { "ITS OWN PARTS", "Every slot back to " + editing.@base + "'s part.", "How it fights stays." }; break;
+                case Act.Stock when page == Page.Edit: says = new[] { "ITS OWN PARTS", "Every slot back to " + session.Plan.@base + "'s part.", "How it fights stays." }; break;
                 case Act.Rename when page == Page.Edit: says = Naming ? new[] { "NAME", "Type it, or up and down for a letter", "and left and right to move along." }
                                                                       : new[] { "NAME", "What the announcer calls it, and", "what its file is called." }; break;
                 case Act.Leave when page == Page.Start: says = new[] { "BACK", "Nothing has been made yet.", "" }; break;
@@ -1099,7 +1068,7 @@ namespace ScrapFighter
             {
                 // Punch-drunkenness is the pilot's: here the room goes to how hard it is.
                 float up = hard - hardWas;
-                Ui.Text(new Rect(x, Bottom - 24f, RightW, 24f), "DIFFICULTY " + Grade(hard) + "  " + about, 15, Pal.Bright, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x, Bottom - 24f, RightW, 24f), "DIFFICULTY " + Readout.Grade(hard) + "  " + about, 15, Pal.Bright, TextAnchor.MiddleLeft);
                 if (Mathf.Abs(up) >= 0.05f) Ui.Text(new Rect(x, Bottom - 24f, RightW, 24f), Signed(up), 15, up > 0f ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 return;
             }
@@ -1116,6 +1085,9 @@ namespace ScrapFighter
                      : page == Page.List || page == Page.Start
                          ? (pad ? "D-PAD  CHOOSE    X  DO IT    CIRCLE  BACK    RIGHT STICK  TURN    L2 / R2  MY ROBOT / OPPONENTS"
                                 : "UP / DOWN  WHO    LEFT / RIGHT  WHAT    ENTER  DO IT    ESC  BACK    Q / E OR DRAG  TURN    1 / 2  SIDE")
+                     : page == Page.Edit
+                         ? (pad ? "D-PAD  SLOT    L1 / R1  PART    X  FIT    CIRCLE  BACK    TRIANGLE / L3  UNDO / REDO    RIGHT STICK  TURN    SELECT  SIDES"
+                                : "UP / DOWN  SLOT    LEFT / RIGHT  PART    ENTER  FIT    ESC  BACK    Z / Y  UNDO / REDO    Q / E OR DRAG  TURN    TAB  SIDES")
                      : pad ? "D-PAD  SLOT    L1 / R1  PART    X  FIT    CIRCLE  BACK    RIGHT STICK  TURN    SELECT  SIDES    L2 / R2  TAB"
                            : "UP / DOWN  SLOT    LEFT / RIGHT  PART    ENTER  FIT    ESC  BACK    Q / E OR DRAG  TURN    TAB  SIDES    1 / 2  MINE / OPPONENTS";
             Ui.Fill(new Rect(0, Ui.Height - 40f, W, 2f), Pal.Dark);
