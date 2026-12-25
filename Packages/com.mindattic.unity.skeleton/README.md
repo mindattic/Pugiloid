@@ -56,7 +56,7 @@ binding, then call `rig.Apply()` each frame.
 ## Where the numbers come from
 
 - **Weights and centres of mass:** de Leva (1996), for men, read from the tables in the [BMC notebooks](https://github.com/demotu/BMC/blob/master/notebooks/BodySegmentParameters.ipynb).
-- **Lengths:** the usual shares of height after Drillis and Contini.
+- **Lengths:** the usual shares of height after Drillis and Contini. Thigh and foot are checked against [Kavalieros et al. 2022, table 4](https://www.mdpi.com/2227-9032/10/10/2054); the others are still to be checked against a printed table.
 - **Joint limits:** ordinary clinical ranges. Sources differ by ten or twenty degrees.
 - **Strengths:** round figures for a fit adult, to be tuned.
 
