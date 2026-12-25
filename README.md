@@ -268,6 +268,8 @@ stays off your win-loss record.
 **STORY** is first on the title. Scrap Fighter's story is one season aboard the *Long Patience*, six years short of Tau Ceti, where quarrels
 are settled by scrap fighters in a drained water tank called the Well. You are the new Hand of Arc Nine. People call you Nine.
 
+- **It opens with your gloves on.** Bettany talks you through a jab, a one-two, a block and the first gap in a practice frame, then the story starts. Tab
+  (Select) skips a step.
 - **Ten matters, ten bouts**, against the same ten fighters. The Clerk reads both claims before the bell, and says how it was settled after.
 - **Losing never ends it.** The matter goes against you for now, the Clerk enters an appeal, and you fight it again.
 - **Between rounds** you see your corner, which has something to say about the fighter in front of you. The people you beat come and stand there.
@@ -376,7 +378,7 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 - `ScrapFighter.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
 - `ScrapFighter.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
   random ones to look at if you have none. Nothing done in that session is saved.
-- `ScrapFighter.exe -story <n>` starts the story at settlement n (0 the opening, 11 the ending). `-scene <name>` plays one scene, such as
+- `ScrapFighter.exe -story <n>` starts the story at settlement n (0 the practice and the opening, 11 the ending). `-scene <name>` plays one scene, such as
   `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the season page and
   `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
   `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that and leaves the file shut. None of these save anything.

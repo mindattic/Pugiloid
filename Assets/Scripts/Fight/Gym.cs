@@ -35,18 +35,25 @@ namespace ScrapFighter
 
         bool Done => index >= lessons.Length;
         public int Goal => !Ready || Done ? 0 : lessons[index].Goal;
-        public string Header => Done ? "THE GYM" : "THE GYM   LESSON " + (index + 1) + " OF " + lessons.Length;
-        public string Title => !Ready ? "" : Done ? "FREE WORK" : Passed ? "GOOD" : lessons[index].Title;
+        public string Header => Story ? "THE WELL   PRACTICE" : Done ? "THE GYM" : "THE GYM   LESSON " + (index + 1) + " OF " + lessons.Length;
+        public string Title => !Ready ? "" : Done ? "FREE WORK" : Passed && !Story ? "GOOD" : lessons[index].Title;
         public string Body => !Ready ? "" : Done ? "That's everything. Work the combinations, or go and win the circuit." : lessons[index].Body;
         public string Keys => !Ready || Done ? "" : lessons[index].Keys();
 
-        Lesson[] lessons;
+        /// <summary>The story opens here (RSB-T70): four lessons with Bettany talking in your ear, and then it's over.</summary>
+        public bool Story { get; private set; }
+        /// <summary>That practice has been boxed through.</summary>
+        public bool StoryDone => Story && On && Ready && Done;
+
+        Lesson[] lessons, gym, practice;
         int index, lastSide, defenceFrom;
         float passedFor;
 
         static string K(int side, PunchType t) => GameInput.I != null ? GameInput.I.PunchLabel(side, t) : "";
         static string Both(PunchType t) => K(0, t) + "   AND   " + K(1, t);
         static string OneTwo => K(0, PunchType.Straight) + ",   " + K(1, PunchType.Straight);
+
+        static string GuardKeys() => UnityEngine.InputSystem.Gamepad.current != null ? "BLOCK  L2 / R2     LEAN  L1 / R1" : "BLOCK  A / L     LEAN  Q / E";
 
         static string OpenKeys()
         {
@@ -58,7 +65,7 @@ namespace ScrapFighter
         void Awake()
         {
             I = this;
-            lessons = new[]
+            gym = new[]
             {
                 new Lesson { Title = "THE JAB", Goal = 3, Body = "Your lead hand, straight out. It turns your feet a little to the right and winds the cross.",
                     Keys = () => K(0, PunchType.Straight), Score = r => Is(r, 0, PunchType.Straight) },
@@ -76,7 +83,7 @@ namespace ScrapFighter
                     Keys = () => OneTwo + ",   " + K(0, PunchType.Hook) + ",   " + K(1, PunchType.Straight),
                     Score = r => r.Landed && r.Combination == "ONE-TWO-THREE-TWO" ? 1 : 0 },
                 new Lesson { Title = "DEFENCE", Goal = 4, Sparring = true, Defence = true, Body = "It swings back now. Read the fist as it winds up, then block that side or lean out of the way.",
-                    Keys = () => UnityEngine.InputSystem.Gamepad.current != null ? "BLOCK  L2 / R2     LEAN  L1 / R1" : "BLOCK  A / L     LEAN  Q / E", Score = r => 0 },
+                    Keys = GuardKeys, Score = r => 0 },
                 new Lesson { Title = "THE OPENING", Goal = 4, Sparring = true, Body = "Every punch it throws leaves a gap. Block or slip it, find the marker, and throw the punch it names.",
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening ? 1 : 0 },
                 new Lesson { Title = "THE DANCE", Goal = 2, Sparring = true, Body = "Hit the gap and it moves, and that opens the next. Follow it to the end twice. The chin hurts most.",
@@ -87,6 +94,18 @@ namespace ScrapFighter
                     Keys = () => OneTwo + ",   UNDER,   " + K(0, PunchType.Hook) + ",   " + K(1, PunchType.Hook) + ",   " + K(0, PunchType.Straight) + ",   " + K(0, PunchType.Straight) + ",   " + K(1, PunchType.Upper),
                     Score = r => r.Landed && r.Combination == "FUNDAMENTALS" ? 1 : 0 },
             };
+            practice = new[]
+            {
+                new Lesson { Title = "BETTANY", Goal = 1, Body = "\"This is the practice frame. Yours isn't finished. Put your left hand out. That's all I want.\"",
+                    Keys = () => K(0, PunchType.Straight), Score = r => Is(r, 0, PunchType.Straight) },
+                new Lesson { Title = "BETTANY", Goal = 1, Body = "\"Now the right behind it. Left, right. Stand right, and the rest is arithmetic.\"",
+                    Keys = () => OneTwo, Score = r => r.Landed && r.Side == 1 && PlayerRig.I.Combo > 1 ? 1 : 0 },
+                new Lesson { Title = "BETTANY", Goal = 1, Sparring = true, Defence = true, Body = "\"It hits back now. See which fist goes back, and get your hand up on that side.\"",
+                    Keys = GuardKeys, Score = r => 0 },
+                new Lesson { Title = "BETTANY", Goal = 2, Sparring = true, Body = "\"It threw, so it left a gap. Put one in it, and look where it opens next.\"",
+                    Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening ? 1 : 0 },
+            };
+            lessons = gym;
         }
 
         void Start() => PlayerRig.I.Punched += OnPunch;
@@ -96,8 +115,10 @@ namespace ScrapFighter
             if (PlayerRig.I != null) PlayerRig.I.Punched -= OnPunch;
         }
 
-        public void Begin()
+        public void Begin(bool story = false)
         {
+            Story = story;
+            lessons = story ? practice : gym;
             On = true;
             Ready = false;
             Opponent.I.Setup(Roster.All[0]);
@@ -115,7 +136,7 @@ namespace ScrapFighter
         public void Stop()
         {
             if (!On) return;
-            On = Ready = false;
+            On = Ready = Story = false;
             PlayerRig.I.Controls = false;
             PlayerRig.I.NoRush = false;
             Opponent.I.SetGym(false, false);

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ScrapFighter
 {
     /// <summary>Where a story has got to. Each is somewhere it can be left and picked up again.</summary>
-    public enum Step { Opening, Before, Reading, After, Lost, Appeal, Season, Ending, Done }
+    public enum Step { Opening, Before, Reading, After, Lost, Appeal, Season, Ending, Done, Spar }     // saved by number: Spar comes first, but goes last
 
     [Serializable]
     public sealed class StoryState
@@ -54,6 +54,7 @@ namespace ScrapFighter
             s.at = Mathf.Clamp(s.at, 0, all);
             if (!Enum.IsDefined(typeof(Step), s.step)) s.Step = s.at == 0 ? Step.Opening : Step.Season;
             if (s.file != StoryScript.Opened && s.file != StoryScript.Kept) s.file = "";
+            if (s.at > 0 && s.Step == Step.Spar) s.Step = Step.Season;
             s.losses = Mathf.Max(0, s.losses);
             s.appeals = Mathf.Max(0, s.appeals);
             // Past the ninth, the file has been dealt with one way or the other.

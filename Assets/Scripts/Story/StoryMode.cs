@@ -16,7 +16,7 @@ namespace ScrapFighter
     public sealed partial class StoryMode : MonoBehaviour
     {
         public static StoryMode I { get; private set; }
-        public enum Ask { None, Title, Bout, Workshop }
+        public enum Ask { None, Title, Bout, Workshop, Spar }
 
         /// <summary>Started from the command line for pictures: nothing at all is saved.</summary>
         public static bool Pictures { get; private set; }
@@ -97,14 +97,14 @@ namespace ScrapFighter
             log.Clear();
             if (Pictures) { OpenPicture(); return; }
             state = StorySave.Load();
-            if (state == null) { Begin(new StoryState()); return; }
+            if (state == null) { Begin(New()); return; }
             Front();
         }
 
         void OpenPicture()
         {
             int all = StoryScript.Season.Length;
-            state = new StoryState { at = Mathf.Clamp(startAt - 1, 0, all), step = (int)(startAt >= 1 ? Step.Before : Step.Opening) };
+            state = new StoryState { at = Mathf.Clamp(startAt - 1, 0, all), step = (int)(startAt >= 1 ? Step.Before : Step.Spar) };
             if (startAt > all) state.Step = Step.Ending;
             if (state.at >= 9) state.file = autoKeeps ? StoryScript.Kept : StoryScript.Opened;
             string name = startScene;
@@ -189,6 +189,13 @@ namespace ScrapFighter
         {
             switch (state.Step)
             {
+                case Step.Spar:
+                    if (Auto && passBouts) { Sparred(); break; }
+                    page = Page.Scene;
+                    scene = null;
+                    now = null;
+                    ask = Ask.Spar;
+                    break;
                 case Step.Opening: Play(() => { At(Step.Before); Resume(); }, StoryScript.Opening); break;
                 case Step.Before: Play(() => { At(Step.Reading); Bout(); }, Matter.Before); break;
                 // Left in the middle of a bout: the matter is read again, and it starts over.
@@ -208,6 +215,19 @@ namespace ScrapFighter
         {
             if (Auto && passBouts) { BoutDone(true); Resume(); return; }
             ask = Ask.Bout;
+        }
+
+        /// <summary>A story from the beginning: gloves on first (RSB-T70), then the window and the Council.</summary>
+        static StoryState New() => new StoryState { Step = Step.Spar };
+
+        /// <summary>The practice is over, or was skipped.</summary>
+        public void Sparred()
+        {
+            ask = Ask.None;
+            menuOpen = logOpen = false;
+            if (state == null) { Open(); return; }
+            At(Step.Opening);
+            Resume();
         }
 
         /// <summary>How the bout went. Game brings the story back with Carry.</summary>
@@ -284,7 +304,7 @@ namespace ScrapFighter
             else if (item == "CONTINUE") Resume();
             else if (item == "NEW STORY") { sure = true; menu = 0; }
             else if (item == "KEEP MY STORY") { sure = false; menu = 0; }
-            else if (item == "START AGAIN") Begin(new StoryState());
+            else if (item == "START AGAIN") Begin(New());
             else if (item == "APPEAL") { At(Step.Reading); Resume(); }
             else if (item == "NEXT MATTER") { At(Step.Before); Resume(); }
             else if (item.StartsWith("WORKSHOP")) ask = Ask.Workshop;

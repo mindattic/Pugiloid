@@ -137,7 +137,7 @@ namespace ScrapFighter
         {
             float W = Ui.Width;
             Ui.Text(new Rect(0f, 66f, W, 70f), "THE STORY", 56, Pal.Bright);
-            string where = state.Step == Step.Done ? "THE SEASON IS SETTLED" : state.at == 0 && state.Step == Step.Opening ? "THE OPENING" :
+            string where = state.Step == Step.Done ? "THE SEASON IS SETTLED" : state.at == 0 && (state.Step == Step.Opening || state.Step == Step.Spar) ? "THE OPENING" :
                            (state.Step == Step.Lost || state.Step == Step.Appeal ? "ON APPEAL:  " : "MATTER " + Mathf.Min(state.at + 1, 10) + " OF 10:  ") + Matter.Matter.ToUpperInvariant();
             Ui.Text(new Rect(0f, 568f, W, 30f), sure ? "THIS GIVES UP THE SEASON SO FAR. PARTS YOU'VE WON ARE KEPT." : where, 20, Pal.Mid);
             DrawItems(604f, 24, true);

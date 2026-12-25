@@ -144,23 +144,25 @@ namespace ScrapFighter
                 case Mode.Champion: MenuItems = new[] { "DEFEND THE TITLE", "TITLE" }; break;
                 case Mode.Retry: MenuItems = Defending ? new[] { "NEW RUN", "TITLE" } : exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
                 case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, Prompts.Item, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, Prompts.Item, "RETIRE TO TITLE" }; break;
-                case Mode.Gym: MenuItems = new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
+                case Mode.Gym: MenuItems = Gym.I.Story ? new[] { "RESUME", PadItem, "SKIP THE PRACTICE", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
             }
         }
 
         static string PadItem => "PAD PUNCHES  " + (GameInput.I != null && GameInput.I.StickPunches ? "STICKS" : "BUTTONS");
 
-        void ToGym()
+        /// <param name="story">The practice the story opens on (RSB-T70).</param>
+        void ToGym(bool story = false)
         {
             Match.I.Stop();
             Effects.I.Clear();
             Hud.ClearTransient();
-            PlayerRig.I.Autoplay = autoplayFlag;
+            PlayerRig.I.Autoplay = autoplayFlag || story && StoryMode.Auto;
+            PlayerRig.I.Bot.Passive = false;
             PlayerRig.I.PowerScale = 1f;
             PlayerRig.I.Equip(Garage.Robot);
+            Gym.I.Begin(story);
             SetMode(Mode.Gym);
-            Gym.I.Begin();
         }
 
         bool workshopFromTitle = true, workshopFromStory;
@@ -201,6 +203,7 @@ namespace ScrapFighter
             exhibition = null;
             designed = StoryBout = Defending = false;
             SetPaused(false);
+            Gym.I.Stop();
             Match.I.Stop();
             Opponent.I.Hide();
             PlayerRig.I.ResetForBout();
@@ -233,6 +236,7 @@ namespace ScrapFighter
             {
                 case StoryMode.Ask.Title: ToTitle(); break;
                 case StoryMode.Ask.Workshop: ToWorkshop(); break;
+                case StoryMode.Ask.Spar: ToGym(true); break;
                 case StoryMode.Ask.Bout:
                     StoryBout = true;
                     Current = StoryMode.I.Fighter;
@@ -474,6 +478,7 @@ namespace ScrapFighter
                     break;
                 case Mode.Bout:
                 case Mode.Gym:
+                    if (Gym.I.StoryDone && State == Mode.Gym) { ToStory(StoryMode.I.Sparred); break; }
                     if (Paused)
                     {
                         MenuNav(gi);
@@ -580,6 +585,7 @@ namespace ScrapFighter
                 case Mode.Bout:
                 case Mode.Gym:
                     if (item.StartsWith("RESUME")) SetPaused(false);
+                    else if (item.StartsWith("SKIP")) ToStory(StoryMode.I.Sparred);
                     else if (item.StartsWith("GAP")) { Prompts.Toggle(); BuildMenu(); }
                     else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
