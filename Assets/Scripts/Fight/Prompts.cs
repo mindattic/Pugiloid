@@ -9,8 +9,6 @@ namespace ScrapFighter
     /// </summary>
     public static class Prompts
     {
-        public enum Level { Keys, Marks, Pose }
-
         const string Key = "scrapfighter.prompts";
         const int MarksFrom = 3, PoseFrom = 7;
         static bool? always;
@@ -25,15 +23,15 @@ namespace ScrapFighter
         }
 
         /// <summary>By the ladder place of whoever's moves it uses, or what the robot asks for itself.</summary>
-        public static Level For(RobotDef d)
+        public static PromptLevel For(RobotDef d)
         {
-            if (Always || d == null) return Level.Keys;
+            if (Always || d == null) return PromptLevel.Keys;
             if (d.Prompt != null) return d.Prompt.Value;
             int at = Roster.IndexOf(d.Style);
-            return at >= PoseFrom ? Level.Pose : at >= MarksFrom ? Level.Marks : Level.Keys;
+            return at >= PoseFrom ? PromptLevel.Pose : at >= MarksFrom ? PromptLevel.Marks : PromptLevel.Keys;
         }
 
         /// <summary>What finding the gap yourself adds to the punch, and to the Rush meter.</summary>
-        public static float Worth(Level l) => l == Level.Pose ? 1.25f : l == Level.Marks ? 1.12f : 1f;
+        public static float Worth(PromptLevel l) => l == PromptLevel.Pose ? 1.25f : l == PromptLevel.Marks ? 1.12f : 1f;
     }
 }

@@ -53,6 +53,8 @@ namespace ScrapFighter
         public int Blocks { get; private set; }
         public int Evades { get; private set; }
         public int TakenHits { get; private set; }
+        /// <summary>What has got through this bout, for the corner after a loss (RSB-T71).</summary>
+        public Postmortem Post { get; } = new Postmortem();
 
         /// <summary>What the parts on the pilot's robot are worth (RSB-T34).</summary>
         public RobotStats Stats { get; private set; } = RobotStats.Even;
@@ -241,6 +243,7 @@ namespace ScrapFighter
             Thrown = Landed = Blocks = Evades = TakenHits = BestCombo = balanceCount = 0;
             balanceSum = 0f;
             NoRush = false;
+            Post.Reset();
             ResetPosition();
             Bot.Reset();
         }
@@ -384,6 +387,7 @@ namespace ScrapFighter
         {
             TakenHits++;
             dmg /= Stats.Armour;
+            Post.Took(a, Mathf.Min(dmg, Hp));
             bool wasHealthy = Hp > MaxHp * 0.25f;
             Hp = Mathf.Max(0f, Hp - dmg);
             Charge.Drain(a.Kind == AttackKind.Body ? Charge.BodyBlow : Charge.HeadBlow);
@@ -775,7 +779,7 @@ namespace ScrapFighter
                         // Something solid to hit: the feet are set again, whichever hand it was.
                         Feet.Plant();
                         Charge.Gain(Charge.Opening);
-                        Hud.Popup(Openings.NameOf(op.Found) + (op.Chain > 1 ? "  X" + op.Chain : "") + (op.Prompt == Prompts.Level.Pose ? "!  WELL READ" : "!"));
+                        Hud.Popup(Openings.NameOf(op.Found) + (op.Chain > 1 ? "  X" + op.Chain : "") + (op.Prompt == PromptLevel.Pose ? "!  WELL READ" : "!"));
                     }
                     if (!rush)
                     {

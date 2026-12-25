@@ -211,6 +211,8 @@ A blocked punch still does a little damage to you (12%).
 - Three knockdowns end the bout as a T.K.O. If both fighters are standing at the last bell,
   the judges score damage dealt plus 20 points per knockdown.
 
+- Lose, and the result names the punch that did you the most damage and what stops it. **Tab** (Select on a pad) goes straight into a rematch.
+
 ### Specials and quirks
 
 Every fighter boxes its own way: the punches it strings together, its rhythm, its range, and what it does when it's hit, blocked or

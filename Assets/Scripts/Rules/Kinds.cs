@@ -15,4 +15,7 @@ namespace ScrapFighter
 
     public enum PunchResult { Ignored, Missed, Short, Blocked, Armor, Hit, Counter, Opening }
     public enum DefenseResult { Hit, Blocked, Evaded }
+
+    /// <summary>How much the game says about a gap (RSB-T68): the key, the marks alone, or only how the robot stands.</summary>
+    public enum PromptLevel { Keys, Marks, Pose }
 }

@@ -55,7 +55,7 @@ namespace ScrapFighter
         public float Baits, Breaks;
         public bool Remembers;
         /// <summary>How much the game says about its gaps, or null to go by the ladder (RSB-T68).</summary>
-        public Prompts.Level? Prompt;
+        public PromptLevel? Prompt;
         public Frame Frame;
         public Build Build;
         public int Music;

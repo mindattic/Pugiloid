@@ -235,7 +235,7 @@ namespace ScrapFighter
 
                 case Ph.Result:
                     bool skip = !Demo && PhaseTime > 1.6f && GameInput.I != null && GameInput.I.Confirm;
-                    if (!doneSent && (PhaseTime > (Demo ? 3f : 5f) || skip))
+                    if (!doneSent && (PhaseTime > (Demo ? 3f : Won || Trials.On ? 5f : 10f) || skip))
                     {
                         doneSent = true;
                         Action<bool> cb = onDone;

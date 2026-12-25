@@ -322,6 +322,9 @@ namespace ScrapFighter
             PrizeLine = string.Join("     ", won).ToUpperInvariant();
         }
 
+        /// <summary>A lost bout can be fought again on one key (RSB-T71). The story has its own way back, by appeal.</summary>
+        public bool CanRematch => State == Mode.Bout && !StoryBout && !Trials.On && Match.I.Phase == Match.Ph.Result && !Match.I.Won;
+
         void OnBoutDone(bool won)
         {
             if (StoryBout)
@@ -452,6 +455,13 @@ namespace ScrapFighter
                         else if (gi.Confirm) Choose(Menu);
                     }
                     else if (gi.Pause && Match.I.Phase != Match.Ph.Result) { SetPaused(true); AudioHub.I.Play(Sfx.Select); }
+                    if (State == Mode.Bout && !Paused && gi.Skip && CanRematch && Match.I.PhaseTime > 1f)
+                    {
+                        OnBoutDone(false);      // it counts as the loss it was
+                        AudioHub.I.Play(Sfx.Select);
+                        StartBout();
+                        break;
+                    }
                     if (State == Mode.Bout && !paid && OnRecord && Match.I.Phase == Match.Ph.Result && Match.I.Won) AwardParts();
                     break;
                 case Mode.Retry:

@@ -376,15 +376,15 @@ namespace ScrapFighter
         {
             Opponent op = Opponent.I;
             Spot s = op.OpenSpot, all = op.AllInSpot;
-            Prompts.Level say = op.Prompt;
+            PromptLevel say = op.Prompt;
             if (s == Spot.None) return;
-            if (say == Prompts.Level.Pose)
+            if (say == PromptLevel.Pose)
             {
                 // It's in how it stands (RSB-T68); an all-in only glints.
                 if (all != Spot.None && OnScreen(op.PosOf(all), out Vector2 glint)) Diamond(glint, Blink(9f) ? 5f : 2f, Pal.Bright);
                 return;
             }
-            bool keys = say == Prompts.Level.Keys;
+            bool keys = say == PromptLevel.Keys;
             if (op.Baiting)
             {
                 // Bait (RSB-T69): the marks shiver and don't close.
@@ -546,7 +546,14 @@ namespace ScrapFighter
                 Ui.Text(new Rect(0, some ? 506f : 522f, W, 28f), Game.I.PrizeTitle, 20, Pal.Mid);
                 Ui.Text(new Rect(0, 534f, W, 36f), Game.I.PrizeLine, 28, Pal.Bright);
             }
-            if (prompt && m.PhaseTime > 1.6f) Ui.Text(new Rect(0, 446f, W, 30f), "ENTER  CONTINUE", 20, Blink() ? Pal.Bright : Pal.Dark);
+            if (!m.Won)
+            {
+                pl.Post.Say(out string what, out string answer);
+                Ui.Text(new Rect(0, 438f, W, 26f), what, 20, Pal.Bright);
+                Ui.Text(new Rect(0, 462f, W, 26f), answer, 20, Pal.Bright);
+            }
+            if (prompt && m.PhaseTime > 1.6f)
+                Ui.Text(new Rect(0, m.Won ? 446f : 500f, W, 30f), "ENTER  CONTINUE" + (Game.I.CanRematch ? "          TAB / SELECT  REMATCH" : ""), 20, Blink() ? Pal.Bright : Pal.Dark);
         }
 
         void DrawPause(Game g)
