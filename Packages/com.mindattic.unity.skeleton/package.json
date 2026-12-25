@@ -1,0 +1,9 @@
+{
+  "name": "com.mindattic.unity.skeleton",
+  "displayName": "MindAttic Skeleton",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "description": "Wire bones and joints into a skeleton, pose it inside its joint limits, reach with its limbs without stretching a bone, and turn it into a physical body. Comes with a human.",
+  "author": { "name": "MindAttic" },
+  "dependencies": { "com.unity.modules.physics": "1.0.0", "com.unity.modules.animation": "1.0.0" }
+}

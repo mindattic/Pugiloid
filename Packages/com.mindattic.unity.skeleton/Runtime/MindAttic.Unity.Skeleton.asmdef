@@ -1,0 +1,6 @@
+{
+    "name": "MindAttic.Unity.Skeleton",
+    "rootNamespace": "MindAttic.Skeletons",
+    "references": [],
+    "autoReferenced": true
+}
