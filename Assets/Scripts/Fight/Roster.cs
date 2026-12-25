@@ -168,7 +168,7 @@ namespace ScrapFighter
         static RobotDef Furnace() => new RobotDef
         {
             Name = "FURNACE", OpenTime = 1.45f, Chain = 5, Tagline = "Blast-cored body puncher", Tip = "Duck its hooks and it swings itself open. It drops its guard when it vents.",
-            Hp = 90, Damage = 11, Windup = 0.68f, AttackMin = 1.9f, AttackMax = 3.0f,
+            Hp = 90, Damage = 10, Windup = 0.68f, AttackMin = 1.9f, AttackMax = 3.0f,
             GuardMin = 1.8f, GuardMax = 3.0f, HighBias = 0.3f, AdaptDelay = 1.6f,
             Music = 1,
             Frame = new Frame { PelvisY = 0.84f, TorsoLift = 0.45f, Neck = 0.4f, ShoulderW = 0.4f, ShoulderY = 0.14f, HipW = 0.17f, Stride = 0.24f },
@@ -180,7 +180,7 @@ namespace ScrapFighter
         static RobotDef Kestrel() => new RobotDef
         {
             Name = "KESTREL", OpenTime = 1.35f, Chain = 4, Tagline = "Winged hit-and-run flyer", Tip = "It strikes and flies back out. Duck its dive, and swing when it stops to show off.",
-            Hp = 85, Damage = 9, Windup = 0.6f, AttackMin = 1.8f, AttackMax = 2.6f,
+            Hp = 85, Damage = 11, Windup = 0.6f, AttackMin = 1.8f, AttackMax = 2.6f,
             GuardMin = 1.2f, GuardMax = 2.2f, HighBias = 0.6f, AdaptDelay = 1.4f, Slip = 0.1f, Music = 0,
             Frame = new Frame { PelvisY = 1.0f, TorsoLift = 0.4f, Neck = 0.41f, ShoulderW = 0.28f, ShoulderY = 0.15f, HipW = 0.115f, Stride = 0.36f },
             Build = new Build { Head = Head.Raptor, Pauldron = 6, Torso = 0.86f, Arm = 0.82f, Leg = 0.84f, Fist = 0.9f, Thigh = 0.48f, Shin = 0.51f, Reach = 0.36f,
@@ -191,7 +191,7 @@ namespace ScrapFighter
         static RobotDef Stiletto() => new RobotDef
         {
             Name = "STILETTO", OpenTime = 1.25f, Chain = 4, Tagline = "Long-range precision striker", Tip = "It sways off cold punches. Slip its jab and hook over the arm.",
-            Hp = 95, Damage = 10, Windup = 0.52f, AttackMin = 1.6f, AttackMax = 2.6f,
+            Hp = 95, Damage = 8.5f, Windup = 0.52f, AttackMin = 1.6f, AttackMax = 2.6f,
             GuardMin = 0.9f, GuardMax = 1.8f, HighBias = 0.55f, AdaptDelay = 0.9f, Slip = 0.22f,
             Music = 2,
             Frame = new Frame { PelvisY = 1.06f, TorsoLift = 0.44f, Neck = 0.43f, ShoulderW = 0.285f, ShoulderY = 0.16f, HipW = 0.12f, Stride = 0.32f },
@@ -203,8 +203,8 @@ namespace ScrapFighter
         static RobotDef Cadence() => new RobotDef
         {
             Name = "CADENCE", OpenTime = 1.25f, Chain = 5, Tagline = "Clockwork tempo fighter", Tip = "It punches to a beat you can count. A perfect block knocks it out of time.",
-            Hp = 98, Damage = 9, Windup = 0.52f, AttackMin = 1.9f, AttackMax = 1.9f,
-            GuardMin = 1.9f, GuardMax = 1.9f, HighBias = 0.5f, AdaptDelay = 1.2f, Breaks = 0.1f, Music = 1,
+            Hp = 98, Damage = 11, Windup = 0.52f, AttackMin = 1.9f, AttackMax = 1.9f,
+            GuardMin = 1.9f, GuardMax = 1.9f, HighBias = 0.5f, AdaptDelay = 1.2f, Baits = 0.08f, Breaks = 0.16f, Music = 1,
             Frame = new Frame { PelvisY = 1.03f, TorsoLift = 0.46f, Neck = 0.43f, ShoulderW = 0.345f, ShoulderY = 0.17f, HipW = 0.14f, Stride = 0.22f },
             Build = new Build { Head = Head.Fork, Pauldron = 7, Torso = 1.02f, Arm = 0.98f, Leg = 0.98f, Fist = 1.05f, Thigh = 0.5f, Shin = 0.5f, Reach = 0.355f,
                                 Armour = Paint(165, 250), Trim = Paint(235, 240) }
@@ -214,8 +214,8 @@ namespace ScrapFighter
         static RobotDef Cyclone() => new RobotDef
         {
             Name = "CYCLONE", OpenTime = 1.15f, Chain = 5, Tagline = "Turbine-shouldered speed machine", Tip = "Its circling fists throw three at a time, and some swings are feints.",
-            Hp = 100, Damage = 9, Windup = 0.56f, AttackMin = 1.4f, AttackMax = 2.4f,
-            GuardMin = 1.2f, GuardMax = 2.2f, HighBias = 0.5f, AdaptDelay = 1.1f, Feint = 0.2f, Baits = 0.15f, Breaks = 0.12f,
+            Hp = 100, Damage = 10.5f, Windup = 0.56f, AttackMin = 1.4f, AttackMax = 2.4f,
+            GuardMin = 1.2f, GuardMax = 2.2f, HighBias = 0.5f, AdaptDelay = 1.1f, Feint = 0.2f, Baits = 0.2f, Breaks = 0.18f,
             Music = 0,
             Frame = new Frame { PelvisY = 0.95f, TorsoLift = 0.42f, Neck = 0.42f, ShoulderW = 0.32f, ShoulderY = 0.15f, HipW = 0.13f, Stride = 0.3f },
             Build = new Build { Head = Head.Racer, Pauldron = 3, Torso = 0.98f, Arm = 0.95f, Leg = 0.95f, Fist = 1f, Thigh = 0.46f, Shin = 0.46f, Reach = 0.34f,
@@ -226,8 +226,8 @@ namespace ScrapFighter
         static RobotDef Bulwark() => new RobotDef
         {
             Name = "BULWARK", OpenTime = 1.35f, Chain = 6, Tagline = "Siege-plated super heavyweight", Tip = "Its face plate shrugs off head shots. Crack it off with body blows first.",
-            Hp = 125, Damage = 14, Windup = 0.82f, AttackMin = 2.0f, AttackMax = 3.2f,
-            GuardMin = 1.6f, GuardMax = 2.8f, HighBias = 0.25f, AdaptDelay = 1.3f, PlateHp = 14, Breaks = 0.22f,
+            Hp = 125, Damage = 11, Windup = 0.82f, AttackMin = 2.0f, AttackMax = 3.2f,
+            GuardMin = 1.6f, GuardMax = 2.8f, HighBias = 0.25f, AdaptDelay = 1.3f, PlateHp = 14, Breaks = 0.14f,
             Music = 2,
             Frame = new Frame { PelvisY = 0.95f, TorsoLift = 0.52f, Neck = 0.42f, ShoulderW = 0.48f, ShoulderY = 0.17f, HipW = 0.2f, Stride = 0.24f },
             Build = new Build { Head = Head.Siege, Pauldron = 1, Torso = 1.5f, Arm = 1.5f, Leg = 1.42f, Fist = 1.5f, Thigh = 0.46f, Shin = 0.45f, Reach = 0.38f,
@@ -238,7 +238,7 @@ namespace ScrapFighter
         static RobotDef Vesper() => new RobotDef
         {
             Name = "VESPER", OpenTime = 1.15f, Chain = 5, Tagline = "Hooded counter-puncher", Tip = "It goes for the hand you threw last. When its lights go out, keep your hands still.",
-            Hp = 118, Damage = 12, Windup = 0.5f, AttackMin = 1.7f, AttackMax = 2.5f,
+            Hp = 118, Damage = 12.5f, Windup = 0.5f, AttackMin = 1.7f, AttackMax = 2.5f,
             GuardMin = 1.1f, GuardMax = 2.0f, HighBias = 0.55f, AdaptDelay = 0.8f, Slip = 0.14f, Counter = 0.4f, Baits = 0.22f, Breaks = 0.16f, Remembers = true, Music = 1,
             Frame = new Frame { PelvisY = 1.05f, TorsoLift = 0.45f, Neck = 0.43f, ShoulderW = 0.325f, ShoulderY = 0.165f, HipW = 0.13f, Stride = 0.3f },
             Build = new Build { Head = Head.Cowl, Pauldron = 8, Torso = 0.98f, Arm = 0.96f, Leg = 0.94f, Fist = 1.08f, Thigh = 0.52f, Shin = 0.5f, Reach = 0.38f,
@@ -249,8 +249,8 @@ namespace ScrapFighter
         static RobotDef Sovereign() => new RobotDef
         {
             Name = "SOVEREIGN", OpenTime = 1.05f, Chain = 5, Tagline = "Reigning champion, undefeated", Tip = "It feints, it slips, and it punishes a blocked swing. Make it miss, then rush.",
-            Hp = 140, Damage = 12, Windup = 0.46f, AttackMin = 1.1f, AttackMax = 2.0f,
-            GuardMin = 0.9f, GuardMax = 1.8f, HighBias = 0.5f, AdaptDelay = 0.6f, Feint = 0.18f, Slip = 0.12f, Counter = 0.45f, Baits = 0.22f, Breaks = 0.25f, Remembers = true,
+            Hp = 140, Damage = 11, Windup = 0.46f, AttackMin = 1.1f, AttackMax = 2.0f,
+            GuardMin = 0.9f, GuardMax = 1.8f, HighBias = 0.5f, AdaptDelay = 0.6f, Feint = 0.18f, Slip = 0.12f, Counter = 0.45f, Baits = 0.22f, Breaks = 0.2f, Remembers = true,
             Smart = true, Music = 4,
             Frame = new Frame { PelvisY = 1.02f, TorsoLift = 0.47f, Neck = 0.44f, ShoulderW = 0.375f, ShoulderY = 0.17f, HipW = 0.15f, Stride = 0.3f },
             Build = new Build { Head = Head.Crown, Pauldron = 4, Torso = 1.14f, Arm = 1.1f, Leg = 1.05f, Fist = 1.15f, Thigh = 0.5f, Shin = 0.49f, Reach = 0.37f,
