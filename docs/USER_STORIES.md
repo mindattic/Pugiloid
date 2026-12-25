@@ -85,3 +85,11 @@ _Nothing recorded yet._
 | RSB-T62 | 2026-12-23 | feature | open | Online VS with observers works as one: wire its stories together and prove the feature's acceptance end to end | — |
 | RSB-T63 | 2026-12-23 | chore | closed | Boxer sheets for all ten fighters in Assets/Boxers, numbered as they are on the circuit | 9926011 |
 | RSB-T64 | 2026-12-23 | chore | closed | Archive the superseded Pugiloid checkout and the 2026-12-18 Retro.ServoBout build, so Scrap Fighter is the only copy left | moved to D:\Projects\MindAttic.archive, no commit |
+| RSB-T65 | 2026-12-24 | chore | closed | Play ScrapFighter with Auto.GamePlay and work out what would make it better and more fun | RSB-T67..T72 |
+| RSB-T66 | 2026-12-24 | feature | closed | The pilot's view shifts its weight further and tilts, turns and dips the way a boxer's head does for the punch being thrown | 42a06bb |
+| RSB-T67 | 2026-12-24 | feature | open | Each opening offers a safe punch and a greedy one, so a combination is a decision and not a prompt to copy (playtest RSB-T65) | — |
+| RSB-T68 | 2026-12-24 | feature | open | The key beside a gap fades out as the player learns it, and reading a gap unprompted hits harder (playtest RSB-T65) | — |
+| RSB-T69 | 2026-12-24 | feature | open | Later fighters interrupt long chains and punish followed prompts, so the ladder gets harder (playtest RSB-T65) | — |
+| RSB-T70 | 2026-12-24 | feature | open | The story puts the player's fists up in the first 30 seconds, then tells the opening scenes (playtest RSB-T65) | — |
+| RSB-T71 | 2026-12-24 | feature | open | The result screen says what beat you and the one thing to try, with rematch first (playtest RSB-T65) | — |
+| RSB-T72 | 2026-12-24 | feature | open | After the belt there is a reason to keep fighting: defences against tougher versions with mixed specials and quirks (playtest RSB-T65) | — |
