@@ -265,8 +265,9 @@ stays off your win-loss record.
 
 ## The story
 
-**STORY** is first on the title. Scrap Fighter's story is one season aboard the *Long Patience*, six years short of Tau Ceti, where quarrels
-are settled by scrap fighters in a drained water tank called the Well. You are the new Hand of Arc Nine. People call you Nine.
+**STORY** is first on the title. Scrap Fighter's story is one season aboard the *Long Patience*, a fleet of twelve ships in the fourth year of a ten-year
+crossing to Tau Ceti. Its drive makes ten times the speed of light, but can only be lit 20 hours a week, so 11.9 light years take ten years. Quarrels are
+settled by scrap fighters in a drained water tank called the Well. You are the new Hand of Arc Nine, the salvage ship. People call you Nine.
 
 - **It opens with your gloves on.** Bettany talks you through a jab, a one-two, a block and the first gap in a practice frame, then the story starts. Tab
   (Select) skips a step.
