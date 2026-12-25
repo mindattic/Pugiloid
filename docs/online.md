@@ -69,6 +69,7 @@ The bots start a server of their own:
 
 ```
 dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- bout      a whole bout in real time, watched, with a dropped line
+dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- spar      opens a room on 127.0.0.1:3061 and boxes the first person to join it
 dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- checks    passwords, versions, nonsense, limits, leaving
 dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- fair      block and dodge rates at different pings
 dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- live      the same over real sockets

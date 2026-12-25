@@ -146,6 +146,24 @@ public static class Live
         return over && back && again && red.Result == blue.Result && early.Result == red.Result && late.Result == red.Result;
     }
 
+    /// <summary>A bot opens a room and boxes whoever comes in, so one person can try an online bout alone.</summary>
+    public static bool Spar(int port, Wire line, double seconds)
+    {
+        using var crowd = new Crowd();
+        Player bot = crowd.Add(new Player(port, "Sparring bot", line, new Brain(new Habits(), 11)));
+        if (!crowd.Until(() => bot.Net.ClockReady, 10)) { Console.WriteLine("no clock"); return false; }
+        bot.Net.Create("Sparring", "", Robot("CYCLONE"));
+        if (!crowd.Until(() => bot.Seat == 0, 5)) { Console.WriteLine("no room"); return false; }
+        Console.WriteLine($"Room {bot.Net.RoomId} is open. Start the game with -server ws://127.0.0.1:{port}/ws -online join -player NAME");
+        // Changing robots takes the ready back, so it says it again until the bout starts.
+        for (double waited = 0; bot.StartAt <= 0 && waited < 300; waited++) { bot.Net.Ready(true); crowd.For(1); }
+        if (bot.StartAt <= 0) { Console.WriteLine("nobody came in"); return false; }
+        Console.WriteLine("Boxing");
+        crowd.Until(() => bot.Result != "", seconds);
+        Console.WriteLine(bot.Result != "" ? "Result: " + bot.Result : "Time's up");
+        return true;
+    }
+
     /// <summary>The lab's table again over real sockets, all at once, to see that the lab tells the truth.</summary>
     public static void Fairness(int port, int rooms, double seconds)
     {
