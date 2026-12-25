@@ -182,7 +182,7 @@ namespace ScrapFighter
             };
             for (int i = 0; i < rules.Length; i++)
                 Ui.Text(new Rect(x0, 374f + i * 31f, 1200f, 28f), rules[i], 17, i < 5 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
-            Ui.Text(new Rect(0, Ui.Height - 46f, W, 30f), "ENTER / ESC  BACK", 20, Blink() ? Pal.Bright : Pal.Mid);
+            Ui.Text(new Rect(0, Ui.Height - 46f, W, 30f), "LEFT / RIGHT  " + Prompts.Item + "          ENTER / ESC  BACK", 20, Blink() ? Pal.Bright : Pal.Mid);
         }
 
         void DrawLadder(Game g)
@@ -376,7 +376,15 @@ namespace ScrapFighter
         {
             Opponent op = Opponent.I;
             Spot s = op.OpenSpot, all = op.AllInSpot;
+            Prompts.Level say = op.Prompt;
             if (s == Spot.None) return;
+            if (say == Prompts.Level.Pose)
+            {
+                // It's in how it stands (RSB-T68); an all-in only glints.
+                if (all != Spot.None && OnScreen(op.PosOf(all), out Vector2 glint)) Diamond(glint, Blink(9f) ? 5f : 2f, Pal.Bright);
+                return;
+            }
+            bool keys = say == Prompts.Level.Keys;
             // The label goes to the side the hand comes from, or out of the way of the other one.
             bool onLeft = s == Spot.HeadLeft || s == Spot.BodyLeft;
             if (all != Spot.None)
@@ -386,12 +394,12 @@ namespace ScrapFighter
                 if (OnScreen(op.PosOf(all), out Vector2 at))
                 {
                     Diamond(at, 15f + 26f * op.AllInLeft, op.AllInLeft > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark);
-                    GapLabel(at, allLeft, OpeningKeys.Of(all), "ALL IN");
+                    GapLabel(at, allLeft, keys ? OpeningKeys.Of(all) : "", "ALL IN");
                 }
             }
             if (!OnScreen(op.PosOf(s), out Vector2 p)) return;
             Brackets(p, 30f + 46f * op.OpenLeft, op.OpenLeft > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark);
-            GapLabel(p, onLeft, OpeningKeys.Of(s), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax);
+            if (keys) GapLabel(p, onLeft, OpeningKeys.Of(s), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax);
         }
 
         static bool OnScreen(Vector3 world, out Vector2 at)

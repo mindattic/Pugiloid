@@ -22,6 +22,9 @@ namespace ScrapFighter
 
         bool Practice => Sparring || Dummy;
 
+        /// <summary>How much is said about its gaps. The gym and a bout between two people always say it all.</summary>
+        public Prompts.Level Prompt => Driven || Practice ? Prompts.Level.Keys : Prompts.For(Def);
+
         /// <summary>
         /// Every chain offers one at its second gap, and now and then again further on. Never at the last: the break is worth
         /// more there anyway.

@@ -466,6 +466,7 @@ namespace ScrapFighter
                 Found = all ? allIn : open;
                 WentAllIn = all;
                 worth = all ? Openings.AllInWorth : Openings.Worth(open) * (finish ? Openings.Finish : 1f);
+                worth *= Prompts.Worth(Prompt);
                 if (Found == Spot.Chin) { chins++; high = true; }
             }
             else worth = rush || counter || Dummy || State == St.Taunt || State == St.Stagger ? 1f : Openings.Chip;

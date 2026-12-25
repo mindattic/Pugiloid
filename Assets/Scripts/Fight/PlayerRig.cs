@@ -775,7 +775,7 @@ namespace ScrapFighter
                         // Something solid to hit: the feet are set again, whichever hand it was.
                         Feet.Plant();
                         Charge.Gain(Charge.Opening);
-                        Hud.Popup(Openings.NameOf(op.Found) + (op.Chain > 1 ? "  X" + op.Chain : "") + "!");
+                        Hud.Popup(Openings.NameOf(op.Found) + (op.Chain > 1 ? "  X" + op.Chain : "") + (op.Prompt == Prompts.Level.Pose ? "!  WELL READ" : "!"));
                     }
                     if (!rush)
                     {
@@ -792,7 +792,7 @@ namespace ScrapFighter
                     if (counter) Hud.Popup("COUNTER!");
                     if (combination != null) Hud.Popup(combination.Name + (big ? "!" : ""));
                     else if (loaded && !counter && !opening) Hud.Popup("POWER " + Punches.NameOf(s, f.Type) + "!");
-                    if (!rush) AddRush(counter ? 0.12f : opening ? 0.045f : loaded ? 0.06f : 0.03f);
+                    if (!rush) AddRush(counter ? 0.12f : opening ? 0.045f * Prompts.Worth(op.Prompt) * Prompts.Worth(op.Prompt) : loaded ? 0.06f : 0.03f);
                     if (Match.I != null) Match.I.Note(landed: true);
                     break;
                 case PunchResult.Blocked:

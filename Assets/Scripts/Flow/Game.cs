@@ -138,7 +138,7 @@ namespace ScrapFighter
                     MenuItems = items.ToArray();
                     break;
                 case Mode.Retry: MenuItems = exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
-                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, "RETIRE TO TITLE" }; break;
+                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, Prompts.Item, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, Prompts.Item, "RETIRE TO TITLE" }; break;
                 case Mode.Gym: MenuItems = new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
             }
@@ -408,6 +408,7 @@ namespace ScrapFighter
                     if (gi.Confirm) Choose(Menu);
                     break;
                 case Mode.Controls:
+                    if (gi.Left || gi.Right) { Prompts.Toggle(); AudioHub.I.Play(Sfx.Select); }
                     if (gi.Confirm || gi.Back) { SetMode(Mode.Title); AudioHub.I.Play(Sfx.Back); }
                     break;
                 case Mode.Ladder:
@@ -527,6 +528,7 @@ namespace ScrapFighter
                 case Mode.Bout:
                 case Mode.Gym:
                     if (item.StartsWith("RESUME")) SetPaused(false);
+                    else if (item.StartsWith("GAP")) { Prompts.Toggle(); BuildMenu(); }
                     else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();

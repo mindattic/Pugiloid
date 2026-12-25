@@ -64,6 +64,11 @@ So one blocked jab can become cross, uppercut, uppercut, body, and the last punc
 A punch into a gap squares your feet up, so it never costs balance. The wrong punch, or waiting, lets it cover up, and then
 it swings back. Raising your guard just before the punch lands is a **perfect block**: no damage, and a longer gap.
 
+**The markers fade.** Rivet, Auroch and Furnace come with the key to press. Kestrel to Cyclone show the marks without the keys. Bulwark, Vesper
+and Sovereign show nothing: read how the robot stands. Head thrown back is the chin, arms apart is the face, a hand dropped on one side is
+that temple, an elbow flung up is the ribs under it. An all-in gap still glints. A punch into a gap you read yourself hits harder: 12% with the marks, 25% with nothing, and it charges
+the Rush meter faster. **GAP MARKERS** on the pause menu (or left / right on the controls screen) keeps the keys on for everyone, without the extra.
+
 **Safe or all in.** The second gap of every chain, and some later ones, comes with another beside it, marked with a diamond:
 
 - The **safe** punch goes in the brackets as usual, and the chain goes on to the break.

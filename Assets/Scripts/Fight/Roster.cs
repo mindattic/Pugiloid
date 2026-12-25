@@ -48,6 +48,8 @@ namespace ScrapFighter
         /// <summary>How long its openings last, and how many punches it takes through them before it breaks off (RSB-T27).</summary>
         public float OpenTime = 1.2f;
         public int Chain = 4;
+        /// <summary>How much the game says about its gaps, or null to go by the ladder (RSB-T68).</summary>
+        public Prompts.Level? Prompt;
         public Frame Frame;
         public Build Build;
         public int Music;
