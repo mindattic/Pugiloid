@@ -559,7 +559,7 @@ namespace ScrapFighter
                 Ui.Text(new Rect(0, 462f, W, 26f), answer, 20, Pal.Bright);
             }
             if (prompt && m.PhaseTime > 1.6f)
-                Ui.Text(new Rect(0, m.Won ? 446f : 500f, W, 30f), "ENTER  CONTINUE" + (Game.I.CanRematch ? "          TAB / SELECT  REMATCH" : ""), 20, Blink() ? Pal.Bright : Pal.Dark);
+                Ui.Text(new Rect(0, m.Won ? 446f : 512f, W, 30f), "ENTER  CONTINUE" + (Game.I.CanRematch ? "          TAB / SELECT  REMATCH" : ""), 20, Blink() ? Pal.Bright : Pal.Dark);
         }
 
         void DrawPause(Game g)
