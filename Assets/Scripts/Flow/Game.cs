@@ -16,7 +16,7 @@ namespace ScrapFighter
     /// </summary>
     public sealed class Game : MonoBehaviour
     {
-        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop, Story, Online }
+        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop, Story, Online, Defence }
 
         public static Game I { get; private set; }
 
@@ -102,6 +102,7 @@ namespace ScrapFighter
                 ToGym();
             }
             else if (controlsFlag) SetMode(Mode.Controls);
+            else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-defend") >= 0) ToDefence(true);
             else if (StoryMode.Pictures) ToStory(StoryMode.I.Open);
             else if (OnlineMode.Flagged) ToOnline();
             else if (workshopFlag)
@@ -131,6 +132,7 @@ namespace ScrapFighter
                     var items = new System.Collections.Generic.List<string> { "STORY", "ONLINE VS", "NEW CIRCUIT" };
                     int next = Career.NextFrom(0);
                     if (Career.Any && next < Roster.All.Length) items.Add("CONTINUE CIRCUIT  (BOUT " + (next + 1) + ")");
+                    if (Defences.Open) items.Add("DEFEND THE TITLE" + (Defences.Best > 0 ? "  (LONGEST " + Defences.Best + ")" : ""));
                     items.Add(Garage.HasNews ? "WORKSHOP  (NEW PARTS)" : "WORKSHOP");
                     items.Add("GYM");
                     items.Add("CONTROLS");
@@ -139,7 +141,8 @@ namespace ScrapFighter
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
                     break;
-                case Mode.Retry: MenuItems = exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
+                case Mode.Champion: MenuItems = new[] { "DEFEND THE TITLE", "TITLE" }; break;
+                case Mode.Retry: MenuItems = Defending ? new[] { "NEW RUN", "TITLE" } : exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
                 case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, Prompts.Item, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, Prompts.Item, "RETIRE TO TITLE" }; break;
                 case Mode.Gym: MenuItems = new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
@@ -196,7 +199,7 @@ namespace ScrapFighter
         void ToStory(Action how)
         {
             exhibition = null;
-            designed = StoryBout = false;
+            designed = StoryBout = Defending = false;
             SetPaused(false);
             Match.I.Stop();
             Opponent.I.Hide();
@@ -238,9 +241,26 @@ namespace ScrapFighter
             }
         }
 
+        /// <summary>The bout, or the result on the screen, is a title defence (RSB-T72).</summary>
+        public bool Defending { get; private set; }
+
+        /// <summary>The next challenger's page; fresh starts a new run.</summary>
+        void ToDefence(bool fresh)
+        {
+            if (fresh) Defences.Begin();
+            ToLadder();
+            Defending = true;
+            SetMode(Mode.Defence);
+        }
+
+        public void DefenceClick()
+        {
+            if (State == Mode.Defence && ModeTime > 0.3f) StartBout();
+        }
+
         public void ToTitle()
         {
-            StoryBout = false;
+            StoryBout = Defending = false;
             if (designed) { designed = false; exhibition = null; }
             SetPaused(false);
             Gym.I.Stop();
@@ -268,7 +288,7 @@ namespace ScrapFighter
 
         void ToLadder()
         {
-            StoryBout = false;
+            StoryBout = Defending = false;
             exhibition = null;
             designed = false;
             SetPaused(false);
@@ -293,7 +313,7 @@ namespace ScrapFighter
             PrizeTitle = PrizeLine = "";
             Effects.I.Clear();
             SetMode(Mode.Bout);
-            Match.I.Begin(exhibition ?? Roster.All[Current], false, OnBoutDone);
+            Match.I.Begin(Defending ? Defences.Challenger : exhibition ?? Roster.All[Current], false, OnBoutDone);
         }
 
         int firstLesson;
@@ -323,7 +343,7 @@ namespace ScrapFighter
         }
 
         /// <summary>A lost bout can be fought again on one key (RSB-T71). The story has its own way back, by appeal.</summary>
-        public bool CanRematch => State == Mode.Bout && !StoryBout && !Trials.On && Match.I.Phase == Match.Ph.Result && !Match.I.Won;
+        public bool CanRematch => State == Mode.Bout && !StoryBout && !Defending && !Trials.On && Match.I.Phase == Match.Ph.Result && !Match.I.Won;
 
         void OnBoutDone(bool won)
         {
@@ -336,6 +356,14 @@ namespace ScrapFighter
             if (Trials.On)
             {
                 if (Trials.Next(won)) StartBout();
+                return;
+            }
+            if (Defending)
+            {
+                // Off the ladder's record: a run has its own (RSB-T72).
+                if (!won) { SetMode(Mode.Retry); return; }
+                Defences.Won(OnRecord);
+                ToDefence(false);
                 return;
             }
             if (exhibition != null)
@@ -462,14 +490,19 @@ namespace ScrapFighter
                         StartBout();
                         break;
                     }
-                    if (State == Mode.Bout && !paid && OnRecord && Match.I.Phase == Match.Ph.Result && Match.I.Won) AwardParts();
+                    if (State == Mode.Bout && !paid && OnRecord && !Defending && Match.I.Phase == Match.Ph.Result && Match.I.Won) AwardParts();
                     break;
                 case Mode.Retry:
                     MenuNav(gi);
                     if (ModeTime > 0.4f && gi.Confirm) Choose(Menu);
                     break;
                 case Mode.Champion:
-                    if (ModeTime > 2f && gi.Confirm) ToTitle();
+                    MenuNav(gi);
+                    if (ModeTime > 1.2f && gi.Confirm) Choose(Menu);
+                    break;
+                case Mode.Defence:
+                    if (ModeTime > 0.3f && gi.Confirm) StartBout();
+                    else if (gi.Back) { ToTitle(); AudioHub.I.Play(Sfx.Back); }
                     break;
             }
         }
@@ -536,6 +569,7 @@ namespace ScrapFighter
                     else if (item == "ONLINE VS") ToOnline();
                     else if (item.StartsWith("NEW")) { Current = 0; fromTheTop = true; ToLadder(); }
                     else if (item.StartsWith("CONTINUE")) { Current = Career.NextFrom(0); fromTheTop = false; ToLadder(); }
+                    else if (item.StartsWith("DEFEND")) ToDefence(true);
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else if (item.StartsWith("GYM")) ToGym();
@@ -551,8 +585,13 @@ namespace ScrapFighter
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();
                     break;
+                case Mode.Champion:
+                    if (item.StartsWith("DEFEND")) ToDefence(true);
+                    else ToTitle();
+                    break;
                 case Mode.Retry:
-                    if (item.StartsWith("REMATCH")) StartBout();
+                    if (item.StartsWith("NEW RUN")) ToDefence(true);
+                    else if (item.StartsWith("REMATCH")) StartBout();
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();
                     break;

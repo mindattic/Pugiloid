@@ -257,6 +257,12 @@ There are ten opponents, and each one teaches something the next one relies on:
 Progress (who you've beaten), your win-loss record and your best winning time against each
 opponent are saved between sessions.
 
+### Title defences
+
+Beat all ten and **DEFEND THE TITLE** opens on the title screen. Challengers come one after another, each built from the ten fighters' parts, moves,
+specials and quirks, and each a little harder than the last. The run ends with your first loss, and your longest is kept. A defence wins no parts and
+stays off your win-loss record.
+
 ## The story
 
 **STORY** is first on the title. Scrap Fighter's story is one season aboard the *Long Patience*, six years short of Tau Ceti, where quarrels
@@ -366,6 +372,7 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 - `ScrapFighter.exe -fight <name>` is one bout against that fighter (`-fight vesper`), off the record. Add `-autoplay` to watch the bot.
 - `ScrapFighter.exe -trial 20 -fight vesper -batchmode -nographics` has the bot box that fighter 20 times, faster than real time and off the record, and logs
   each bout and the average. `-skill 0.7` and `-greed 0.5` (how often it goes all in) set the bot.
+- `ScrapFighter.exe -defend` opens on the first title defence, whoever you've beaten. Add `-press` or `-autoplay` and nothing is saved.
 - `ScrapFighter.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
 - `ScrapFighter.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
   random ones to look at if you have none. Nothing done in that session is saved.

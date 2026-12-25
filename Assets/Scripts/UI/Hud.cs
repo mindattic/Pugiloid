@@ -87,9 +87,15 @@ namespace ScrapFighter
                 case Game.Mode.Retry:
                     DrawFight();
                     DrawResult(false);
+                    if (g.Defending)
+                    {
+                        Ui.Band(112f, 50f, 0.8f);
+                        Ui.Text(new Rect(0, 120f, Ui.Width, 34f), "THE BELT IS GONE.  " + Times(Defences.Run) + (Defences.Record ? ", YOUR LONGEST RUN" : "          LONGEST " + Defences.Best), 24, Pal.Bright);
+                    }
                     DrawMenu(g, 520f, 34);
                     break;
                 case Game.Mode.Champion: DrawChampion(g); break;
+                case Game.Mode.Defence: DrawDefence(g); break;
                 case Game.Mode.Workshop: WorkshopScreen.I.Draw(); break;
                 case Game.Mode.Gym:
                     DrawGym();
@@ -573,7 +579,8 @@ namespace ScrapFighter
             Ui.Text(new Rect(0, 222f, W, 120f), Hud.PilotName, 120, Blink(2f) ? Pal.Bright : Pal.Mid);
             Ui.Text(new Rect(0, 344f, W, 50f), "CIRCUIT CHAMPION", 44, Pal.Bright);
             Ui.Text(new Rect(0, 404f, W, 30f), "CAREER RECORD  " + g.Wins + " W  -  " + g.Losses + " L", 22, Pal.Mid);
-            if (g.ModeTime > 2f) Ui.Text(new Rect(0, 540f, W, 30f), "ENTER  TITLE", 22, Blink() ? Pal.Bright : Pal.Dark);
+            Ui.Text(new Rect(0, 438f, W, 30f), "NOW EVERYONE WANTS IT.", 22, Pal.Mid);
+            if (g.ModeTime > 1.2f) DrawMenu(g, 520f, 32);
         }
 
         // ---------------------------------------------------------------- scanlines
