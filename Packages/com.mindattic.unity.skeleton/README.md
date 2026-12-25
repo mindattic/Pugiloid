@@ -62,4 +62,4 @@ binding, then call `rig.Apply()` each frame.
 
 ## What it doesn't do
 
-It doesn't balance or walk by itself, and it has no fingers. In physics a joint's Y and Z limits are the same both ways, because Unity's are; a pose's are exact.
+It doesn't balance or walk by itself, and it has no fingers. A body that is switched off and on again has to be built anew, because Unity's joints would count from wherever it lay.

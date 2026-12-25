@@ -14,6 +14,7 @@ namespace MindAttic.Skeletons
             public int Bone, Parent;
             public Rigidbody Body;
             public ConfigurableJoint Joint;
+            public Quaternion Middle;      // the middle of its swing, which its joint counts from
         }
 
         readonly List<Part> parts = new List<Part>();
@@ -58,14 +59,27 @@ namespace MindAttic.Skeletons
                 p.Body.interpolation = RigidbodyInterpolation.Interpolate;
                 p.Body.solverIterations = 20;
                 p.Body.maxAngularVelocity = 40f;
-                if (p.Parent >= 0) p.Joint = Join(go, bone, of[p.Parent].Body, rest.At[i] - rest.At[p.Parent]);
+                if (p.Parent >= 0)
+                {
+                    // A physics joint swings as far one way as the other, so it's made in the middle of the bone's range.
+                    p.Middle = BoneLimits.Join((bone.Limits.Min + bone.Limits.Max) * 0.5f, 0f);
+                    go.transform.rotation = p.Middle;
+                    p.Joint = Join(of[p.Parent].Body.gameObject, bone, p.Body, rest.At[i] - rest.At[p.Parent], p.Middle);
+                    go.transform.rotation = Quaternion.identity;
+                }
                 of[i] = p;
                 parts.Add(p);
             }
-            // Bones that share a joint overlap there.
-            foreach (Part a in parts)
-                foreach (Part b in parts)
-                    if (a != b && (a.Parent == b.Bone || a.Parent == b.Parent)) Physics.IgnoreCollision(a.Body.GetComponent<Collider>(), b.Body.GetComponent<Collider>());
+            // Bones that share a joint overlap there, and an arm at rest lies against the leg. Neither should push the other away.
+            for (int i = 0; i < parts.Count; i++)
+                for (int k = 0; k < i; k++)
+                {
+                    Part a = parts[i], b = parts[k];
+                    Collider ca = a.Body.GetComponent<Collider>(), cb = b.Body.GetComponent<Collider>();
+                    if (a.Parent == b.Bone || a.Parent == b.Parent ||
+                        Physics.ComputePenetration(ca, rest.At[a.Bone], Quaternion.identity, cb, rest.At[b.Bone], Quaternion.identity, out _, out _))
+                        Physics.IgnoreCollision(ca, cb);
+                }
             Place(pose);
             Hold(pose);
         }
@@ -87,28 +101,29 @@ namespace MindAttic.Skeletons
             c.center = e * 0.5f;
         }
 
-        static ConfigurableJoint Join(GameObject go, Bone bone, Rigidbody to, Vector3 at)
+        /// <summary>The joint sits on the parent, so it sees the bone turn as the skeleton does: the twist first, then the swing.</summary>
+        static ConfigurableJoint Join(GameObject parent, Bone bone, Rigidbody child, Vector3 at, Quaternion middle)
         {
-            var j = go.AddComponent<ConfigurableJoint>();
+            var j = parent.AddComponent<ConfigurableJoint>();
             j.autoConfigureConnectedAnchor = false;
-            j.connectedBody = to;
-            j.anchor = Vector3.zero;
-            j.connectedAnchor = at;
+            j.connectedBody = child;
+            j.anchor = at;
+            j.connectedAnchor = Vector3.zero;
             j.xMotion = j.yMotion = j.zMotion = ConfigurableJointMotion.Locked;
-            // A physics joint has one lopsided axis, X, and even ones either side of it: Y and Z take the wider of their two.
-            // The pose it pulls toward is already inside the true limits.
+            // Its first axis runs down the bone, so its twist is the bone's and the other two are the swing, as BoneLimits has it.
             BoneLimits l = bone.Limits;
-            j.axis = Vector3.right;
-            j.secondaryAxis = Vector3.up;
-            j.angularXMotion = Motion(l.Min.x, l.Max.x);
-            j.angularYMotion = Motion(l.Min.y, l.Max.y);
+            j.axis = middle * Vector3.up;
+            j.secondaryAxis = middle * Vector3.right;
+            j.angularXMotion = Motion(l.Min.y, l.Max.y);
+            j.angularYMotion = Motion(l.Min.x, l.Max.x);
             j.angularZMotion = Motion(l.Min.z, l.Max.z);
-            // It counts the other way round from a turn of the transform.
-            j.lowAngularXLimit = new SoftJointLimit { limit = Mathf.Max(-177f, -l.Max.x) };
-            j.highAngularXLimit = new SoftJointLimit { limit = Mathf.Min(177f, -l.Min.x) };
-            j.angularYLimit = new SoftJointLimit { limit = Mathf.Min(177f, Mathf.Max(-l.Min.y, l.Max.y)) };
-            j.angularZLimit = new SoftJointLimit { limit = Mathf.Min(177f, Mathf.Max(-l.Min.z, l.Max.z)) };
-            j.rotationDriveMode = RotationDriveMode.Slerp;
+            j.lowAngularXLimit = new SoftJointLimit { limit = Mathf.Max(-177f, l.Min.y) };
+            j.highAngularXLimit = new SoftJointLimit { limit = Mathf.Min(177f, l.Max.y) };
+            j.angularYLimit = new SoftJointLimit { limit = Mathf.Min(177f, (l.Max.x - l.Min.x) * 0.5f) };
+            j.angularZLimit = new SoftJointLimit { limit = Mathf.Min(177f, (l.Max.z - l.Min.z) * 0.5f) };
+            // The motor that turns all three at once does nothing when one of them is locked.
+            bool ball = j.angularXMotion != ConfigurableJointMotion.Locked && j.angularYMotion != ConfigurableJointMotion.Locked && j.angularZMotion != ConfigurableJointMotion.Locked;
+            j.rotationDriveMode = ball ? RotationDriveMode.Slerp : RotationDriveMode.XYAndZ;
             j.projectionMode = JointProjectionMode.PositionAndRotation;
             j.projectionDistance = 0.02f;
             j.enablePreprocessing = false;
@@ -141,7 +156,36 @@ namespace MindAttic.Skeletons
             Pull();
         }
 
-        void FixedUpdate() => Pull();
+        // The joint's own axes, in the bone's: X down the bone, Y across it.
+        static readonly Quaternion Axes = Quaternion.LookRotation(Vector3.Cross(Vector3.up, Vector3.right), Vector3.right);
+
+        void FixedUpdate() => Step();
+
+        /// <summary>One physics step's worth of muscle. Unity calls it; call it yourself only when you run the physics by hand.</summary>
+        public void Step()
+        {
+            Pull();
+            if (Effort <= 0f) return;
+            // Muscles know what the body weighs: each joint carries what hangs from it, so a held pose doesn't sag.
+            foreach (Part p in parts)
+            {
+                if (p.Joint == null || p.Body.isKinematic) continue;
+                Vector3 load = Vector3.zero, joint = p.Body.position;
+                foreach (Part q in parts)
+                    if (On(q.Bone, p.Bone) && q.Body.useGravity) load += Vector3.Cross(q.Body.worldCenterOfMass - joint, Physics.gravity * q.Body.mass);
+                load = Vector3.ClampMagnitude(load, def.Bones[p.Bone].Strength) * Mathf.Min(1f, Effort);
+                p.Body.AddTorque(load * -1f);
+                Rigidbody parent = p.Joint.GetComponent<Rigidbody>();
+                if (!parent.isKinematic) parent.AddTorque(load);
+            }
+        }
+
+        /// <summary>Whether a bone is this one or hangs from it.</summary>
+        bool On(int bone, int from)
+        {
+            while (bone > from) bone = def.Bones[bone].Parent;
+            return bone == from;
+        }
 
         void Pull()
         {
@@ -149,9 +193,10 @@ namespace MindAttic.Skeletons
             {
                 if (p.Joint == null) continue;
                 Bone bone = def.Bones[p.Bone];
-                p.Joint.targetRotation = Quaternion.Inverse(Quaternion.Inverse(goal.Rot[p.Parent]) * goal.Rot[p.Bone]);
+                Quaternion turn = Quaternion.Inverse(goal.Rot[p.Parent]) * goal.Rot[p.Bone];
+                p.Joint.targetRotation = Quaternion.Inverse(Axes) * Quaternion.Inverse(p.Middle) * turn * Axes;
                 float carried = Carried(p.Bone), spring = carried * Quickness * Quickness;
-                p.Joint.slerpDrive = new JointDrive { positionSpring = spring * Effort, positionDamper = 2f * carried * Quickness * Mathf.Max(0.05f, Effort), maximumForce = bone.Strength * Mathf.Max(0.05f, Effort) };
+                p.Joint.slerpDrive = p.Joint.angularXDrive = p.Joint.angularYZDrive = new JointDrive { positionSpring = spring * Effort, positionDamper = 2f * carried * Quickness * Mathf.Max(0.05f, Effort), maximumForce = bone.Strength * Mathf.Max(0.05f, Effort) };
             }
         }
 
@@ -161,9 +206,7 @@ namespace MindAttic.Skeletons
             float sum = 0f;
             foreach (Part p in parts)
             {
-                int i = p.Bone;
-                while (i > bone) i = def.Bones[i].Parent;
-                if (i != bone) continue;
+                if (!On(p.Bone, bone)) continue;
                 Bone b = def.Bones[p.Bone];
                 sum += b.Mass * ((goal.At[p.Bone] + goal.Rot[p.Bone] * (b.End * b.Centre) - goal.At[bone]).sqrMagnitude + b.Length * b.Length / 12f);
             }
