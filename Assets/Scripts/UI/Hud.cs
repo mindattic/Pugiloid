@@ -537,7 +537,7 @@ namespace ScrapFighter
             if (m == null || m.Demo) return;
             float W = Ui.Width;
             PlayerRig pl = PlayerRig.I;
-            Ui.Band(170f, 320f, 0.8f);
+            Ui.Band(170f, m.Won ? 320f : 336f, 0.8f);
             Ui.Text(new Rect(0, 186f, W, 100f), m.ResultTitle, 90, Pal.Bright);
             Ui.Text(new Rect(0, 284f, W, 50f), m.Won ? "YOU WIN" : "YOU LOSE", 44, Blink(3f) ? Pal.Bright : Pal.Mid);
             Ui.Text(new Rect(0, 336f, W, 30f), m.ResultSub.ToUpperInvariant(), 22, Pal.Mid);
