@@ -157,7 +157,7 @@ namespace ScrapFighter
         static RobotDef Auroch() => new RobotDef
         {
             Name = "AUROCH", OpenTime = 1.55f, Chain = 4, Tagline = "Horned stockyard bruiser", Tip = "When it paws the canvas, get your feet out of its way. Hit its head too often and it sees red.",
-            Hp = 82, Damage = 10, Windup = 0.78f, AttackMin = 2.0f, AttackMax = 3.0f,
+            Hp = 82, Damage = 9, Windup = 0.78f, AttackMin = 2.0f, AttackMax = 3.0f,
             GuardMin = 2.0f, GuardMax = 3.2f, HighBias = 0.35f, AdaptDelay = 0f, Music = 2,
             Frame = new Frame { PelvisY = 0.84f, TorsoLift = 0.47f, Neck = 0.36f, ShoulderW = 0.43f, ShoulderY = 0.16f, HipW = 0.17f, Stride = 0.34f },
             Build = new Build { Head = Head.Horned, Pauldron = 5, Torso = 1.34f, Arm = 1.38f, Leg = 1.16f, Fist = 1.42f, Thigh = 0.41f, Shin = 0.4f, Reach = 0.35f,
@@ -180,7 +180,7 @@ namespace ScrapFighter
         static RobotDef Kestrel() => new RobotDef
         {
             Name = "KESTREL", OpenTime = 1.35f, Chain = 4, Tagline = "Winged hit-and-run flyer", Tip = "It strikes and flies back out. Duck its dive, and swing when it stops to show off.",
-            Hp = 85, Damage = 11, Windup = 0.6f, AttackMin = 1.8f, AttackMax = 2.6f,
+            Hp = 85, Damage = 12.5f, Windup = 0.6f, AttackMin = 1.8f, AttackMax = 2.6f,
             GuardMin = 1.2f, GuardMax = 2.2f, HighBias = 0.6f, AdaptDelay = 1.4f, Slip = 0.1f, Music = 0,
             Frame = new Frame { PelvisY = 1.0f, TorsoLift = 0.4f, Neck = 0.41f, ShoulderW = 0.28f, ShoulderY = 0.15f, HipW = 0.115f, Stride = 0.36f },
             Build = new Build { Head = Head.Raptor, Pauldron = 6, Torso = 0.86f, Arm = 0.82f, Leg = 0.84f, Fist = 0.9f, Thigh = 0.48f, Shin = 0.51f, Reach = 0.36f,
@@ -226,7 +226,7 @@ namespace ScrapFighter
         static RobotDef Bulwark() => new RobotDef
         {
             Name = "BULWARK", OpenTime = 1.35f, Chain = 6, Tagline = "Siege-plated super heavyweight", Tip = "Its face plate shrugs off head shots. Crack it off with body blows first.",
-            Hp = 125, Damage = 11, Windup = 0.82f, AttackMin = 2.0f, AttackMax = 3.2f,
+            Hp = 125, Damage = 10, Windup = 0.82f, AttackMin = 2.0f, AttackMax = 3.2f,
             GuardMin = 1.6f, GuardMax = 2.8f, HighBias = 0.25f, AdaptDelay = 1.3f, PlateHp = 14, Breaks = 0.14f,
             Music = 2,
             Frame = new Frame { PelvisY = 0.95f, TorsoLift = 0.52f, Neck = 0.42f, ShoulderW = 0.48f, ShoulderY = 0.17f, HipW = 0.2f, Stride = 0.24f },
