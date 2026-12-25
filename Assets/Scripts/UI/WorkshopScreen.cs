@@ -8,7 +8,8 @@ namespace ScrapJockey
     /// <summary>
     /// The workshop (RSB-T35): the pilot's own robot on a stand, its slots down the left as Robot Studio groups them, whose
     /// part could go in the picked one on the right, and what that would do to its stats. Moving along the parts tries each
-    /// one on; confirming fits it, if it has been won. Everything is saved as it's fitted. Game ticks it and Hud draws it.
+    /// one on; confirming fits it, if it has been won, or repairs it if it's already on and dented. It's also given its role
+    /// here (RSB-T84). Everything is saved as it's fitted. Game ticks it and Hud draws it.
     /// Its other side (RSB-T46) lists the opponents designed here or in Robot Studio, and changes one the same way, with
     /// every fighter's parts, moves, special and quirk to hand.
     /// </summary>
@@ -16,7 +17,7 @@ namespace ScrapJockey
     {
         public static WorkshopScreen I { get; private set; }
 
-        enum Act { None, Random, Stock, Rename, Sides, Leave, New, Fight }
+        enum Act { None, Random, Stock, Rename, Sides, Leave, New, Fight, Mend }
         /// <summary>The pilot's robot; the opponents; who a new one starts from; and one opponent being changed.</summary>
         enum Page { Mine, List, Start, Edit }
 
@@ -26,11 +27,12 @@ namespace ScrapJockey
             public string Label;
             public Act Act;
             public Trait Trait;
+            public bool Role;         // the job the jockey's own robot is given
             public RobotFile File;    // an opponent in the list
             public string Fighter;    // someone to start from; "" is a random one
             public string Value;      // what's written on the right
-            public bool Heading => Slot == null && Act == Act.None && Trait == Trait.None && File == null && Fighter == null;
-            public bool Choice => Slot != null || Trait != Trait.None;
+            public bool Heading => !Role && Slot == null && Act == Act.None && Trait == Trait.None && File == null && Fighter == null;
+            public bool Choice => Role || Slot != null || Trait != Trait.None;
         }
 
         /// <summary>One part of the robot on the stand.</summary>
@@ -223,6 +225,12 @@ namespace ScrapJockey
                 rows.Add(new Row { Act = Act.Rename, Label = "NAME" });
                 foreach (Trait t in Traits.All) rows.Add(new Row { Trait = t, Label = Traits.LabelOf(t) });
             }
+            else
+            {
+                rows.Add(new Row { Label = "KEEPING IT" });
+                rows.Add(new Row { Role = true, Label = "ROLE" });
+                rows.Add(new Row { Act = Act.Mend, Label = "REPAIR ALL" });
+            }
             foreach (var g in Slots.Groups)
             {
                 rows.Add(new Row { Label = g.Name.ToUpperInvariant() });
@@ -247,6 +255,7 @@ namespace ScrapJockey
         /// <summary>What could go in a row: whose part or way of fighting it is, or a temper's step as a number.</summary>
         List<string> ChoicesFor(Row r)
         {
+            if (r.Role) return Roles.All;
             if (r.Slot == null) return Traits.ChoicesFor(r.Trait);
             List<string> list = Slots.DonorsFor(r.Slot);
             // Any of an opponent's parts can be left off, as in Robot Studio. The pilot's own robot has to box.
@@ -255,13 +264,13 @@ namespace ScrapJockey
         }
 
         /// <summary>What's in a row now.</summary>
-        string Fitted(Row r) => r.Slot != null ? Slots.On(Plan, r.Slot) : Traits.On(Plan, r.Trait);
+        string Fitted(Row r) => r.Role ? Garage.Role : r.Slot != null ? Slots.On(Plan, r.Slot) : Traits.On(Plan, r.Trait);
 
         /// <summary>The robot with something else in a row.</summary>
         RobotPlan With(Row r, string choice) => r.Slot != null ? Slots.With(Plan, r.Slot, pairs, choice) : Traits.With(Plan, r.Trait, choice);
 
         /// <summary>What a choice is called in its row.</summary>
-        static string NameOf(Row r, string choice) => r.Slot == null ? Traits.NameOf(r.Trait, choice) : choice == "" ? "NONE" : choice;
+        static string NameOf(Row r, string choice) => r.Role ? choice : r.Slot == null ? Traits.NameOf(r.Trait, choice) : choice == "" ? "NONE" : choice;
 
         void Pick(int i)
         {
@@ -309,14 +318,22 @@ namespace ScrapJockey
                 return;
             }
             RobotPlan plan = Plan;
+            if (page == Page.Mine && (Now.Role || Now.Act == Act.Mend || Repairable))
+            {
+                now = Garage.Stats;
+                next = Now.Role ? Garage.StatsOf(plan, Candidate) : Repairable ? Garage.StatsWithout(Now.Slot) : Garage.StatsOf(plan, Garage.Role, true);
+                if (Now.Slot != null) Garage.Seen(Now.Slot, Candidate);
+                Show(plan);
+                return;
+            }
             if (Candidate != null)
             {
                 if (Candidate != Fitted(Now)) plan = With(Now, Candidate);
                 if (page == Page.Mine) Garage.Seen(Now.Slot, Candidate);
             }
             else if (Now.Act == Act.Stock) plan = Stripped();
-            now = PartStats.Of(Plan);
-            next = PartStats.Of(plan);
+            now = page == Page.Mine ? Garage.Stats : PartStats.Of(Plan);
+            next = page == Page.Mine ? Garage.StatsOf(plan, Garage.Role) : PartStats.Of(plan);
             if (page == Page.Edit)
             {
                 Readout it = Readout.Of(plan);
@@ -326,6 +343,18 @@ namespace ScrapJockey
                 hardWas = Readout.Of(session.Plan).Difficulty;
             }
             Show(plan);
+        }
+
+        /// <summary>The list is on the part that's fitted, and it's dented: confirming repairs it.</summary>
+        bool Repairable => page == Page.Mine && Now.Slot != null && Candidate == Fitted(Now) && Candidate != "" && Garage.DentsOn(Now.Slot) > 0;
+
+        /// <summary>Repairs a slot, or everything for null.</summary>
+        void Mend(string slot)
+        {
+            int due = slot == null ? Garage.RepairCost : Garage.DentsOn(slot), cost = Garage.Repair(slot);
+            AudioHub.I.Play(cost > 0 ? Sfx.Clink : Sfx.Back);
+            Say(due == 0 ? "NOTHING TO REPAIR" : cost == 0 ? "NO SCRAP. ANY BOUT PAYS" : cost < due ? "REPAIRED AS FAR AS THE SCRAP WENT" : "GOOD AS NEW");
+            Look();
         }
 
         /// <summary>The robot back in its base's own parts.</summary>
@@ -441,6 +470,15 @@ namespace ScrapJockey
                 Keep(Candidate == "" ? "TAKEN OFF" : Now.Slot != null ? "FITTED" : "SET");
                 return;
             }
+            if (Now.Role)
+            {
+                AudioHub.I.Play(Sfx.Clink);
+                Garage.Assign(Candidate);
+                Say("THAT'S ITS JOB NOW");
+                Look();
+                return;
+            }
+            if (Repairable) { Mend(Now.Slot); return; }
             if (!Garage.Fit(Now.Slot, pairs, Candidate))
             {
                 AudioHub.I.Play(Sfx.Back);
@@ -454,6 +492,7 @@ namespace ScrapJockey
 
         void Do(Act act)
         {
+            if (act == Act.Mend) { Mend(null); return; }
             AudioHub.I.Play(act == Act.Random || act == Act.Stock ? Sfx.Clink : Sfx.Select);
             switch (act)
             {
@@ -775,7 +814,7 @@ namespace ScrapJockey
             Ui.Fill(new Rect(0, 62f, W, 2f), Pal.Dark);
             Ui.Text(new Rect(LeftX, 10f, 300f, 48f), "WORKSHOP", 40, Pal.Bright, TextAnchor.MiddleLeft);
             string count = Designing ? (RobotFiles.ReadOnly ? "NOTHING SAVED" : RobotFiles.Store.FolderProblem != null ? RobotFiles.Store.FolderProblem.ToUpperInvariant() : "OPPONENTS  " + RobotFiles.All.Count)
-                         : Garage.Unlocked ? "ALL PARTS OPEN, NOTHING SAVED" : "PARTS WON  " + Garage.Owned + " / " + Garage.Winnable;
+                         : Garage.Unlocked ? "ALL PARTS OPEN, NOTHING SAVED" : "SCRAP  " + Garage.Scrap + "     PARTS WON  " + Garage.Owned + " / " + Garage.Winnable;
             Ui.Text(new Rect(W - 424f, 14f, 400f, 40f), count, 18, Pal.Mid, TextAnchor.MiddleRight);
             DrawName(st);
 
@@ -862,13 +901,20 @@ namespace ScrapJockey
                 {
                     string from = Fitted(w);
                     bool swapped = from != "" && from != Plan.@base;
-                    Ui.Text(inside, (page == Page.Mine && HasNews(w.Slot) ? "NEW  " : "") + (from == "" ? "NONE" : from), 14, sel || swapped ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
+                    int dents = page == Page.Mine && from != "" ? Garage.DentsOn(w.Slot) : 0;
+                    Ui.Text(inside, (page == Page.Mine && HasNews(w.Slot) ? "NEW  " : "") + (dents > 0 ? Condition.PercentOf(dents) + "%  " : "") + (from == "" ? "NONE" : from), 14, sel || swapped ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 }
                 else if (w.Trait != Trait.None)
                 {
                     string has = Fitted(w);
                     bool changed = has != Traits.Own(Plan, w.Trait);
                     Ui.Text(inside, NameOf(w, has), 14, sel || changed ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
+                }
+                else if (w.Role) Ui.Text(inside, Garage.Role, 14, sel || Garage.Role != Roles.AllRounder ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
+                else if (w.Act == Act.Mend)
+                {
+                    int cost = Garage.RepairCost;
+                    Ui.Text(inside, cost == 0 ? "GOOD AS NEW" : cost + " SCRAP", 14, sel || cost > 0 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 }
                 else if (w.Value != null) Ui.Text(inside, w.Value, 14, sel ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 if (click && r.Contains(e.mousePosition)) hit = i;
@@ -972,7 +1018,7 @@ namespace ScrapJockey
                 if (on) Ui.Fill(new Rect(r.x + 8f, r.center.y - 4f, 8f, 8f), Pal.Bright);
                 Color c = sel ? Pal.Bright : owned ? Pal.Mid : Pal.Dark;
                 Ui.Text(new Rect(r.x + 26f, r.y, 200f, r.height), NameOf(Now, who), 17, c, TextAnchor.MiddleLeft);
-                string tag = foes ? (Traits.IsTemper(Now.Trait) ? "" : Now.Trait > Trait.Moves ? who : who == Plan.@base ? "ITS OWN" : "")
+                string tag = Now.Role ? (on ? "ITS ROLE" : "") : !foes && on && Garage.DentsOn(Now.Slot) > 0 ? "REPAIR  " + Garage.DentsOn(Now.Slot) + " SCRAP" : foes ? (Traits.IsTemper(Now.Trait) ? "" : Now.Trait > Trait.Moves ? who : who == Plan.@base ? "ITS OWN" : "")
                            : on ? "FITTED" : !owned ? "LOCKED" : Garage.IsNew(Now.Slot, who) ? "NEW" : who == Garage.Stock ? "STOCK" : who == "" ? "" : "OWNED";
                 Ui.Text(new Rect(r.x, r.y, r.width - 10f, r.height), tag, 14, c, TextAnchor.MiddleRight);
                 if (!r.Contains(e.mousePosition) || Naming) continue;
@@ -982,6 +1028,12 @@ namespace ScrapJockey
             // The words under the list: what just happened, or whose part this is.
             string line = "", more = "";
             if (Time.unscaledTime < noteUntil) line = note.ToUpperInvariant();
+            else if (Now.Role) line = Roles.LineOf(Candidate).ToUpperInvariant();
+            else if (Repairable)
+            {
+                line = "AT " + Condition.PercentOf(Garage.DentsOn(Now.Slot)) + "%. A DENTED PART DOES LESS OF ITS JOB";
+                more = "ENTER  REPAIR IT";
+            }
             else if (Now.Trait != Trait.None) Describe(Now, Candidate, out line, out more);
             else if (!string.IsNullOrEmpty(Candidate))
             {
@@ -1000,7 +1052,7 @@ namespace ScrapJockey
             FitIt();
         }
 
-        static string JobOf(Row r) => r.Slot != null ? PartStats.JobOf(PartStats.StemOf(r.Slot)) : Traits.JobOf(r.Trait);
+        static string JobOf(Row r) => r.Role ? "How you mean to fight in it" : r.Slot != null ? PartStats.JobOf(PartStats.StemOf(r.Slot)) : Traits.JobOf(r.Trait);
 
         static void Describe(Row r, string choice, out string line, out string more)
         {
@@ -1023,6 +1075,7 @@ namespace ScrapJockey
                 case Act.Leave when page == Page.Start: says = new[] { "BACK", "Nothing has been made yet.", "" }; break;
                 case Act.Leave when page == Page.List: says = new[] { "DONE", "Your opponents stay in the list.", "" }; break;
                 case Act.Leave when page == Page.Edit: says = new[] { "DONE", "Back to the list. It's saved as you", "change it." }; break;
+                case Act.Mend: says = new[] { "REPAIR ALL", Garage.RepairCost == 0 ? "There isn't a dent on it." : Garage.RepairCost + " scrap, and you have " + Garage.Scrap + ".", "Every bout pays more than it breaks." }; break;
                 case Act.Random: says = new[] { "RANDOMISE", "A robot thrown together from the", "parts you own." }; break;
                 case Act.Stock: says = new[] { "STOCK", "Every slot back to " + Garage.Stock + "'s part.", "The parts you've won are kept." }; break;
                 case Act.Rename: says = Naming ? new[] { "RENAME", "Type it, or up and down for a letter", "and left and right to move along." }

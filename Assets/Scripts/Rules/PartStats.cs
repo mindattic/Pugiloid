@@ -121,6 +121,17 @@ namespace ScrapJockey
         /// <summary>One of the ten on the roster. Every one of them has a character above.</summary>
         public static bool IsFighter(string name) => name != null && Character.ContainsKey(name);
 
+        /// <summary>How much of a stat hangs on a slot or a pair, 0 to 1: power, speed, armour, charge, balance, then clearing.</summary>
+        public static float ShareOf(string stem, int stat) => Job.TryGetValue(stem, out float[] job) ? job[stat] * 0.01f : 0f;
+
+        /// <summary>The same over every stat; 0 for something that isn't a slot.</summary>
+        public static float ShareOf(string stem)
+        {
+            float sum = 0f;
+            for (int i = 0; i < 6; i++) sum += ShareOf(stem, i);
+            return sum;
+        }
+
         /// <summary>Whether a plan can name this slot.</summary>
         public static bool IsSlot(string slot) => Array.IndexOf(Slots, slot) >= 0;
         public static int SlotCount => Slots.Length;

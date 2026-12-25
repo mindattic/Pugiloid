@@ -552,6 +552,11 @@ namespace ScrapJockey
                 Ui.Text(new Rect(0, some ? 506f : 522f, W, 28f), Game.I.PrizeTitle, 20, Pal.Mid);
                 Ui.Text(new Rect(0, 534f, W, 36f), Game.I.PrizeLine, 28, Pal.Bright);
             }
+            if (prompt && !string.IsNullOrEmpty(Game.I.FeeLine))
+            {
+                Ui.Band(580f, 34f, 0.85f);
+                Ui.Text(new Rect(0, 584f, W, 26f), Game.I.FeeLine, 18, Pal.Mid);
+            }
             if (!m.Won)
             {
                 pl.Post.Say(out string what, out string answer);

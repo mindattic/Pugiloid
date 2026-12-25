@@ -56,6 +56,10 @@ namespace ScrapJockey
         /// <summary>What has got through this bout, for the corner after a loss (RSB-T71).</summary>
         public Postmortem Post { get; } = new Postmortem();
 
+        /// <summary>What it took this bout to the head and to the body, in whole bars of health (RSB-T84).</summary>
+        public float TakenHigh { get; private set; }
+        public float TakenLow { get; private set; }
+
         /// <summary>What the parts on the pilot's robot are worth (RSB-T34).</summary>
         public RobotStats Stats { get; private set; } = RobotStats.Even;
         public Feet Feet { get; } = new Feet();
@@ -181,11 +185,12 @@ namespace ScrapJockey
 
         /// <summary>
         /// Puts the pilot in a robot (RSB-T34): its parts' stats, and its own fists and forearms in the view. No plan is the
-        /// stock machine, which the title's demo and the filmed runs use.
+        /// stock machine, which the title's demo and the filmed runs use. stats is what it comes to in its role and the state it's
+        /// in (RSB-T84); left out, as online, only its parts count.
         /// </summary>
-        public void Equip(RobotPlan robot)
+        public void Equip(RobotPlan robot, RobotStats? stats = null)
         {
-            Stats = PartStats.Of(robot);
+            Stats = stats ?? PartStats.Of(robot);
             Charge.Fit(Stats.Charge);
             Feet.Forgiveness = Stats.Balance;
             Feet.Quickness = Stats.Speed;
@@ -247,6 +252,7 @@ namespace ScrapJockey
             stun = 0f;
             Thrown = Landed = Blocks = Evades = TakenHits = BestCombo = balanceCount = 0;
             balanceSum = 0f;
+            TakenHigh = TakenLow = 0f;
             NoRush = false;
             Post.Reset();
             ResetPosition();
@@ -393,6 +399,8 @@ namespace ScrapJockey
             TakenHits++;
             dmg /= Stats.Armour;
             Post.Took(a, Mathf.Min(dmg, Hp));
+            if (a.Kind == AttackKind.Body) TakenLow += Mathf.Min(dmg, Hp) / MaxHp;
+            else TakenHigh += Mathf.Min(dmg, Hp) / MaxHp;
             bool wasHealthy = Hp > MaxHp * 0.25f;
             Hp = Mathf.Max(0f, Hp - dmg);
             Charge.Drain(a.Kind == AttackKind.Body ? Charge.BodyBlow : Charge.HeadBlow);

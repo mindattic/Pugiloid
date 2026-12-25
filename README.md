@@ -303,10 +303,27 @@ randomise from the parts you own, put back stock, fit left and right separately,
 | --- | --- | --- |
 | Choose a slot | up / down, W / S, click, wheel | D-pad or left stick |
 | Try the next part | left / right, A / D, point at it | left / right, L1 / R1 |
-| Fit it | Enter, click | X (Cross) |
+| Fit it, or repair it if it's on and dented | Enter, click | X (Cross) |
 | Put it down, then leave | Esc | Circle |
 | Turn the robot | Q / E, drag | right stick |
 | Both sides at once, or one | Tab | Select |
+
+**Repairs.** Every bout for a fee (the circuit, the story and title defences) pays you in scrap and leaves dents: 45 for a win, 30 for a loss. The more you're
+hit, the more dents, 5 to 27 a bout, on whatever was hit: head, body, and always some on the arms. A dent costs 1 scrap to repair, so a bout always pays more
+than it breaks. A part can take 25 dents, and does less of its job with each; a robot dented all over is 12% down. Repair one part by choosing the one that's
+fitted, or everything with **REPAIR ALL**. Dents stay with the slot if you change the part.
+
+**Roles.** Give your robot a job and it trades a little of one stat for another:
+
+| Role | Power | Speed | Armour | Charge | Balance |
+| --- | --- | --- | --- | --- | --- |
+| All-rounder | | | | | |
+| Brawler | +5 | -5 | +3 | -3 | |
+| Out-boxer | -5 | +5 | -3 | | +3 |
+| Counter | | +3 | -5 | +5 | -3 |
+| Tank | -4 | -4 | +6 | | +2 |
+
+Roles and dents count against the machine only. Online, a robot is just its parts.
 
 Stats are against an all-Rivet robot at 100, and the parts add up to between 75 and 135:
 
@@ -408,7 +425,7 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 | `Assets/Shaders/ServoMetal.shader` | The armour's shader: lit flat facets, highlight, rim light, glow and a black outline round every plate |
 | `Assets/Scripts/Core` | Palette, mesh builder (flat-shaded solids plus edge lines), `MetalBuilder` (lofted bodies, bevelled plates, rods) and `MetalPart`, input, hit-stop and shake |
 | `Assets/Scripts/Fight` | Roster (the ten fighters), Movesets (what each one throws, its special and its quirk, as data), Chassis (the shape of every body part), Rigging (joints and posing), Garage (your robot and the parts you've won), the opponent's rig and AI, the pilot's fists, feet and combinations, the bot, the match referee, the gym |
-| `Assets/Scripts/Editing` | What the workshop and Robot Studio share, with nothing of Unity's but its maths: EditSession (a robot being changed, undo, saving), RobotStore and PlanJson (the robots folder and its files), Slots, Traits, Designs, Readout (stats and difficulty), Workshop (robots made of other robots' parts) |
+| `Assets/Scripts/Editing` | What the workshop and Robot Studio share, with nothing of Unity's but its maths: EditSession (a robot being changed, undo, saving), RobotStore and PlanJson (the robots folder and its files), Slots, Traits, Designs, Readout (stats and difficulty), Condition (dents and repairs), Roles, Workshop (robots made of other robots' parts) |
 | `Assets/Scripts/Rules` | What the game and the online server share, with no Unity in it (its own assembly): parts and what they're worth, robot files, punches, openings, combinations, feet, charge, and a whole bout between two pilots |
 | `Assets/Scripts/Net` | The game's line to that server, and where the server is |
 | `Assets/Scripts/Online` | ONLINE VS: OnlineMode (the lobby, the room and what comes next), OnlinePages and OnlineTyping (how they look, names and passwords), RobotPair (both robots on their stands), OnlineBout (a refereed bout on this screen; the rigs' side of it is Fight/PlayerRigNet and Fight/OpponentNet) |

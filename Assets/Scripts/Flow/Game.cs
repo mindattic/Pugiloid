@@ -160,7 +160,7 @@ namespace ScrapJockey
             PlayerRig.I.Autoplay = autoplayFlag || story && StoryMode.Auto;
             PlayerRig.I.Bot.Passive = false;
             PlayerRig.I.PowerScale = 1f;
-            PlayerRig.I.Equip(Garage.Robot);
+            PlayerRig.I.Equip(Garage.Robot, Garage.Stats);
             Gym.I.Begin(story);
             SetMode(Mode.Gym);
         }
@@ -312,9 +312,11 @@ namespace ScrapJockey
             PlayerRig.I.Bot.Passive = takeHits;
             PlayerRig.I.Bot.Skill = 0.9f;
             Trials.SetBot(PlayerRig.I.Bot);
-            PlayerRig.I.Equip(SelfTest || tour ? null : Garage.Robot);
-            paid = false;
-            PrizeTitle = PrizeLine = "";
+            if (SelfTest || tour) PlayerRig.I.Equip(null);
+            else if (Trials.On) PlayerRig.I.Equip(Garage.Robot);        // measured on the parts alone
+            else PlayerRig.I.Equip(Garage.Robot, Garage.Stats);
+            paid = settledUp = false;
+            PrizeTitle = PrizeLine = FeeLine = "";
             Effects.I.Clear();
             SetMode(Mode.Bout);
             Match.I.Begin(Defending ? Defences.Challenger : exhibition ?? Roster.All[Current], false, OnBoutDone);
@@ -336,6 +338,18 @@ namespace ScrapJockey
         public string PrizeTitle { get; private set; } = "";
         public string PrizeLine { get; private set; } = "";
         bool paid;
+
+        /// <summary>What the bout paid and what it did to the robot (RSB-T84), for the result screen.</summary>
+        public string FeeLine { get; private set; } = "";
+        bool settledUp;
+
+        /// <summary>The jockey is paid, win or lose, on the circuit, in the story and defending the title.</summary>
+        void SettleUp()
+        {
+            settledUp = true;
+            Garage.Settle(Match.I.Won, PlayerRig.I.TakenHigh, PlayerRig.I.TakenLow, out int fee, out int dents);
+            FeeLine = "PAID " + fee + " SCRAP          " + dents + " NEW DENTS";
+        }
 
         void AwardParts()
         {
@@ -488,6 +502,7 @@ namespace ScrapJockey
                         else if (gi.Confirm) Choose(Menu);
                     }
                     else if (gi.Pause && Match.I.Phase != Match.Ph.Result) { SetPaused(true); AudioHub.I.Play(Sfx.Select); }
+                    if (State == Mode.Bout && !settledUp && OnRecord && Match.I.Phase == Match.Ph.Result) SettleUp();
                     if (State == Mode.Bout && !Paused && gi.Skip && CanRematch && Match.I.PhaseTime > 1f)
                     {
                         OnBoutDone(false);      // it counts as the loss it was

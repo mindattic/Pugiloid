@@ -7,7 +7,8 @@ namespace ScrapJockey
     /// <summary>
     /// The pilot's own robot and the parts won for it (RSB-T34). It starts as ARC-9, built of RIVET's parts, which are always
     /// to hand. Beating a fighter on the circuit wins some of its parts: a part is a left and right pair where there are
-    /// two, and none is won twice. It's all kept in PlayerPrefs as JSON, unless this session is one that saves nothing.
+    /// two, and none is won twice. Bouts dent it and pay a fee in scrap, which repairs it, and it can be given a role (RSB-T84).
+    /// It's all kept in PlayerPrefs as JSON, unless this session is one that saves nothing.
     /// </summary>
     public static class Garage
     {
@@ -22,6 +23,10 @@ namespace ScrapJockey
             public RobotPlan robot;
             public List<string> owned = new List<string>();     // "Fist/FURNACE"
             public List<string> beaten = new List<string>();    // whose first-win parts have been handed over
+            // Older saves have none of these (RSB-T84).
+            public string role = Roles.AllRounder;
+            public int scrap;
+            public List<WornPart> worn = new List<WornPart>();
         }
 
         static Kept kept = Fresh();
@@ -88,6 +93,10 @@ namespace ScrapJockey
             if (kept.owned == null) kept.owned = new List<string>();
             if (kept.beaten == null) kept.beaten = new List<string>();
             if (kept.robot == null) kept.robot = StockRobot(StockName);
+            kept.role = Roles.Clean(kept.role);
+            kept.scrap = Mathf.Max(0, kept.scrap);
+            if (kept.worn == null) kept.worn = new List<WornPart>();
+            Condition.Tidy(kept.worn);
             kept.robot.@base = Stock;
             kept.robot.name = CleanName(kept.robot.name);
             if (kept.robot.parts == null) kept.robot.parts = new List<SlotChoice>();
@@ -156,6 +165,54 @@ namespace ScrapJockey
             }
             Write();
             return won;
+        }
+
+        // ---------------------------------------------------------------- keeping it (RSB-T84)
+
+        static readonly List<WornPart> asNew = new List<WornPart>();
+
+        public static string Role => kept.role;
+        public static int Scrap => kept.scrap;
+        /// <summary>The scrap it takes to put everything right.</summary>
+        public static int RepairCost => Condition.CostOf(kept.worn);
+        public static int DentsOn(string slot) => Condition.DentsOn(kept.worn, slot);
+
+        /// <summary>What the robot comes to in its role and the state it's in.</summary>
+        public static RobotStats Stats => StatsOf(Robot, Role);
+
+        /// <summary>What a plan would come to in a role, in the state the robot is in, or as it would be repaired.</summary>
+        public static RobotStats StatsOf(RobotPlan plan, string role, bool repaired = false) =>
+            Condition.On(repaired ? asNew : kept.worn, Roles.On(role, PartStats.Of(plan)));
+
+        /// <summary>The same with only one slot put right.</summary>
+        public static RobotStats StatsWithout(string slot)
+        {
+            string stem = PartStats.StemOf(slot);
+            return Condition.On(kept.worn.FindAll(w => w.slot != stem), Roles.On(Role, PartStats.Of(Robot)));
+        }
+
+        public static void Assign(string role)
+        {
+            kept.role = Roles.Clean(role);
+            Write();
+        }
+
+        /// <summary>Repairs a slot, or everything for null, as far as the scrap goes; the answer is what it cost.</summary>
+        public static int Repair(string slot)
+        {
+            int cost = Condition.Repair(kept.worn, slot, kept.scrap);
+            kept.scrap -= cost;
+            if (cost > 0) Write();
+            return cost;
+        }
+
+        /// <summary>A bout for a fee: what it paid, and the dents it left.</summary>
+        public static void Settle(bool won, float high, float low, out int fee, out int dents)
+        {
+            fee = won ? Condition.WinFee : Condition.LossFee;
+            kept.scrap += fee;
+            dents = Condition.Wear(kept.worn, high, low, Slots.On(Robot, Workshop.Plate) != "", n => UnityEngine.Random.Range(0, n));
+            Write();
         }
 
         // ---------------------------------------------------------------- the robot
