@@ -16,7 +16,7 @@ namespace ScrapFighter
 
         /// <summary>The all-in gap, while it's there, and how much of its time is left (1..0).</summary>
         public Spot AllInSpot => State == St.Opened && allIn != Spot.None && AllInLeft > 0f ? allIn : Spot.None;
-        public float AllInLeft => openLen > 0f ? Mathf.Clamp01((openLeft / openLen - (1f - Openings.AllInFor)) / Openings.AllInFor) : 0f;
+        public float AllInLeft => openLen > 0f ? Mathf.Clamp01((openLeft / openLen - (1f - AllInFor)) / AllInFor) : 0f;
         /// <summary>The gap the last fitting punch went into, and whether that was an all-in.</summary>
         public Spot Found { get; private set; }
         public bool WentAllIn { get; private set; }
@@ -34,7 +34,7 @@ namespace ScrapFighter
         {
             if (Practice && !TeachAllIn) return;
             if (Chain < 1 || Chain + 1 >= Def.Chain) return;
-            if (Chain > 1 && !TeachAllIn && Random.value > 0.45f) return;
+            if (Chain > 1 && !TeachAllIn && Random.value > AllInAgain) return;
             Spot s = Openings.AllIn(open, 1 - hand);
             if (PlateOn && Openings.IsHead(s)) return;
             allIn = s;
@@ -42,7 +42,8 @@ namespace ScrapFighter
 
         // ---------------------------------------------------------------- bait, breaking out, remembering (RSB-T69)
 
-        const float BaitFor = 0.6f, BreakTell = 0.46f;
+        // Fields, not constants, so a trial can try others (Trials, -tune).
+        static float BaitFor = 0.6f, BreakTell = 0.46f, AllInWorth = Openings.AllInWorth, AllInFor = Openings.AllInFor, AllInAgain = 0.45f;
         float baitLeft;
         /// <summary>For the trials: baits put out and taken, times it swung out of a chain, all-ins landed and late.</summary>
         public string Tricks => baited + " baits " + tookBait + " taken, " + broke + " breaks, " + allIns + " all-ins " + lates + " late";

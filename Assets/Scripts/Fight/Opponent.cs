@@ -472,7 +472,7 @@ namespace ScrapFighter
                 finish = !all && Chain >= Def.Chain;
                 Found = all ? allIn : open;
                 WentAllIn = all;
-                worth = all ? Openings.AllInWorth : Openings.Worth(open) * (finish ? Openings.Finish : 1f);
+                worth = all ? AllInWorth : Openings.Worth(open) * (finish ? Openings.Finish : 1f);
                 worth *= Prompts.Worth(Prompt);
                 if (Found == Spot.Chin) { chins++; high = true; }
             }
