@@ -141,6 +141,9 @@ hard they land:
   left hook). A crouch or a lean powers the uppercut on that side.
 - **Block**, and the free hand is cocked to answer.
 
+You feel it from inside, too: your head goes where a boxer's does for that punch. It slides off the line behind a jab, drops
+in over the lead foot with a cross, whips round and tips with a hook, and sinks and comes up with an uppercut.
+
 The hand that's loaded glows, and the stance gauge at the bottom left shows your feet, your
 balance, the coil and the range. A punch with the whole body behind it is a **power** punch and hits
 harder.

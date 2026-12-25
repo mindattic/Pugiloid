@@ -118,6 +118,7 @@ namespace ScrapFighter
         readonly Stance body = new Stance();
         readonly Sway sway = new Sway();
         readonly ComboRun run = new ComboRun();
+        readonly HeadMotion head = new HeadMotion();
         float stepPhase;
         float stun, kickZ, kickZVel, downBlend;
         int rushLeft;
@@ -252,6 +253,7 @@ namespace ScrapFighter
             sway.Reset();
             for (int s = 0; s < 2; s++) fists[s].S = FS.Idle;
             Feet.Reset();
+            head.Reset();
             run.End();
             queueLeft = 0f;
         }
@@ -468,6 +470,7 @@ namespace ScrapFighter
             downBlend = Mathf.MoveTowards(downBlend, kd, dt * (Down ? 2.2f : 1.4f));
             kickZVel += (-120f * kickZ - 14f * kickZVel) * dt;
             kickZ += kickZVel * dt;
+            head.Tick(dt);
             PlaceCamera(dt);
         }
 
@@ -617,6 +620,7 @@ namespace ScrapFighter
                 if (f.Type == PunchType.Hook) punchRot *= Quaternion.Euler(0f, 0f, -Sx(s) * 75f);
                 else if (f.Type == PunchType.Upper) punchRot *= Quaternion.Euler(0f, 0f, -Sx(s) * 90f);
                 float shape;
+                bool going = f.S == FS.Out, coming = f.S == FS.Back;
                 switch (f.S)
                 {
                     case FS.Out:
@@ -654,6 +658,8 @@ namespace ScrapFighter
                         break;
                     }
                 }
+                // The head goes with it. In a flurry the body stays behind the hands, or the view would only shake.
+                head.Punch(s, f.Type, going ? shape : 1f, coming ? shape : 1f, rushing ? 0.35f : Mathf.Lerp(0.8f, 1.2f, (f.Load - 0.5f) / 1.1f));
                 if (f.Type == PunchType.Hook) hookness = shape;
                 else if (f.Type == PunchType.Upper) upness = shape;
                 f.Pos = target;
@@ -661,6 +667,7 @@ namespace ScrapFighter
             }
             else
             {
+                if (f.Cock > 0f) head.Cock(s, f.Type, f.Cock);
                 float k = 1f - Mathf.Exp(-dt * 18f);
                 f.Pos = Vector3.Lerp(f.Pos, target, k);
                 f.Rot = Quaternion.Slerp(f.Rot, rot, k);
@@ -848,16 +855,24 @@ namespace ScrapFighter
             return local;
         }
 
+        // How far the weight carries the view, in metres each way from the middle, and how far it and the coil turn it, in degrees.
+        const float WeightDrive = 0.2f, WeightAcross = 0.1f, WeightSink = 0.05f, WeightTip = 3f, CoilTurn = 4f;
+
         void PlaceCamera(float dt)
         {
             Vector3 f = Facing(), right = new Vector3(f.z, 0f, -f.x);
             float bob = Mathf.Sin(Time.time * 2.1f) * 0.012f + Mathf.Abs(Mathf.Sin(stepPhase)) * 0.025f;
-            Vector3 pos = stance + right * (Lean * 0.6f) + Vector3.up * (-DuckAmount * 0.5f + sway.Tall * 0.06f + bob) + f * (kickZ * 0.1f + body.Weight * 0.1f);
+            Vector3 pos = stance + right * (Lean * 0.6f) + Vector3.up * (-DuckAmount * 0.5f + sway.Tall * 0.06f + bob) + f * (kickZ * 0.1f);
+            // The weight takes the head with it: forward it's in over the lead foot, which is ahead and to the left, and a
+            // little lower; back it sits over the rear one. On top of that goes the punch itself.
+            float forward = body.Weight, sunk = Mathf.Abs(forward);
+            pos += f * (forward * WeightDrive) - right * (forward * WeightAcross) + Vector3.down * (sunk * WeightSink);
+            pos += right * head.At.x + Vector3.up * head.At.y + f * head.At.z;
             Vector3 look = (Opponent.I != null ? Flat(Opponent.I.transform.position) : Vector3.zero) + new Vector3(0f, 1.52f, 0f)
                            + right * (Lean * 0.27f) + Vector3.up * (-DuckAmount * 0.2f);
             // Losing the base tips the horizon the way the feet have turned, and it wavers.
             float tip = -Feet.Average * 5f + (1f - Balance) * Mathf.Sin(Time.time * 5f) * 1.2f;
-            Quaternion rot = Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0f, body.Coil * 3f, -Lean * 7f + tip);
+            Quaternion rot = Quaternion.LookRotation(look - pos, Vector3.up) * Quaternion.Euler(0f, body.Coil * CoilTurn, -Lean * 7f + tip + forward * WeightTip) * head.Turn;
 
             Vector3 downPos = stance + right * 0.25f + new Vector3(0f, 0.5f - stance.y, 0f) - f * 0.4f;
             Quaternion downRot = Quaternion.LookRotation(look + new Vector3(0f, 1.1f, 0f) - downPos, Vector3.up) * Quaternion.Euler(0f, 0f, 18f);
