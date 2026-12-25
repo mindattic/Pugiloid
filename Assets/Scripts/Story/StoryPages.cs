@@ -175,6 +175,12 @@ namespace ScrapFighter
 
         // ---------------------------------------------------------------- the season
 
+        /// <summary>
+        /// Tau Ceti is 11.9 light years off. Lit, the drive makes ten times the speed of light, but it's lit 20 hours in every
+        /// 168: 1.19 times light on average, so the crossing takes ten years. A dart never has to stop and cool.
+        /// </summary>
+        const float Crossing = 10f, FleetSpeed = 1.19f, DartSpeed = 10f;
+
         /// <summary>Years left at this point in the season: a matter is settled about every nineteen days.</summary>
         float Years => 6f - (12f + 19f * state.at) / 365f;
 
@@ -223,26 +229,27 @@ namespace ScrapFighter
             y += 33f;
         }
 
-        /// <summary>The way still to go, as a line from where the season began to Tau Ceti.</summary>
+        /// <summary>The whole crossing, as a line from the yards to Tau Ceti, and how far along it the fleet has got.</summary>
         void DrawVoyage(float x, float wide)
         {
             float left = state.Step == Step.Done ? 0f : Years;
-            float far = 0.15f * (left / 6f) * (left / 6f);        // braking evenly to a stop
+            float far = left * FleetSpeed;
             const float Y = 562f;
-            float from = x + 150f, to = x + wide - 130f, gone = 1f - far / 0.15f;
-            Ui.Text(new Rect(x, Y - 12f, 150f, 24f), "LONG PATIENCE", 14, Pal.Mid, TextAnchor.MiddleLeft);
+            float from = x + 150f, to = x + wide - 130f, gone = 1f - left / Crossing;
+            Ui.Text(new Rect(x, Y - 12f, 150f, 24f), "THE YARDS", 14, Pal.Mid, TextAnchor.MiddleLeft);
             Ui.Fill(new Rect(from, Y - 1f, to - from, 2f), Pal.Dark);
             Ui.Fill(new Rect(from, Y - 2f, (to - from) * gone, 4f), Pal.Bright);
             float ship = from + (to - from) * gone;
             Ui.Fill(new Rect(ship - 3f, Y - 10f, 6f, 20f), Pal.Bright);
-            float s = 3f + state.at * 0.5f;
+            float s = 4f + state.at * 0.2f;
             Ui.Fill(new Rect(to - s, Y - s, s * 2f, s * 2f), Pal.Bright);
             Ui.Fill(new Rect(to - s * 3f, Y - 1f, s * 6f, 2f), Pal.Bright);
             Ui.Fill(new Rect(to - 1f, Y - s * 3f, 2f, s * 6f), Pal.Bright);
             Ui.Text(new Rect(to + 24f, Y - 12f, 110f, 24f), "TAU CETI", 14, Pal.Bright, TextAnchor.MiddleLeft);
-            string say = state.Step == Step.Done ? "ARRIVED, WITH EVERYONE ABOARD" :
+            string say = state.Step == Step.Done ? "THE LONG PATIENCE: ALL TWELVE SHIPS IN, WITH EVERYONE ABOARD" :
+                "THE LONG PATIENCE          " +
                 left.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " YEARS TO GO          " +
-                far.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " LIGHT YEARS          A MESSAGE TAKES " + Mathf.RoundToInt(far * 365.25f) + " DAYS EACH WAY";
+                far.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " LIGHT YEARS          A DART TAKES " + Mathf.RoundToInt(far / DartSpeed * 365.25f) + " DAYS";
             Ui.Text(new Rect(x, 584f, wide, 24f), say, 16, Pal.Mid);
             if (state.Step == Step.Appeal) Ui.Text(new Rect(x, 612f, wide, 26f), "THE CLERK HAS ENTERED YOUR APPEAL.", 18, Pal.Bright);
         }

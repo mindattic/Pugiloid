@@ -86,8 +86,8 @@ namespace ScrapFighter
             return list;
         }
 
-        /// <summary>Tau Ceti, a little bigger every week.</summary>
-        float Star => 0.42f + 0.085f * (state != null ? state.at : 0);
+        /// <summary>Tau Ceti, a little bigger after every matter: a season brings it about a tenth nearer.</summary>
+        float Star => 0.62f + 0.028f * (state != null ? state.at : 0);
 
         /// <summary>From the title: carries straight on into the opening if there's no story yet.</summary>
         public void Open()

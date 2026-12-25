@@ -35,9 +35,9 @@ namespace ScrapFighter
         public static readonly Scene[] Opening =
         {
             At("opening", Place.Window, People(Who.Wren, Who.Bettany),
-                Where("THE LONG PATIENCE. SIX YEARS FROM TAU CETI."),
-                Nine(Who.Wren, "That one. Straight up from the bolt, then right a bit."),
-                Nine(Who.Wren, "When I was little you had to be shown it. Now you have to be shown the others."),
+                Where("THE LONG PATIENCE. TWELVE SHIPS. YEAR FOUR OF TEN."),
+                Nine(Who.Wren, "Quick, before they light the drive. That one. Straight up from the bolt, then right a bit."),
+                Nine(Who.Wren, "When we set off you had to be shown it. Now you have to be shown the others."),
                 Enter(Who.Bettany),
                 Say(Who.Bettany, "Is that water going somewhere, or have you just brought it out to see the sights?"),
                 Say(Who.Wren, "It's going to the workshop. I'm showing Nine the star."),
@@ -47,11 +47,11 @@ namespace ScrapFighter
 
             At("terms", Place.Gallery, People(Who.Wren, Who.Bettany, Who.Clerk, Who.Abara),
                 Where("THE COUNCIL GALLERY"),
-                Say(Who.Abara, "This left Harbour fifty-five days ago. Whatever they've thought of since, we don't know it yet."),
+                Say(Who.Abara, "This left Harbour two hundred and sixty-one days ago. Whatever they've thought of since, we don't know it yet."),
                 Say(Who.Clerk, "\"We have beds, air and food for four thousand in the first year. We ask the others to wait in orbit. It may be ten years.\""),
                 Say(Who.Wren, "How many is the others?"),
                 Say(Who.Clerk, "Seven thousand three hundred."),
-                Say(Who.Bettany, "And how long is the ship good for, once it's there?"),
+                Say(Who.Bettany, "And how long are the ships good for, once they're there?"),
                 Say(Who.Abara, "Six."),
                 Say(Who.Wren, "Ten's more than six."),
                 Say(Who.Abara, "Yes. We noticed that as well."),
@@ -64,7 +64,7 @@ namespace ScrapFighter
                 Where("ARC NINE. THE WORKSHOP."),
                 Say(Who.Ossian, "There you go. Left wrist, off a bread mixer in Arc Two. You did nineteen years of bread, didn't you? Yes, you did."),
                 Say(Who.Wren, "He does this."),
-                Nine(Who.Ossian, "There's nothing on ARC-9 the ship still wants. That's the rule. I've a list of where it all came from, if you like lists."),
+                Nine(Who.Ossian, "There's nothing on ARC-9 the fleet still wants. That's the rule. I've a list of where it all came from, if you like lists."),
                 Say(Who.Wren, "You'll be shown the list."),
                 Nine(Who.Ossian, "Eye, off the hull. It only sees red, but so does the Well. Ribs, off the reclaimer that failed. Hips, don't ask."),
                 Say(Who.Bettany, "Feet?"),
@@ -95,7 +95,7 @@ namespace ScrapFighter
             Say(Who.Sunniva, "I thought it was me. All that time you didn't come home. I thought I'd done something."),
             Say(Who.Bettany, "You'd have asked me how I lost. You always asked. I couldn't have lied to you, so I stayed at work."),
             Say(Who.Clerk, "I have read one thousand nine hundred and fifteen matters aloud, on the strength of that first one. I should like to sit down."),
-            Nine(Who.Sunniva, "It's yours, Nine. Break the seal and the whole ship has it by supper. Leave it, and it's the six of us."),
+            Nine(Who.Sunniva, "It's yours, Nine. Break the seal and all twelve ships have it by the next dark. Leave it, and it's the six of us."),
             Nine(Who.Bettany, "Don't look at me. I've had my turn."),
             new Beat { Kind = BeatKind.Choose, Who = Who.Sunniva, Text = "BREAK THE SEAL|LEAVE IT SHUT" }));
 
@@ -132,7 +132,7 @@ namespace ScrapFighter
         // ---------------------------------------------------------------- the end
 
         public static readonly Scene EndOpened = Ring("end-opened", null, People(Who.Sunniva, Who.Bettany, Who.Wren, Who.Clerk, Who.Abara),
-            Where("NINETY-ONE DAYS LATER. THE WELL."),
+            Where("FOURTEEN MONTHS LATER. THE WELL."),
             Sound(Sting.Signal),
             Say(Who.Clerk, "From Harbour. It is addressed to everyone, so I shall read it to everyone."),
             Say(Who.Harbour, "We heard all of it. The season, and the file."),
@@ -145,13 +145,13 @@ namespace ScrapFighter
             Say(Who.Bettany, "We asked them who. We never asked them how long."),
             Say(Who.Abara, "They want to know what we'll need."),
             Say(Who.Clerk, "They will need to know how many beds."),
-            Nine(Who.Abara, "Eleven thousand three hundred. I've been wanting to say that number out loud for months."),
+            Nine(Who.Abara, "Eleven thousand three hundred. I've been wanting to say that number out loud for over a year."),
             Say(Who.Clerk, "It is settled."),
             Sound(Sting.Settle));
 
         public static readonly Scene EndKept = Shut(Ring("end-kept", null, People(Who.Bettany, Who.Sunniva, Who.Wren, Who.Clerk),
             Lights(0.85f),
-            Where("NINETY-ONE DAYS LATER. THE WELL, AFTER HOURS."),
+            Where("FOURTEEN MONTHS LATER. THE WELL, AFTER HOURS."),
             Sound(Sting.Signal),
             Say(Who.Clerk, "From Harbour. The Council has it in the morning. I thought somebody else should see it first."),
             Say(Who.Bettany, "\"We had room for four thousand. We are building.\""),

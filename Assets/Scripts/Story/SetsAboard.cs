@@ -5,7 +5,7 @@ using R = ScrapFighter.Ring;
 
 namespace ScrapFighter
 {
-    /// <summary>The rest of the ship (RSB-T49): the workshop, the Council gallery, the hull window and the lander's hatch.</summary>
+    /// <summary>The rest of the fleet (RSB-T49): the workshop, the Council gallery, the hull window and the lander's hatch.</summary>
     public static partial class Sets
     {
         // ---------------------------------------------------------------- Arc Nine's workshop
@@ -194,6 +194,14 @@ namespace ScrapFighter
                 float x = ((float)rng.NextDouble() - 0.5f) * 44f, y = ((float)rng.NextDouble() - 0.4f) * 30f, big = i % 17 == 0 ? 0.075f : 0.045f;
                 Color32 k = i % 4 == 0 ? M.Glow : C(i % 3 == 0 ? 220 : 130, 0);
                 Face(sky, k, V(x - big, y - big, 31f), V(x + big, y - big, 31f), V(x + big, y + big, 31f), V(x - big, y + big, 31f), V(0f, 0f, -1f));
+            }
+            // Four more of the twelve, keeping their places in the ring: a hull, the drum that turns on it, a few lit ports.
+            foreach (Vector3 at in new[] { V(-7.4f, 0.6f, 30.6f), V(-6.2f, 3.6f, 30.6f), V(-3.4f, 6.1f, 30.6f), V(7.2f, 1.2f, 30.6f) })
+            {
+                Box(sky, C(64, 60), at.x, at.y, at.z, 1.9f, 0.16f, 0.1f);
+                Box(sky, C(92, 90), at.x - 0.15f, at.y, at.z - 0.05f, 0.7f, 0.46f, 0.1f);
+                Box(sky, C(120, 90), at.x + 0.95f, at.y, at.z - 0.05f, 0.12f, 0.34f, 0.1f);
+                for (int i = 0; i < 4; i++) Box(sky, M.Glow, at.x - 0.4f + i * 0.17f, at.y + 0.06f, at.z - 0.12f, 0.06f, 0.06f, 0.04f);
             }
             // Tau Ceti: a disc with long points, scaled by how far there is to go.
             SetPiece star = Add(s, PieceKind.Star, 0f, StarAt);

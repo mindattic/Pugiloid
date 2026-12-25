@@ -4,21 +4,26 @@ The one source for names, facts and events (RSB-T47). The Prose universe `scrapf
 
 ## The world
 
-**The ship is the *Long Patience*.** It left Earth 238 years ago for Tau Ceti at about a twentieth of the speed of
-light. It is six years from arriving and has turned to brake. 11,300 people live aboard. None of them has stood on a
-planet, and neither did their grandparents.
+**The *Long Patience* is a fleet of twelve ships**, on a ten-year crossing to Tau Ceti. They fly in a ring, and each
+carries a twelfth of the drive's field, so each is called an **arc**. The field needs all twelve: no ship can go on alone,
+and none can be left behind. The season is in the fourth year, with six to go. 11,300 people live aboard. Hardly any of
+them has ever stood on a planet.
 
-**The colony is Harbour.** A faster ship, built long after the *Long Patience* left, overtook it in the dark. Harbour has
-stood on Tau Ceti's fourth world for 58 years. The people aboard set out to be first. They will arrive as guests.
+**The yards.** The fleet took half a century to build, out past Saturn. The builders and their families lived in the hulls
+while they worked, docked together. Most of the people aboard were born there.
 
-**The Water Year** was 41 years ago. A reclaimer failed, the ship rationed water, and the arcs fought over it with
-tools and pipe. 212 people died in nineteen days. Everyone over fifty remembers where they were.
+**The colony is Harbour.** One advance ship left 26 years before the fleet, by the same drive and in the same ten years, to
+get the place ready. Harbour has stood on Tau Ceti's fourth world for 20 years. It was meant to have a bed for everyone by
+the time the fleet came. It won't.
+
+**The Water Year** was 41 years ago, in the yards, 37 years before the fleet left. A reclaimer failed, the hulls rationed
+water, and the arcs fought over it with tools and pipe. 212 people died in nineteen days. Everyone over fifty remembers where they were.
 
 **The Accord** ended it. No one aboard may settle a quarrel with their own hands. When talk fails, each side sends a
 machine, and the machines fight. The loser's side accepts the result, that day, in public. Nobody has been killed in a
 quarrel since. Children born under the Accord now have children of their own.
 
-**A scrap fighter** is one of those machines. The rule is *scrap only*: nothing the ship still needs may go into one. So each
+**A scrap fighter** is one of those machines. The rule is *scrap only*: nothing the fleet still needs may go into one. So each
 is made from what its people threw away, and everyone can read where it came from.
 
 **A Hand** is the person who drives one, from a cradle beside the ring, seeing through its eye. Hands speak for the
@@ -30,12 +35,33 @@ red. Hit it hard enough and the link starts to drop detail.
 
 **A settlement** is a bout. The matter in dispute is read aloud first, both claims, in plain words. Then the bell.
 
-**The arcs** are the ship's twelve ring sections. Each does a job and has a temper to go with it: Foundry, Farms,
-Reclaim, Hull, Clinic, Archive, Spin, Stores, Watch and so on. Arc Nine does the salvage. It's the poorest and is proud
-of the Well.
+**The arcs** are the twelve ships. Each does a job and has a temper to go with it: Foundry, Farms, Reclaim, Hull, Clinic,
+Archive, Spin, Stores, Watch and so on. Arc Nine does the salvage. It's the poorest and is proud of the Well. Arc Ten, the
+spin crew's, carries the landers. Every ship turns for its weight.
 
-Rules for writing it: no aliens, no magic, no faster-than-light travel, no killer AI. Radio to Harbour takes months
-each way at the start of the story and gets quicker as they close in. Scrap fighters do not think; the people driving them
+## The crossing
+
+Tau Ceti is 11.9 light years from the yards. There is one drive, and one rule about it.
+
+- **Lit**, it makes ten times the speed of light.
+- **It can only be lit 20 hours in every week of 168.** Then it has to cool. So on average the fleet makes
+  10 x 20 / 168 = 1.19 times the speed of light, and 11.9 light years take **ten years**. (Lit the whole way, it would take
+  one year and ten weeks.)
+- **The dark** is what people call the other 148 hours. Boats go between the ships only in the dark, and only then are there
+  any stars to see. Settlements are held in the dark, so anyone can come.
+- **Darts** carry the messages: couriers with nobody aboard, too small to need cooling, so they make ten times light all the way.
+
+| When | Years left | Light years left | A dart from Harbour takes |
+|---|---|---|---|
+| The season starts | 6.0 | 7.14 | 261 days |
+| The season ends | 5.45 | 6.5 | 237 days |
+| Harbour's answer comes | 4.3 | 5.1 | 187 days |
+
+The answer to the season comes **fourteen months** after it ends: 237 days for the fleet's dart to reach Harbour, and 186 for
+Harbour's to meet the fleet, which has come nearer by then.
+
+Rules for writing it: no aliens, no magic, no killer AI. One drive, and its rule is the 20 hours: nothing gets round it.
+Scrap fighters do not think; the people driving them
 do. Nobody is a villain. Everyone in the ring has a reason you could agree with. Nobody dies in the ring, ever.
 
 ## Your corner
@@ -44,14 +70,14 @@ do. Nobody is a villain. Everyone in the ring has a reason you could agree with.
 - **Bettany Roake**, 71, your trainer. Drove the first scrap fighter in the first settlement. Dry, exact, unsentimental about
   everything except feet: "Stand right and the rest is arithmetic." Has not entered the Well by the front door in years.
 - **Ossian Pell**, 34, your mechanic. Talks to parts. Keeps a list of where every piece of ARC-9 came from.
-- **Wren Adeyemi-Strand**, 12, carries your water bucket and means to be the first person off the ship. Asks the
+- **Wren Adeyemi-Strand**, 12, carries your water bucket and means to be the first person off the ships. Asks the
   questions adults have stopped asking.
 - **The Clerk, Ines Quillon**, 58, reads every matter and rings the bell. Scrupulously fair. Has read 1,906 settlements aloud.
 
 ## The season
 
 **What starts it.** Harbour sends its landing terms. It has beds, air and food for 4,000 in the first year. The other
-7,300 will wait in orbit, perhaps for ten years, on a ship built to last six more. The Council cannot agree who goes
+7,300 will wait in orbit, perhaps for ten years, on ships good for six once they're there. The Council cannot agree who goes
 first. So the arcs do what they have always done: they enter the Well. The winner of the season sets the landing order.
 
 | # | Scrap fighter | Hand | For | The matter before the Clerk |
@@ -61,8 +87,8 @@ first. So the arcs do what they have always done: they enter the Well. The winne
 | 3 | FURNACE | Anselm Dray, 45, tired | Foundry | Double shifts to finish the landers, after a man lost his hand |
 | 4 | KESTREL | Pilar Vantongeren, 27, vain, funny | Hull riggers | Who flies the landers: those trained for it or those chosen by lot |
 | 5 | STILETTO | Dr. Ifan Mostyn, 49, courteous | Clinic | Whether the sick go first or last. Mostyn says last, and has the numbers |
-| 6 | CADENCE | Teodora Lisk, 63, precise | Archive | The names of the 212: carried down to the planet, or left with the ship |
-| 7 | CYCLONE | Jory and Bram Escott, 31, twins who take turns | Spin crew | The spin must stop for landing; someone has to stay aboard to stop it |
+| 6 | CADENCE | Teodora Lisk, 63, precise | Archive | The names of the 212: carried down to the planet, or left with the ships |
+| 7 | CYCLONE | Jory and Bram Escott, 31, twins who take turns | Spin crew | Arc Ten's spin must stop for the landers to leave; someone has to stay aboard to stop it |
 | 8 | BULWARK | Halloran Vey, 57, immovable | Stores | Opening the reserves now, or keeping them for those left in orbit |
 | 9 | VESPER | Name withheld; Sunniva Roake, 40, Bettany's daughter | The Watch | A sealed file about the first settlement, and whether it's opened |
 | 10 | SOVEREIGN | Captain-Elect Corin Abara, 44, decent, cornered | The Council | The landing order itself |
@@ -82,7 +108,7 @@ Sunniva, who joined the Watch to find out why her mother stopped coming home, fo
 
 **The end (bout 10).** Abara is not hiding anything. The Council's order is fair on paper: skills first, then lots. It
 still leaves 7,300 people overhead. Winning lets Nine set the order, and Nine's answer is the one nobody claimed,
-because it costs everyone something: **no one lands until everyone can.** The ship brakes into orbit whole, the landers
+because it costs everyone something: **no one lands until everyone can.** The fleet goes into orbit whole, the landers
 work as ferries, and the reserves, the herd, the riggers and the spin crew, each settled along the way, turn out to be
 what makes it possible. Every bout you won was a piece of the answer.
 
