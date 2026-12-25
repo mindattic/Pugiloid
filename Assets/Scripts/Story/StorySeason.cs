@@ -1,4 +1,4 @@
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The ten settlements (RSB-T49), in the order of the roster. Each has the scenes that lead to it, ending with the

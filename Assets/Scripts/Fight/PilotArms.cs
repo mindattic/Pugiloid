@@ -1,7 +1,7 @@
 using MindAttic.Skeletons;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The pilot's body under the camera (RSB-T77): one skeleton from the hips up, in the camera's space. A punch turns the hips, the

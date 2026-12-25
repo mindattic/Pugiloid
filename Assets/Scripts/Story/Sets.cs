@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using M = ScrapFighter.MetalBuilder;
-using R = ScrapFighter.Ring;
+using M = ScrapJockey.MetalBuilder;
+using R = ScrapJockey.Ring;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>What a piece of a set does while a scene plays.</summary>
     public enum PieceKind { Still, Lamp, Crowd, Star, Door, Flame, Glare }

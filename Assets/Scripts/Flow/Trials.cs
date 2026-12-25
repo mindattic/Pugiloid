@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// -trial N with -fight NAME (RSB-T69): the bot boxes that fighter N times, off the record, as fast as the machine goes, and the log
@@ -45,11 +45,11 @@ namespace ScrapFighter
                 System.Reflection.FieldInfo f = path.Length == 2 && def == null ? null : (def != null ? typeof(RobotDef) : typeof(Opponent)).GetField(path[path.Length - 1], flags);
                 if (f == null || kv.Length != 2 || !float.TryParse(kv[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float v))
                 {
-                    Debug.LogError("[ScrapFighter] -tune doesn't know " + one);
+                    Debug.LogError("[ScrapJockey] -tune doesn't know " + one);
                     continue;
                 }
                 f.SetValue(def, f.FieldType == typeof(int) ? (object)Mathf.RoundToInt(v) : f.FieldType == typeof(bool) ? v > 0f : (object)v);
-                Debug.Log("[ScrapFighter] tuned " + one);
+                Debug.Log("[ScrapJockey] tuned " + one);
             }
         }
 
@@ -71,14 +71,14 @@ namespace ScrapFighter
             done++;
             if (w) won++;
             if (m.FirstDown > 0f) firstDowns.Add(m.FirstDown);
-            Debug.Log("[ScrapFighter] trial " + m.Def.Name + " " + done + "/" + Bouts + (w ? " won " : " lost ") + m.ResultTitle + " at " + S(m.FightSeconds) + "s, first down " + S(m.FirstDown) +
+            Debug.Log("[ScrapJockey] trial " + m.Def.Name + " " + done + "/" + Bouts + (w ? " won " : " lost ") + m.ResultTitle + " at " + S(m.FightSeconds) + "s, first down " + S(m.FirstDown) +
                       "s, downs " + m.OppKnockdowns + "-" + m.PlayerKnockdowns + ", landed " + pl.Landed + "/" + pl.Thrown + ", blocks " + pl.Blocks + ", evades " + pl.Evades + ", hit " + pl.TakenHits +
                       ", tricks " + Opponent.I.Tricks);
             if (done < Bouts) return true;
             firstDowns.Sort();
             float sum = 0f;
             foreach (float f in firstDowns) sum += f;
-            Debug.Log("[ScrapFighter] trials " + m.Def.Name + ": won " + won + " of " + done + ", first down in " + firstDowns.Count + ", mean " +
+            Debug.Log("[ScrapJockey] trials " + m.Def.Name + ": won " + won + " of " + done + ", first down in " + firstDowns.Count + ", mean " +
                       (firstDowns.Count > 0 ? S(sum / firstDowns.Count) + "s, median " + S(firstDowns[firstDowns.Count / 2]) + "s" : "none") + " (skill " + S(skill) + ", greed " + S(greed) + ")");
             Application.Quit();
             return false;

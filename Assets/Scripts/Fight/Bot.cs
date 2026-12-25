@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// A pilot that reads the opponent's telegraphs the way a person would (RSB-T2): it picks a defence for each wind-up

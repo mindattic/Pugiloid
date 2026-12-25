@@ -1,8 +1,0 @@
-node_modules/
-dist/
-artifacts/
-bin/
-obj/
-
-# The repo ignores the .csproj files Unity writes; the Studio's own is source.
-!*.csproj

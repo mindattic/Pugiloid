@@ -1,4 +1,4 @@
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The buttons that reach an opening. The openings themselves are in Rules, which knows nothing of keys (RSB-T42).</summary>
     public static class OpeningKeys

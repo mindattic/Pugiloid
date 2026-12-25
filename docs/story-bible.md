@@ -1,4 +1,4 @@
-# Scrap Fighter: the story bible
+# Scrap Jockey: the story bible
 
 The one source for names, facts and events (RSB-T47). The Prose universe `scrapfighter` and the game's story both follow it.
 

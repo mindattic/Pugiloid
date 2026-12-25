@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// One robot being changed (RSB-T74): what it is now, the steps that made it, and the file it lives in. The game's workshop

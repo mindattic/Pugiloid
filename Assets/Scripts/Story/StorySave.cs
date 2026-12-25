@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>Where a story has got to. Each is somewhere it can be left and picked up again.</summary>
     public enum Step { Opening, Before, Reading, After, Lost, Appeal, Season, Ending, Done, Spar }     // saved by number: Spar comes first, but goes last
@@ -27,7 +27,7 @@ namespace ScrapFighter
     /// </summary>
     public static class StorySave
     {
-        const string Key = "scrapfighter.story";
+        const string Key = "scrapjockey.story";
 
         /// <summary>Nothing is written this session: the bot is playing, or it's for pictures.</summary>
         public static bool ReadOnly;
@@ -43,7 +43,7 @@ namespace ScrapFighter
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[ScrapFighter] the story's save can't be read, so it starts again: " + e.Message);
+                Debug.LogWarning("[ScrapJockey] the story's save can't be read, so it starts again: " + e.Message);
                 return null;
             }
         }

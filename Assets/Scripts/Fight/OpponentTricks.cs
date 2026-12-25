@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// What makes an exchange more than copying a marker: the all-in gap beside the safe one (RSB-T67), and what the late fighters do

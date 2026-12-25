@@ -1,7 +1,7 @@
 using UnityEngine;
-using M = ScrapFighter.MetalBuilder;
+using M = ScrapJockey.MetalBuilder;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The pilot's own arms (RSB-T26). They fill the bottom of the view a hand's width from the camera, so they carry far

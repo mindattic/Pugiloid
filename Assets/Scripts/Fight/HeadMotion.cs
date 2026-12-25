@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// Where a punch carries the pilot's head (RSB-T66). Each of the six has its own road, the one a boxer's head takes when

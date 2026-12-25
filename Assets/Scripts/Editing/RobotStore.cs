@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>One file in the robots folder. Plan is null when Problem says why it can't be used.</summary>
     public sealed class RobotFile
@@ -23,11 +23,11 @@ namespace ScrapFighter
     public sealed class RobotStore
     {
         public const int MaxName = 24;
-        const string Schema = "scrapfighter.robot/1", Extension = ".json";
+        const string Schema = "scrapjockey.robot/1", OldSchema = "scrapfighter.robot/1", Extension = ".json";
         const long MaxBytes = 64 * 1024;
         const int MostFiles = 200;
 
-        public static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "ScrapFighter", "Robots");
+        public static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "ScrapJockey", "Robots");
 
         public readonly string Folder;
         readonly Action<string> log;
@@ -101,7 +101,7 @@ namespace ScrapFighter
                     using (var reader = new StreamReader(new MemoryStream(bytes, 0, n), Encoding.UTF8)) text = reader.ReadToEnd();
                 }
                 RobotPlan plan = PlanJson.Read(text);
-                if (plan.schema != Schema) { problem = "Not a robot this version knows"; return null; }
+                if (plan.schema != Schema && plan.schema != OldSchema) { problem = "Not a robot this version knows"; return null; }
                 string name = Tidy(plan.name);
                 plan = Designs.Clean(plan);
                 if (plan == null) { problem = "Its base fighter isn't in the game"; return null; }

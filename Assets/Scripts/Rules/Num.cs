@@ -1,6 +1,6 @@
 using System;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The few Unity maths functions the rules need, with Unity's own results (RSB-T42): nothing here may use UnityEngine.</summary>
     static class Num

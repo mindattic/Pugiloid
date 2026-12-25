@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>Where a robot the server is moving should be this frame.</summary>
     public struct NetView

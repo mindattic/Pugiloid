@@ -8,10 +8,10 @@ person's do. There is no prefab, avatar or imported character to set up; a skele
 Add it to the game's `Packages/manifest.json`. From a repo beside this one:
 
 ```json
-"com.mindattic.unity.skeleton": "file:../../ScrapFighter/Packages/com.mindattic.unity.skeleton"
+"com.mindattic.unity.skeleton": "file:../../ScrapJockey.Game/Packages/com.mindattic.unity.skeleton"
 ```
 
-or from GitHub: `"https://github.com/mindattic/ScrapFighter.git?path=/Packages/com.mindattic.unity.skeleton"`.
+or from GitHub: `"https://github.com/mindattic/ScrapJockey.Game.git?path=/Packages/com.mindattic.unity.skeleton"`.
 
 ## A person
 

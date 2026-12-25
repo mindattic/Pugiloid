@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The two robots of a room on their stands, turning (RSB-T61). It has a camera of its own, well away from the ring,

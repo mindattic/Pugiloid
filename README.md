@@ -1,7 +1,7 @@
-# Scrap Fighter
+# Scrap Jockey
 
 <!-- mindattic:showcase -->
-[![Scrap Fighter tour](https://mindattic.com/projects/scrapfighter/shots/scrapfighter-shot-00.jpg)](https://mindattic.com/projects/scrapfighter/)
+[![Scrap Jockey tour](https://mindattic.com/projects/scrapfighter/shots/scrapfighter-shot-00.jpg)](https://mindattic.com/projects/scrapfighter/)
 <!-- /mindattic:showcase -->
 
 An original first-person robot-boxing game made in Unity 7. The red-on-black look is a nod to the Virtual Boy; everything else is its own. You pilot a boxing machine by remote,
@@ -265,7 +265,7 @@ stays off your win-loss record.
 
 ## The story
 
-**STORY** is first on the title. Scrap Fighter's story is one season aboard the *Long Patience*, a fleet of twelve ships in the fourth year of a ten-year
+**STORY** is first on the title. Scrap Jockey's story is one season aboard the *Long Patience*, a fleet of twelve ships in the fourth year of a ten-year
 crossing to Tau Ceti. Its drive makes ten times the speed of light, but can only be lit 20 hours a week, so 11.9 light years take ten years. Quarrels are
 settled by scrap fighters in a drained water tank called the Well. You are the new Hand of Arc Nine, the salvage ship. People call you Nine.
 
@@ -360,9 +360,9 @@ then change what you like. Every fighter's parts are there from the start: only 
 They're saved as you change them, one file each, in the folder Robot Studio uses, so robots made in either show up in both.
 A shared file goes in the same folder; one that's damaged is listed but can't be fought.
 
-**Robot Studio** (`Studio/run.bat`) does the same job in a window of its own, with the robot in 3D to turn, explode and take apart. Its
-**Fighting** tab has the moves, special, quirk and temper. Point at a part or a choice to see what it would do to the stats and the
-difficulty before you fit it. Studio saves when you tell it to; the workshop saves as you go.
+**Robot Studio** is the design tool, in a repo of its own that sits beside this one, [ScrapJockey.Studio](https://github.com/mindattic/ScrapJockey.Studio)
+(`..\ScrapJockey.Studio\run.bat`). It shows the robot in 3D to turn, explode and take apart, and its **Fighting** tab has the moves, special, quirk and temper.
+Point at a part or a choice to see what it would do before you fit it. Studio saves when you tell it to; the workshop saves as you go.
 
 Both run on the same code, `Assets/Scripts/Editing`: `EditSession` makes, undoes and saves every change, and the slots, stats, difficulty,
 names and files are all decided beside it. Studio compiles those files where they are, and its build stops if one is left out or copied.
@@ -374,29 +374,29 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 
 ## Build and run
 
-- `.\build.ps1` builds the Windows player to `Build\Windows\ScrapFighter.exe` with Unity 7
+- `.\build.ps1` builds the Windows player to `Build\Windows\ScrapJockey.Game.exe` with Unity 7
   (`7000.0.0b1`) in batch mode. `.\build.ps1 -Target Setup` only sets the project up.
 - `run.bat` / `run.ps1` is the standard menu: 1) Release deploys the build to
-  `R:\Apps\ScrapFighter`, 2) Run starts the deployed copy.
-- `ScrapFighter.exe -autoplay` lets the built-in pilot bot fight the circuit. Its bouts win no parts and stay off the record.
-- `ScrapFighter.exe -robot <file.json>` fights a robot saved in the workshop or Robot Studio: one bout, off the record.
-- `ScrapFighter.exe -fight <name>` is one bout against that fighter (`-fight vesper`), off the record. Add `-autoplay` to watch the bot.
-- `ScrapFighter.exe -trial 20 -fight vesper -batchmode -nographics` has the bot box that fighter 20 times, faster than real time and off the record, and logs
+  `R:\Apps\ScrapJockey.Game`, 2) Run starts the deployed copy.
+- `ScrapJockey.Game.exe -autoplay` lets the built-in pilot bot fight the circuit. Its bouts win no parts and stay off the record.
+- `ScrapJockey.Game.exe -robot <file.json>` fights a robot saved in the workshop or Robot Studio: one bout, off the record.
+- `ScrapJockey.Game.exe -fight <name>` is one bout against that fighter (`-fight vesper`), off the record. Add `-autoplay` to watch the bot.
+- `ScrapJockey.Game.exe -trial 20 -fight vesper -batchmode -nographics` has the bot box that fighter 20 times, faster than real time and off the record, and logs
   each bout and the average. `-skill 0.7` and `-greed 0.5` (how often it goes all in) set the bot.
-- `ScrapFighter.exe -defend` opens on the first title defence, whoever you've beaten. Add `-press` or `-autoplay` and nothing is saved.
-- `ScrapFighter.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
-- `ScrapFighter.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
+- `ScrapJockey.Game.exe -defend` opens on the first title defence, whoever you've beaten. Add `-press` or `-autoplay` and nothing is saved.
+- `ScrapJockey.Game.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
+- `ScrapJockey.Game.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
   random ones to look at if you have none. Nothing done in that session is saved.
-- `ScrapFighter.exe -story <n>` starts the story at settlement n (0 the practice and the opening, 11 the ending). `-scene <name>` plays one scene, such as
+- `ScrapJockey.Game.exe -story <n>` starts the story at settlement n (0 the practice and the opening, 11 the ending). `-scene <name>` plays one scene, such as
   `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the season page and
   `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
   `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that and leaves the file shut. None of these save anything.
-- `ScrapFighter.exe -press "2:down 2.5:enter 6:w"` taps those keys at those seconds, for checking a screen with nobody at the keyboard, even behind other windows. It saves nothing, unless `-save-opponents` lets the workshop write its opponents' files.
-- `.\tools\boxer-sheets.ps1` runs `ScrapFighter.exe -gallery <dir>`, which pictures every boxer in its guards
+- `ScrapJockey.Game.exe -press "2:down 2.5:enter 6:w"` taps those keys at those seconds, for checking a screen with nobody at the keyboard, even behind other windows. It saves nothing, unless `-save-opponents` lets the workshop write its opponents' files.
+- `.\tools\boxer-sheets.ps1` runs `ScrapJockey.Game.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
   its special, rocked, celebrating and knocked down, and lays each one out as a captioned sheet in `Assets\Boxers`,
   with a line-up of all ten in `0-lineup.png`.
-- `ScrapFighter.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
+- `ScrapJockey.Game.exe -shots <dir>` runs the self-test. The bot plays bouts against Rivet,
   Bulwark and Sovereign and saves 18 screenshots to `<dir>`. Then the game quits. Each shot logs
   its mean red level, so a build that renders a black window fails visibly.
 

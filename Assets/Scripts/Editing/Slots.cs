@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The places a part can go, and whose parts there are for them. The game's workshop and Robot Studio both list, fit and

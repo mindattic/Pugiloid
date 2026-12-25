@@ -1,4 +1,4 @@
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>What a fighter is doing about it at the moment a punch arrives.</summary>
     public struct Posture

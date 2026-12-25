@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// Names, passwords and room numbers (RSB-T60): typed, or picked off a grid of letters with the pad. Everything is in

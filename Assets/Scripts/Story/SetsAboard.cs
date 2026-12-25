@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
-using M = ScrapFighter.MetalBuilder;
-using R = ScrapFighter.Ring;
+using M = ScrapJockey.MetalBuilder;
+using R = ScrapJockey.Ring;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The rest of the fleet (RSB-T49): the workshop, the Council gallery, the hull window and the lander's hatch.</summary>
     public static partial class Sets

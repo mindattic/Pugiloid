@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The pilot's own robot and the parts won for it (RSB-T34). It starts as ARC-9, built of RIVET's parts, which are always
@@ -13,12 +13,12 @@ namespace ScrapFighter
     {
         public const string Stock = "RIVET", StockName = "ARC-9";
         public const int FirstWin = 3, Rematch = 1, NameLength = 12;
-        const string Key = "scrapfighter.garage";
+        const string Key = "scrapjockey.garage";
 
         [Serializable]
         sealed class Kept
         {
-            public string schema = "scrapfighter.garage/1";
+            public string schema = "scrapjockey.garage/1";
             public RobotPlan robot;
             public List<string> owned = new List<string>();     // "Fist/FURNACE"
             public List<string> beaten = new List<string>();    // whose first-win parts have been handed over
@@ -69,7 +69,7 @@ namespace ScrapFighter
             }
             catch (Exception e)
             {
-                Debug.LogError("[ScrapFighter] can't read the workshop's save: " + e.Message);
+                Debug.LogError("[ScrapJockey] can't read the workshop's save: " + e.Message);
                 kept = Fresh();
             }
             Tidy();

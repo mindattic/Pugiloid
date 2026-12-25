@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ScrapJockey.Server.Bots</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\ScrapJockey.Server\ScrapJockey.Server.csproj" />
+    <!-- The bots play through the game's own client. -->
+    <Compile Include="..\..\Assets\Scripts\Net\NetClient.cs" Link="Net\NetClient.cs" />
+    <Using Include="ScrapJockey" />
+    <Using Include="ScrapJockey.Server" />
+  </ItemGroup>
+
+</Project>

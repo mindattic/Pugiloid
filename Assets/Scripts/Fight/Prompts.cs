@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// How much the game says about a gap (RSB-T68). The first three fighters come with the key to press, the next four with the
@@ -9,7 +9,7 @@ namespace ScrapFighter
     /// </summary>
     public static class Prompts
     {
-        const string Key = "scrapfighter.prompts";
+        const string Key = "scrapjockey.prompts";
         const int MarksFrom = 3, PoseFrom = 7;
         static bool? always;
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The readouts for somebody watching an online bout (RSB-T57): both robots the same, and nobody's own gauges.</summary>
     public sealed partial class Hud

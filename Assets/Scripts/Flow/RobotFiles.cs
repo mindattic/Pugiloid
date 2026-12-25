@@ -1,11 +1,11 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The game's own hold on the folder of designed opponents, which Robot Studio shares. RobotStore has the rules.</summary>
     public static class RobotFiles
     {
-        public static readonly RobotStore Store = new RobotStore(RobotStore.DefaultFolder, line => Debug.LogError("[ScrapFighter] " + line));
+        public static readonly RobotStore Store = new RobotStore(RobotStore.DefaultFolder, line => Debug.LogError("[ScrapJockey] " + line));
 
         public static System.Collections.Generic.List<RobotFile> All => Store.All;
         /// <summary>Nothing is written or deleted this session; changes last until the game closes.</summary>

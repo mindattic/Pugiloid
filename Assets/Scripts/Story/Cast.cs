@@ -1,9 +1,9 @@
 using System;
 using UnityEngine;
-using M = ScrapFighter.MetalBuilder;
-using R = ScrapFighter.Ring;
+using M = ScrapJockey.MetalBuilder;
+using R = ScrapJockey.Ring;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// One person's shapes (RSB-T49), facing -Z with their feet at the origin. The head, the jaw, the eyes and each arm

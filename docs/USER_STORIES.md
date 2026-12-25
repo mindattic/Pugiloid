@@ -87,9 +87,21 @@ _Nothing recorded yet._
 | RSB-T64 | 2026-12-23 | chore | closed | Archive the superseded Pugiloid checkout and the 2026-12-18 Retro.ServoBout build, so Scrap Fighter is the only copy left | moved to D:\Projects\MindAttic.archive, no commit |
 | RSB-T65 | 2026-12-24 | chore | closed | Play ScrapFighter with Auto.GamePlay and work out what would make it better and more fun | RSB-T67..T72 |
 | RSB-T66 | 2026-12-24 | feature | closed | The pilot's view shifts its weight further and tilts, turns and dips the way a boxer's head does for the punch being thrown | 42a06bb |
-| RSB-T67 | 2026-12-24 | feature | open | Each opening offers a safe punch and a greedy one, so a combination is a decision and not a prompt to copy (playtest RSB-T65) | — |
-| RSB-T68 | 2026-12-24 | feature | open | The key beside a gap fades out as the player learns it, and reading a gap unprompted hits harder (playtest RSB-T65) | — |
-| RSB-T69 | 2026-12-24 | feature | open | Later fighters interrupt long chains and punish followed prompts, so the ladder gets harder (playtest RSB-T65) | — |
-| RSB-T70 | 2026-12-24 | feature | open | The story puts the player's fists up in the first 30 seconds, then tells the opening scenes (playtest RSB-T65) | — |
-| RSB-T71 | 2026-12-24 | feature | open | The result screen says what beat you and the one thing to try, with rematch first (playtest RSB-T65) | — |
-| RSB-T72 | 2026-12-24 | feature | open | After the belt there is a reason to keep fighting: defences against tougher versions with mixed specials and quirks (playtest RSB-T65) | — |
+| RSB-T67 | 2026-12-24 | feature | closed | Each opening offers a safe punch and a greedy one, so a combination is a decision and not a prompt to copy (playtest RSB-T65) | f651430 |
+| RSB-T68 | 2026-12-24 | feature | closed | The key beside a gap fades out as the player learns it, and reading a gap unprompted hits harder (playtest RSB-T65) | 4fc55b4 |
+| RSB-T69 | 2026-12-24 | feature | closed | Later fighters interrupt long chains and punish followed prompts, so the ladder gets harder (playtest RSB-T65) | ca6da4a |
+| RSB-T70 | 2026-12-24 | feature | closed | The story puts the player's fists up in the first 30 seconds, then tells the opening scenes (playtest RSB-T65) | 83b1aed |
+| RSB-T71 | 2026-12-24 | feature | closed | The result screen says what beat you and the one thing to try, with rematch first (playtest RSB-T65) | 62c9524 |
+| RSB-T72 | 2026-12-24 | feature | closed | After the belt there is a reason to keep fighting: defences against tougher versions with mixed specials and quirks (playtest RSB-T65) | d4479b4 |
+| RSB-T73 | 2026-12-24 | feature | closed | The story is a fleet of ships on a ten-year crossing to Tau Ceti | 56cf694 |
+| RSB-T74 | 2026-12-24 | feature | closed | The in-game editor and ScrapFighter.Studio run on one shared backend | 6a08c5a |
+| RSB-T75 | 2026-12-24 | chore | closed | Playtest and tune through the night of 2026-12-24 | c01cc02 |
+| RSB-T76 | 2026-12-24 | fix | closed | The player's fists hang like dog paws; hold them up, clenched and angled in a boxing guard | 970840c |
+| RSB-T77 | 2026-12-24 | feature | closed | The player's arms are one connected rig: hips, shoulders, elbow, wrist and fist, with fixed bone lengths, driving every punch | 970840c |
+| RSB-T78 | 2026-12-24 | feature | closed | A reusable skeleton package for any Unity game: wire bones and joints together, with a physically limited human body, IK and ragdoll | 593c754 |
+| RSB-T79 | 2026-12-25 | chore | open | Owner: rename ScrapFighter to ScrapFighter.Game, to go along with ScrapFighter.Studio: folder, GitHub repo, tickets, release folder, links, memory and session folders | — |
+| RSB-T80 | 2026-12-25 | feature | open | Owner: the game is ScrapJockey.Game beside ScrapJockey.Studio: 1 vs 1 duels fought by hired Scrap Jockeys, in a generation fleet halfway to Tau Ceti | — |
+| RSB-T81 | 2026-12-25 | chore | open | Rename ScrapFighter to ScrapJockey.Game everywhere: code, exe, saves, server, folder, GitHub repo, tickets, release folder, links (replaces RSB-T79's ScrapFighter.Game) | — |
+| RSB-T82 | 2026-12-25 | chore | open | Robot Studio moves to the sibling ScrapJockey.Studio and compiles the shared editor from ScrapJockey.Game | — |
+| RSB-T83 | 2026-12-25 | feature | open | The story is rewritten: a sublight generation fleet at turnover, halfway to Tau Ceti; hired Scrap Jockeys settle quibbles and worse one against one; nobody shares a fighter; the ten-year crossing is reverted | — |
+| RSB-T84 | 2026-12-25 | feature | open | The in-game workshop modifies, repairs and assigns roles to the jockey's robot, on the backend it shares with the Studio; the Studio is for designing robots | — |

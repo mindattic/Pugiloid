@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// Every screen's 2D layer (RSB-T2), in the same four reds as the ring: the title and its menu, the circuit ladder,
@@ -117,8 +117,8 @@ namespace ScrapFighter
             float W = Ui.Width;
             Ui.Fill(new Rect(0, 0, W, Ui.Height), new Color(0, 0, 0, 0.35f));
             Ui.Band(92f, 200f, 0.8f);
-            Ui.Text(new Rect(0, 104f + 5f, W, 120f), "SCRAP FIGHTER", 112, Pal.Dark);
-            Ui.Text(new Rect(0, 104f, W, 120f), "SCRAP FIGHTER", 112, Pal.Bright);
+            Ui.Text(new Rect(0, 104f + 5f, W, 120f), "SCRAP JOCKEY", 112, Pal.Dark);
+            Ui.Text(new Rect(0, 104f, W, 120f), "SCRAP JOCKEY", 112, Pal.Bright);
             Ui.Text(new Rect(0, 222f, W, 40f), "BUILT FROM SCRAP.  NOBODY BLEEDS.", 28, Pal.Mid);
             int n = g.MenuItems.Length;      // room for one more line than there is now
             Ui.Fill(new Rect(W * 0.5f - 300f, 292f, 600f, Ui.Height - 292f), new Color(0, 0, 0, 0.72f));   // or the robot behind shines through the words

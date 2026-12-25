@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>What a robot's parts add up to (RSB-T34). 1 is an all-RIVET robot; every number is better when it's higher.</summary>
     public struct RobotStats

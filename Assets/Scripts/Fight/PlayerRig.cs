@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The pilot's side of the ring (RSB-T2, RSB-T10). The camera is the robot's head; in front of it are its two

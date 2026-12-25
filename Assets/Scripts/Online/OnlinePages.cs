@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The online pages (RSB-T60, RSB-T61): what can be picked on each, and how they look.</summary>
     public sealed partial class OnlineMode

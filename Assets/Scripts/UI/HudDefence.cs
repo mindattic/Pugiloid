@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The page between title defences (RSB-T72): who's next, what they bring, and how long the run is.</summary>
     public sealed partial class Hud

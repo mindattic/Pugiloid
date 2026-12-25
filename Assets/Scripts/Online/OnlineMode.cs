@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// VS over the internet (RSB-T44): the line to the room server, the lobby, a room and its robots, and the bout. Game ticks it
@@ -49,7 +49,7 @@ namespace ScrapFighter
             public string Title => Name != "" ? Name : Owner + "'S ROOM";
         }
 
-        const string NameKey = "scrapfighter.online.name";
+        const string NameKey = "scrapjockey.online.name";
 
         NetClient net;
         Page page;

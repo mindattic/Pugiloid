@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>What people are called over their words, and how the words are broken to fit (RSB-T49).</summary>
     public static partial class StoryScript

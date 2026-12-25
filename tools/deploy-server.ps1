@@ -11,9 +11,9 @@ function Invoke-Native([scriptblock]$Command, [string]$Failed) {
 }
 
 # A new folder every time, so nothing is ever deleted here.
-$work = Join-Path ([IO.Path]::GetTempPath()) ('scrapfighter-deploy-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$work = Join-Path ([IO.Path]::GetTempPath()) ('scrapjockey-deploy-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path "$work\app" | Out-Null
-Invoke-Native { dotnet publish "$root\Server\ScrapFighter.Server\ScrapFighter.Server.csproj" -c Release -r linux-x64 -o "$work\app" -v q --nologo } 'Build failed'
+Invoke-Native { dotnet publish "$root\Server\ScrapJockey.Server\ScrapJockey.Server.csproj" -c Release -r linux-x64 -o "$work\app" -v q --nologo } 'Build failed'
 Invoke-Native { & "$env:SystemRoot\System32\tar.exe" -czf "$work\scrapfighter.tgz" -C "$work\app" . } 'Packing failed'
 Copy-Item -LiteralPath "$PSScriptRoot\hosting\install.sh" -Destination $work
 Write-Host ('Built: {0:0.0} MB to send' -f ((Get-Item "$work\scrapfighter.tgz").Length / 1MB))

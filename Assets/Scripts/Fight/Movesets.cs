@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     // How each fighter fights (RSB-T37): plain data and plain rules, with nothing of Unity's in them, so a server can run
     // them too. Opponent acts them out. Sides are the screen's: 0 = left, 1 = right.

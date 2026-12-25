@@ -1,6 +1,6 @@
 using System;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>What a robot comes to: its parts' stats, how hard it is to fight and who on the ladder that's like. Both editors show these numbers (RSB-T74).</summary>
     public sealed class Readout

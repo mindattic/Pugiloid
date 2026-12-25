@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     public enum Sfx { Whoosh, Hit, HeavyHit, Block, Armor, Chirp, Bell, Count, Clink, Crash, Rush, Dodge, Ready, Select, Fanfare, Lose, Hurt, Cheer, Back, Danger, Advance }
 
@@ -15,7 +15,7 @@ namespace ScrapFighter
         public static AudioHub I { get; private set; }
         const int Rate = 22050;
         const float TwoPi = Mathf.PI * 2f;
-        const string MuteKey = "scrapfighter.mute";
+        const string MuteKey = "scrapjockey.mute";
 
         readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
         readonly Dictionary<int, AudioClip> music = new Dictionary<int, AudioClip>();

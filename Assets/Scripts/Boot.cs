@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// Builds the whole game at start-up (RSB-T2): the scene is empty, so there's no hand-made scene or prefab state to
@@ -16,7 +16,7 @@ namespace ScrapFighter
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
-            var root = new GameObject("ScrapFighter");
+            var root = new GameObject("ScrapJockey");
             if (PressKeys.On) root.AddComponent<PressKeys>();
             root.AddComponent<GameInput>();
             root.AddComponent<AudioHub>();

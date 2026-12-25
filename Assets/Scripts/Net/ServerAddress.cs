@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// Where the room server is (RSB-T60): -server URL, or else the first line of server.txt beside the game, which the build
@@ -29,7 +29,7 @@ namespace ScrapFighter
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                Debug.LogError("[ScrapFighter] server.txt can't be read: " + e.Message);
+                Debug.LogError("[ScrapJockey] server.txt can't be read: " + e.Message);
             }
             return "";
         }

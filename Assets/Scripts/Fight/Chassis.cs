@@ -1,7 +1,7 @@
 using UnityEngine;
-using M = ScrapFighter.MetalBuilder;
+using M = ScrapJockey.MetalBuilder;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     public enum Head { Contender, Furnace, Blade, Racer, Siege, Crown, Horned, Raptor, Fork, Cowl }
 

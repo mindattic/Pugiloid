@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>What the story draws over its pictures (RSB-T49): words, names, prompts, the log, the season and the menus.</summary>
     public sealed partial class StoryMode
@@ -146,7 +146,7 @@ namespace ScrapFighter
         void DrawCredits()
         {
             float W = Ui.Width;
-            Ui.Text(new Rect(0f, 200f, W, 110f), "SCRAP FIGHTER", 92, Pal.Bright);
+            Ui.Text(new Rect(0f, 200f, W, 110f), "SCRAP JOCKEY", 92, Pal.Bright);
             Ui.Text(new Rect(0f, 318f, W, 40f), "IT IS SETTLED.", 28, Pal.Mid);
             if (still > 2.5f) Ui.Text(new Rect(0f, 640f, W, 30f), "ENTER  TITLE", 20, Waiting);
         }

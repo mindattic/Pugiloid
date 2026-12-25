@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The ways an opponent can be told to fight. The last four are its temper, in Designs' order.</summary>
     public enum Trait { None, Moves, Special, Quirk, Toughness, Speed, Aggression, SpecialRate }

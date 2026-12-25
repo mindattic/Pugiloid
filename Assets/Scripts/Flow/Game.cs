@@ -4,7 +4,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The director (RSB-T2): title (with a demo bout running behind it), controls, the circuit ladder, bouts, the
@@ -35,7 +35,7 @@ namespace ScrapFighter
         public bool Autoplays => autoplayFlag;
         public bool SelfTest => shotsDir != null;
 
-        const string WinsKey = "scrapfighter.wins", LossesKey = "scrapfighter.losses", ScanKey = "scrapfighter.scanlines";
+        const string WinsKey = "scrapjockey.wins", LossesKey = "scrapjockey.losses", ScanKey = "scrapjockey.scanlines";
         public static string BestKey(int i) => Career.BestKey(i);
 
         string shotsDir, galleryDir;
@@ -76,7 +76,7 @@ namespace ScrapFighter
                 if (args[i] == "-fight" && i + 1 < args.Length)
                 {
                     exhibition = Workshop.Fighter(args[i + 1]);
-                    if (exhibition == null) Debug.LogError("[ScrapFighter] no fighter called " + args[i + 1] + ". There are " + string.Join(", ", Array.ConvertAll(Roster.All, d => d.Name)));
+                    if (exhibition == null) Debug.LogError("[ScrapJockey] no fighter called " + args[i + 1] + ". There are " + string.Join(", ", Array.ConvertAll(Roster.All, d => d.Name)));
                 }
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
@@ -328,7 +328,7 @@ namespace ScrapFighter
         static RobotDef LoadRobot(string path)
         {
             RobotPlan plan = RobotFiles.Load(path, out string problem);
-            if (plan == null) Debug.LogError("[ScrapFighter] can't use the robot " + path + ": " + problem);
+            if (plan == null) Debug.LogError("[ScrapJockey] can't use the robot " + path + ": " + problem);
             return Designs.Make(plan);
         }
 
@@ -431,7 +431,7 @@ namespace ScrapFighter
             ModeTime += Time.unscaledDeltaTime;
             // A filmed run says where it hitched.
             if (tour && Time.unscaledDeltaTime > 0.25f)
-                Debug.Log("[ScrapFighter] slow frame " + Time.unscaledDeltaTime.ToString("0.00") + "s at " + Time.realtimeSinceStartup.ToString("0.0") + "s, " + State);
+                Debug.Log("[ScrapJockey] slow frame " + Time.unscaledDeltaTime.ToString("0.00") + "s at " + Time.realtimeSinceStartup.ToString("0.0") + "s, " + State);
             if (tour && !SelfTest && galleryDir == null) { TourUpdate(); return; }
             GameInput gi = GameInput.I;
             if (gi == null) return;
@@ -524,7 +524,7 @@ namespace ScrapFighter
             if ((kb != null && kb.escapeKey.wasPressedThisFrame) ||
                 (pad != null && (pad.startButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame)))
             {
-                Debug.Log("[ScrapFighter] tour stopped by a key press");
+                Debug.Log("[ScrapJockey] tour stopped by a key press");
                 Application.Quit();
                 return;
             }
@@ -628,7 +628,7 @@ namespace ScrapFighter
             double mean = sum / (px.Length / 7.0);
             Directory.CreateDirectory(shotsDir);
             File.WriteAllBytes(Path.Combine(shotsDir, name + ".png"), tex.EncodeToPNG());
-            Debug.Log("[ScrapFighter] shot " + name + " " + tex.width + "x" + tex.height + " mean red " + mean.ToString("0.0") +
+            Debug.Log("[ScrapJockey] shot " + name + " " + tex.width + "x" + tex.height + " mean red " + mean.ToString("0.0") +
                       " mode=" + State + " phase=" + Match.I.Phase + " opp=" + Opponent.I.State + " oppHp=" + Opponent.I.Hp.ToString("0") +
                       " hp=" + PlayerRig.I.Hp.ToString("0") + (mean < 2.0 ? "  SCREEN IS BLACK" : "  ok"));
             Destroy(tex);
@@ -724,7 +724,7 @@ namespace ScrapFighter
             yield return new WaitForSecondsRealtime(0.8f);
             yield return Shot("18-gym");
 
-            Debug.Log("[ScrapFighter] self-test done");
+            Debug.Log("[ScrapJockey] self-test done");
             Application.Quit();
         }
 
@@ -835,11 +835,11 @@ namespace ScrapFighter
                 File.WriteAllText(Path.Combine(dir, "info.txt"),
                     def.Name + "\n" + def.Tagline + "\n" + op.Moves.Special.Name +
                     "\n" + string.Join(", ", moves).ToUpperInvariant() + "\n" + def.Tip + "\n");
-                Debug.Log("[ScrapFighter] gallery " + def.Name + ": " + n + " pictures");
+                Debug.Log("[ScrapJockey] gallery " + def.Name + ": " + n + " pictures");
                 op.Hide();
             }
 
-            Debug.Log("[ScrapFighter] gallery done");
+            Debug.Log("[ScrapJockey] gallery done");
             Application.Quit();
         }
     }

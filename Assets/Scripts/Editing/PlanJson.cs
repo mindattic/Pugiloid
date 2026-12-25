@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// A RobotPlan as text and back (RSB-T74). The game has Unity's JsonUtility and the Studio .NET's own, which space a file

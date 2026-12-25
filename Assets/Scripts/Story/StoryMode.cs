@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// Plays the story (RSB-T49): which scene comes next, the words as they're said, the log, the season page and the choice.
@@ -118,7 +118,7 @@ namespace ScrapFighter
             if (name == "corner") s = CornerScene(1);
             if (s == null)
             {
-                Debug.LogError("[ScrapFighter] no scene called " + name + ". There are " + string.Join(", ", Names()) + ", season and corner");
+                Debug.LogError("[ScrapJockey] no scene called " + name + ". There are " + string.Join(", ", Names()) + ", season and corner");
                 Season();
                 return;
             }

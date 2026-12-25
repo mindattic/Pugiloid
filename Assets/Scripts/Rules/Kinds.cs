@@ -1,4 +1,4 @@
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>Where a part rides. 0 = the screen-left side of the robot, 1 = screen-right.</summary>
     public enum Anchor

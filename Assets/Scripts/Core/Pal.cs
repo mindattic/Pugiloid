@@ -1,10 +1,10 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The four-shade palette (RSB-T2): void black and three reds. The arena's meshes carry a shade index in their vertex
-    /// colour and the ScrapFighter/Shade shader snaps to these levels; the HUD draws with the same four colours. The robots' armour is lit in finer steps of the same red.
+    /// colour and the ScrapJockey/Shade shader snaps to these levels; the HUD draws with the same four colours. The robots' armour is lit in finer steps of the same red.
     /// </summary>
     public static class Pal
     {
@@ -37,7 +37,7 @@ namespace ScrapFighter
                 metal = Resources.Load<Material>("Materials/servo-metal-00");
                 if (metal == null)
                 {
-                    Shader s = Shader.Find("ScrapFighter/Metal");
+                    Shader s = Shader.Find("ScrapJockey/Metal");
                     metal = new Material(s != null ? s : Shader.Find("Universal Render Pipeline/Unlit"));
                 }
                 return metal;
@@ -52,7 +52,7 @@ namespace ScrapFighter
                 shared = Resources.Load<Material>("Materials/servo-shade-00");
                 if (shared == null)
                 {
-                    Shader s = Shader.Find("ScrapFighter/Shade");
+                    Shader s = Shader.Find("ScrapJockey/Shade");
                     shared = s != null ? new Material(s) : new Material(Shader.Find("Universal Render Pipeline/Unlit"));
                 }
                 return shared;

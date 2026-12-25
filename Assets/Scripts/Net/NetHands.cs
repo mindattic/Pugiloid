@@ -1,4 +1,4 @@
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>The pilot's controls as the online rules take them (RSB-T43), so a VS bout is played on the same buttons.</summary>
     public static class NetHands

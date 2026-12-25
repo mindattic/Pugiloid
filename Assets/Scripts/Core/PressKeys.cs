@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// -press "2:down 2.5:enter 6:w" taps those keys that many seconds after the game starts, for checking screens with
@@ -58,7 +58,7 @@ namespace ScrapFighter
                     t.At = at;
                     taps.Add(t);
                 }
-                else Debug.LogError("[ScrapFighter] -press can't read \"" + s + "\". It's seconds:key, such as 2.5:enter");
+                else Debug.LogError("[ScrapJockey] -press can't read \"" + s + "\". It's seconds:key, such as 2.5:enter");
             }
             // In time order; keys given the same time keep the order they were written in.
             var order = new List<Tap>(taps);
@@ -107,7 +107,7 @@ namespace ScrapFighter
             InputSystem.QueueStateEvent(keys, new KeyboardState(t.Key));
             if (t.Letter != '\0') InputSystem.QueueTextEvent(keys, t.Letter);
             release = HeldFrames;
-            Debug.Log("[ScrapFighter] press " + t.Key + " at " + clock.ToString("0.00", CultureInfo.InvariantCulture) + "s, " + Game.I.State);
+            Debug.Log("[ScrapJockey] press " + t.Key + " at " + clock.ToString("0.00", CultureInfo.InvariantCulture) + "s, " + Game.I.State);
         }
     }
 }

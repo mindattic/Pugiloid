@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>One person standing in a scene: where they are, where they're looking, how lit they are.</summary>
     public sealed class Actor

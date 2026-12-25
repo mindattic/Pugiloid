@@ -60,7 +60,7 @@ A program that blocks for its player can't be told from a very good player.
 ## Run it here
 
 ```
-dotnet run --project Server/ScrapFighter.Server
+dotnet run --project Server/ScrapJockey.Server
 ```
 
 It listens on `ws://127.0.0.1:3061/ws`. `HOST` and `PORT` change that. `http://127.0.0.1:3061/healthz` says how many people and rooms there are.
@@ -68,12 +68,12 @@ It listens on `ws://127.0.0.1:3061/ws`. `HOST` and `PORT` change that. `http://1
 The bots start a server of their own:
 
 ```
-dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- bout      a whole bout in real time, watched, with a dropped line
-dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- spar      opens a room on 127.0.0.1:3061 and boxes the first person to join it
-dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- checks    passwords, versions, nonsense, limits, leaving
-dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- fair      block and dodge rates at different pings
-dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- live      the same over real sockets
-dotnet run -c Release --project Server/ScrapFighter.Server.Bots -- fake      what faking a slow line gains
+dotnet run -c Release --project Server/ScrapJockey.Server.Bots -- bout      a whole bout in real time, watched, with a dropped line
+dotnet run -c Release --project Server/ScrapJockey.Server.Bots -- spar      opens a room on 127.0.0.1:3061 and boxes the first person to join it
+dotnet run -c Release --project Server/ScrapJockey.Server.Bots -- checks    passwords, versions, nonsense, limits, leaving
+dotnet run -c Release --project Server/ScrapJockey.Server.Bots -- fair      block and dodge rates at different pings
+dotnet run -c Release --project Server/ScrapJockey.Server.Bots -- live      the same over real sockets
+dotnet run -c Release --project Server/ScrapJockey.Server.Bots -- fake      what faking a slow line gains
 ```
 
 `bout` takes `--ping`, `--ping2`, `--jitter` (ms) and `--loss` (0.01 is 1%).

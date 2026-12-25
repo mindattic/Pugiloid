@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// Title defences (RSB-T72): once every fighter on the ladder is beaten, challengers come one after another, each put together out of
@@ -8,7 +8,7 @@ namespace ScrapFighter
     /// </summary>
     public static class Defences
     {
-        const string BestKey = "scrapfighter.defences";
+        const string BestKey = "scrapjockey.defences";
         const float From = 4f, Rise = 0.7f;
         const int Tries = 24;
 

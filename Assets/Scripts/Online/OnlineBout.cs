@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>A punch the server has announced, on this screen's clock (server ticks).</summary>
     public sealed class NetPunch

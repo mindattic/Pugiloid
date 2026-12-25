@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>What the pilot does this frame, from a person (GameInput) or the self-play Bot.</summary>
     public struct PilotInput
@@ -65,7 +65,7 @@ namespace ScrapFighter
         /// <summary>Tab, or the pad's Select: past this gym lesson.</summary>
         public bool Skip { get; private set; }
 
-        const string SticksKey = "scrapfighter.padsticks";
+        const string SticksKey = "scrapjockey.padsticks";
         /// <summary>The pad's punches: flicked on the two sticks, or pressed on the D-pad and buttons.</summary>
         public bool StickPunches { get; private set; }
 

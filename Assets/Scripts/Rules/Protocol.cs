@@ -3,7 +3,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// What the game and the room server say to each other (RSB-T43), written and read in one place so that both ends are
@@ -35,7 +35,7 @@ namespace ScrapFighter
         {
             switch (why)
             {
-                case Update: return "Your game and the server are different versions. Update Scrap Fighter to play online.";
+                case Update: return "Your game and the server are different versions. Update Scrap Jockey to play online.";
                 case Closed: return "That room has closed.";
                 case Full: return "Both corners are taken. You can still watch.";
                 case WrongPassword: return "Wrong password.";

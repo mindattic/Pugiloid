@@ -1,4 +1,4 @@
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// A fighter's battery (RSB-T39). Every punch spends it; standing off, defending and landing in an opening win it

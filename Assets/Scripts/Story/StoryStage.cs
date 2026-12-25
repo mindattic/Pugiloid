@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// Puts a Tableau in front of a camera (RSB-T49): the set, the robots and the people as meshes in the game's own armour

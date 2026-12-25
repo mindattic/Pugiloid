@@ -1,7 +1,0 @@
-{
-  "extends": "@mindattic/electron-build/tsconfig/node",
-  "compilerOptions": {
-    "noEmit": true
-  },
-  "include": ["src/main", "src/preload", "contract.ts"]
-}

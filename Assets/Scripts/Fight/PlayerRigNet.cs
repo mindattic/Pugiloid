@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The pilot's side of an online bout (RSB-T56). Feet and leans answer at once, on the rules the server has, and are drawn

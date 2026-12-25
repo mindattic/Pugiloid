@@ -18,21 +18,21 @@ rm -rf $home/next
 mkdir $home/next
 tar -xzf "$from/scrapfighter.tgz" -C $home/next --no-same-owner
 chmod -R u=rwX,go=rX $home/next
-chmod 755 $home/next/ScrapFighter.Server
-if ldd $home/next/ScrapFighter.Server | grep "not found"; then echo "A library it needs is missing." >&2; rm -rf $home/next; exit 1; fi
+chmod 755 $home/next/ScrapJockey.Server
+if ldd $home/next/ScrapJockey.Server | grep "not found"; then echo "A library it needs is missing." >&2; rm -rf $home/next; exit 1; fi
 rm -rf $home/previous
 [ ! -d $home/app ] || mv $home/app $home/previous
 mv $home/next $home/app
 
 cat > /etc/systemd/system/$app.service <<UNIT
 [Unit]
-Description=Scrap Fighter room server
+Description=Scrap Jockey room server
 After=network.target
 
 [Service]
 User=$app
 WorkingDirectory=$home/app
-ExecStart=$home/app/ScrapFighter.Server
+ExecStart=$home/app/ScrapJockey.Server
 Environment=HOST=127.0.0.1 PORT=$port DOTNET_EnableDiagnostics=0
 Restart=on-failure
 RestartSec=3

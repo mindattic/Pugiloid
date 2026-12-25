@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// The wireframe ring (RSB-T2): a gridded canvas, three ropes on posts, a lighting truss overhead and tiers of

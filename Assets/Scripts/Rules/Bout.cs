@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>Where a bout has got to. Ready is the breath before each start: a round, after a count, after somebody's line dropped.</summary>
     public enum BoutPhase { Intro, Ready, Fight, Down, RoundEnd, Result, Held }

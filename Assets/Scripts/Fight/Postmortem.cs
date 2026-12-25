@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ScrapFighter
+namespace ScrapJockey
 {
     /// <summary>
     /// What a loss came down to (RSB-T71): every punch that got through is added up by what it was, and the corner names the one that
