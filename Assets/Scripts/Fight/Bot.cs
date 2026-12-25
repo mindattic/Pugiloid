@@ -28,7 +28,7 @@ namespace ScrapFighter
         float duckLeft, stepSide;
         int drill;
         int seenChain;
-        bool misread, greedy;
+        bool misread, greedy, hasty;       // hasty: this time it won't notice bait (RSB-T69)
 
         public void Reset()
         {
@@ -130,9 +130,10 @@ namespace ScrapFighter
                     seenChain = op.Chain;
                     punchCd = Random.Range(0.14f, 0.32f);
                     misread = Random.value > Mathf.Lerp(0.7f, 1f, Skill);
+                    hasty = Random.value > Skill;
                     greedy = op.AllInSpot != Spot.None && Random.value < Greed;
                 }
-                if (punchCd > 0f) return p;
+                if (punchCd > 0f || (op.Baiting && !hasty)) return p;
                 int hand = Random.Range(0, 2);
                 Spot want = greedy && op.AllInSpot != Spot.None ? op.AllInSpot : seen;
                 for (int i = 0; i < 6; i++)

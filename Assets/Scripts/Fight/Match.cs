@@ -33,6 +33,8 @@ namespace ScrapFighter
         public string ResultTitle { get; private set; } = "";
         public string ResultSub { get; private set; } = "";
         public float FightSeconds { get; private set; }
+        /// <summary>When the robot first went down, in seconds of boxing; 0 if it hasn't.</summary>
+        public float FirstDown { get; private set; }
         /// <summary>What the corner would fix, at the end of a round.</summary>
         public string Advice { get; private set; } = "";
         public bool Demo { get; private set; }
@@ -58,7 +60,7 @@ namespace ScrapFighter
             Round = 0;
             OppKnockdowns = PlayerKnockdowns = 0;
             PlayerPoints = OppPoints = 0f;
-            FightSeconds = 0f;
+            FightSeconds = FirstDown = 0f;
             rising = false;
 
             Opponent.I.Setup(def);
@@ -256,7 +258,7 @@ namespace ScrapFighter
 
         void OppDown()
         {
-            OppKnockdowns++;
+            if (OppKnockdowns++ == 0) FirstDown = FightSeconds;
             PlayerPoints += 20f;
             PlayerRig.I.Controls = false;
             AudioHub.I.Play(Sfx.Cheer);

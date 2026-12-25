@@ -121,6 +121,7 @@ namespace ScrapFighter
                 chins = 0;
             }
             tapped = false;
+            baitLeft = 0f;
             allIn = Spot.None;
             open = s;
             openLeft = openLen = seconds;
@@ -209,6 +210,10 @@ namespace ScrapFighter
             Posed = false;
             Dummy = Sparring = TeachAllIn = false;
             Found = allIn = Spot.None;
+            baitLeft = 0f;
+            breaking = false;
+            lastRoute = -1;
+            baited = tookBait = broke = allIns = lates = 0;
             rockedFor = steadyLeft = 0f;
             Charge.Fit(def.ChargeSize);
             Charge.Reset();
@@ -355,6 +360,7 @@ namespace ScrapFighter
             if (State == St.Windup || State == St.Strike || State == St.Recover || State == St.Stagger || State == St.Opened || State == St.Feint || State == St.Taunt)
                 SetState(St.Idle);
             rageLeft = 0f;
+            breaking = false;
             pending = Effect.None;
             ResetAttackTimer(1f);
         }
@@ -409,6 +415,7 @@ namespace ScrapFighter
             bool high = type != PunchType.Upper;
             if (!rush) mind.Saw(side, type);
             if (Special != null && !Sparring) return PunchedInSpecial(side, type, power, rush);
+            if (Baiting && !rush) return TookBait();
 
             // It sways off straights and uppercuts; a hook follows the sway.
             if (State == St.Idle && !rush && type != PunchType.Hook && Def.Slip > 0f && Random.value < Def.Slip)
@@ -434,7 +441,7 @@ namespace ScrapFighter
             // A punch thrown into a flurry isn't a counter: it has to be the one that was waited for.
             bool flurry = coldFor > 0f;
             if (!rush && State != St.Opened) coldFor = 0.9f;
-            bool counter = !flurry && (State == St.Windup && StateTime < Current.Windup * 0.6f) || State == St.Feint;
+            bool counter = !flurry && (State == St.Windup && !breaking && StateTime < Current.Windup * 0.6f) || State == St.Feint;
             bool committed = (State == St.Windup && !counter) || State == St.Strike;
             // A hook comes round the side of a high guard: it lands, softened.
             bool around = guarded && type == PunchType.Hook;
@@ -525,6 +532,7 @@ namespace ScrapFighter
             if (all)
             {
                 // Everything on one punch: it lands like a break, and the chain is spent.
+                allIns++;
                 Hud.Callout("ALL IN!");
                 Juice.I.HitStop(0.12f);
                 AudioHub.I.Play(Sfx.Armor, 0.9f, 0.75f);
@@ -544,6 +552,7 @@ namespace ScrapFighter
                 Stagger(0.75f, true);
                 return PunchResult.Opening;
             }
+            if (fits && BreaksOut(side, type)) return PunchResult.Opening;
             if (fits && high && Fires(Trigger.HeadOpened))
             {
                 Quirked();
@@ -693,6 +702,7 @@ namespace ScrapFighter
         void StartAttack(Attack a, float windupOverride, int combo)
         {
             if (windupOverride > 0f) a.Windup = windupOverride;
+            breaking = false;
             Current = a;
             comboLeft = combo;
             SetState(St.Windup);
@@ -801,6 +811,7 @@ namespace ScrapFighter
                     break;
 
                 case St.Opened:
+                    if (TickBait(dt)) break;
                     openLeft -= dt;
                     if (openLeft <= 0f) CloseUp();
                     break;
@@ -822,7 +833,7 @@ namespace ScrapFighter
                     Charge.Drain(Charge.Foiled);
                     mind.Went(When.Missed);
                     if (Fires(Trigger.Missed)) { QuirkOpens(); return; }
-                    OpenUp(Openings.After(Current.Kind, Current.Side, false), Def.OpenTime * (Raging ? 1.4f : 1.1f), true);
+                    LeaveGap(Openings.After(Current.Kind, Current.Side, false), Def.OpenTime * (Raging ? 1.4f : 1.1f));
                     return;
                 case DefenseResult.Blocked:
                     Charge.Drain(Charge.Foiled * 0.6f);
@@ -833,7 +844,7 @@ namespace ScrapFighter
                     // In the middle of its own combination it keeps coming; the last punch of it is the one to answer.
                     if (comboLeft <= 0)
                     {
-                        OpenUp(Openings.After(Current.Kind, Current.Side, true), Def.OpenTime * (PlayerRig.I.Perfect ? Openings.PerfectBonus : 1f), true);
+                        LeaveGap(Openings.After(Current.Kind, Current.Side, true), Def.OpenTime * (PlayerRig.I.Perfect ? Openings.PerfectBonus : 1f));
                         return;
                     }
                     recoverLen = 0.4f;
@@ -1321,14 +1332,7 @@ namespace ScrapFighter
                 case St.Feint:
                     return rest;
                 case St.Opened:
-                {
-                    bool temple = Openings.IsHead(open);
-                    if (open == Spot.Face || open == Spot.Chin) return torso + new Vector3(sx * (f.ShoulderW + 0.24f), open == Spot.Chin ? -0.1f : -0.3f, -0.12f);
-                    bool bare = s == (open == Spot.HeadLeft || open == Spot.BodyLeft ? 0 : 1);
-                    if (!bare) return high;
-                    return temple ? torso + new Vector3(sx * (f.ShoulderW + 0.1f), -0.42f, -0.12f)       // the hand is down
-                                : torso + new Vector3(sx * (f.ShoulderW + 0.3f), 0.26f, -0.2f);                      // the arm is up and out
-                }
+                    return Baiting ? Vector3.Lerp(OpenHand(s, high, torso), high, 0.55f) : OpenHand(s, high, torso);
                 case St.Stagger:
                     return rest + new Vector3(sx * 0.1f, -0.15f, 0.1f);
                 case St.Taunt:
@@ -1340,6 +1344,17 @@ namespace ScrapFighter
                     if (Driven) return (NetHigh(s) ? high : NetLow(s) ? low : Vector3.Lerp(rest, high, 0.3f)) + orbit;
                     return (Guard == Guard.High ? high : Guard == Guard.Low ? low : rest) + orbit;
             }
+        }
+
+        /// <summary>Where its hands are while a gap is open: one hangs away from it, and the way it hangs says which gap it is.</summary>
+        Vector3 OpenHand(int s, Vector3 high, Vector3 torso)
+        {
+            float sx = Sx(s), shoulder = Def.Frame.ShoulderW;
+            if (open == Spot.Face || open == Spot.Chin) return torso + new Vector3(sx * (shoulder + 0.24f), open == Spot.Chin ? -0.1f : -0.3f, -0.12f);
+            bool bare = s == (open == Spot.HeadLeft || open == Spot.BodyLeft ? 0 : 1);
+            if (!bare) return high;
+            return Openings.IsHead(open) ? torso + new Vector3(sx * (shoulder + 0.1f), -0.42f, -0.12f)       // the hand is down
+                                         : torso + new Vector3(sx * (shoulder + 0.3f), 0.26f, -0.2f);         // the arm is up and out
         }
 
         Vector3 WindupPose(Attack a, Vector3 torso, Vector3 head)
@@ -1447,7 +1462,8 @@ namespace ScrapFighter
                 if (State == St.Opened)
                 {
                     Anchor a = p.Spec.Anchor;
-                    bool lit = Openings.IsHead(open) ? a == Anchor.Head : a == Anchor.Torso || a == Anchor.Waist;
+                    if (Baiting && (a == Anchor.Fist0 || a == Anchor.Fist1)) tint += Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 1.6f : 0.4f;
+                    bool lit = !Baiting && (Openings.IsHead(open) ? a == Anchor.Head : a == Anchor.Torso || a == Anchor.Waist);
                     if (lit) tint += 0.25f + 0.25f * Mathf.Sin(Time.time * 22f);
                 }
                 p.M.Tint = tint;

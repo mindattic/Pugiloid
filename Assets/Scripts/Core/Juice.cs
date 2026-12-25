@@ -22,7 +22,8 @@ namespace ScrapFighter
 
         void Awake() => I = this;
 
-        public void HitStop(float seconds) => stopLeft = Mathf.Max(stopLeft, seconds);
+        /// <summary>A hit-stop runs on real time, so trials, which don't, go without.</summary>
+        public void HitStop(float seconds) => stopLeft = Trials.On ? 0f : Mathf.Max(stopLeft, seconds);
         public void Shake(float amount) => shake = Mathf.Max(shake, amount);
         public void Flash(float alpha) => flash = Mathf.Max(flash, alpha);
 

@@ -77,6 +77,14 @@ the Rush meter faster. **GAP MARKERS** on the pause menu (or left / right on the
 
 Follow the chain when you're fresh and reading it well. Go all in when you're low on charge, nearly out of round, or one big hit from a knockdown.
 
+**Late fighters fight back.** From Cadence up, following the gaps isn't enough:
+
+- **It swings back.** In the middle of a chain it throws a punch instead of leaving the next gap. You can't counter that one, but block or slip it and
+  the chain goes on from where it was.
+- **Bait.** Cyclone, Vesper and Sovereign sometimes let their hands hang halfway, shimmering, before the gap is real. Hit it then and you're hit back. Wait
+  for the hands to drop.
+- **It remembers.** Start two chains running with the same two punches and Vesper and Sovereign swing back every time.
+
 Two other things open it: a **counter** (one punch timed into its wind-up; mashing doesn't count), and landing a whole
 named combination of three or more punches.
 
@@ -354,6 +362,8 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 - `ScrapFighter.exe -autoplay` lets the built-in pilot bot fight the circuit. Its bouts win no parts and stay off the record.
 - `ScrapFighter.exe -robot <file.json>` fights a robot saved in the workshop or Robot Studio: one bout, off the record.
 - `ScrapFighter.exe -fight <name>` is one bout against that fighter (`-fight vesper`), off the record. Add `-autoplay` to watch the bot.
+- `ScrapFighter.exe -trial 20 -fight vesper -batchmode -nographics` has the bot box that fighter 20 times, faster than real time and off the record, and logs
+  each bout and the average. `-skill 0.7` and `-greed 0.5` (how often it goes all in) set the bot.
 - `ScrapFighter.exe -gym` opens straight in the gym (`-gym 9` at lesson 9), `-controls` on the controls screen.
 - `ScrapFighter.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
   random ones to look at if you have none. Nothing done in that session is saved.

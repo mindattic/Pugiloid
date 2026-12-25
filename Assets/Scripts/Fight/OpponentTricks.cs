@@ -3,7 +3,8 @@ using UnityEngine;
 namespace ScrapFighter
 {
     /// <summary>
-    /// What makes an exchange more than copying a marker: the all-in gap beside the safe one (RSB-T67). Only for the robots the
+    /// What makes an exchange more than copying a marker: the all-in gap beside the safe one (RSB-T67), and what the late fighters do
+    /// about being followed (RSB-T69). Only for the robots the
     /// game drives; between two people the server's rules stand.
     /// </summary>
     public sealed partial class Opponent
@@ -39,9 +40,85 @@ namespace ScrapFighter
             allIn = s;
         }
 
+        // ---------------------------------------------------------------- bait, breaking out, remembering (RSB-T69)
+
+        const float BaitFor = 0.6f, BreakTell = 0.46f;
+        float baitLeft;
+        /// <summary>For the trials: baits put out and taken, times it swung out of a chain, all-ins landed and late.</summary>
+        public string Tricks => baited + " baits " + tookBait + " taken, " + broke + " breaks, " + allIns + " all-ins " + lates + " late";
+        int baited, tookBait, broke, allIns, lates;
+        bool breaking;                 // it's swinging out of a chain: that punch can't be countered, and stopping it keeps the chain
+        int route, lastRoute = -1;     // the first two punches of this chain, and of the one before
+
+        /// <summary>The gap isn't one yet: its hands hang halfway and shimmer. Hit it now and it hits back; wait and it opens.</summary>
+        public bool Baiting => State == St.Opened && baitLeft > 0f;
+
+        void MaybeBait()
+        {
+            if (Practice || Random.value >= Def.Baits) return;
+            baitLeft = BaitFor;
+            baited++;
+            AudioHub.I.Play(Sfx.Chirp, 0.9f, 1.6f);
+        }
+
+        /// <summary>True while the bait is out, and the gap's own time hasn't started.</summary>
+        bool TickBait(float dt)
+        {
+            if (baitLeft <= 0f) return false;
+            baitLeft -= dt;
+            if (baitLeft <= 0f) AudioHub.I.Play(Sfx.Clink, 0.8f, 0.8f);
+            return true;
+        }
+
+        PunchResult TookBait()
+        {
+            baitLeft = 0f;
+            tookBait++;
+            Hud.Popup("BAIT! WAIT FOR ITS HANDS TO DROP");
+            Flash(Anchor.Fist0, 1f);
+            Flash(Anchor.Fist1, 1f);
+            StartAttack(CounterAttack(), 0.36f, 0);
+            return PunchResult.Blocked;
+        }
+
+        /// <summary>
+        /// After a punch of the chain: whether it swings out of it instead of leaving the next gap. One that remembers always does
+        /// when a chain starts with the same two punches as the last.
+        /// </summary>
+        bool BreaksOut(int side, PunchType type)
+        {
+            if (Practice) return false;
+            int code = Combos.Code(side, type) + 1;
+            route = Chain == 1 ? code : Chain == 2 ? route * 8 + code : route;
+            bool known = false;
+            if (Chain == 2)
+            {
+                known = Def.Remembers && route == lastRoute;
+                lastRoute = route;
+            }
+            if (Chain < 2 || (!known && Random.value >= Def.Breaks)) return false;
+            AttackKind kind = Random.value < 0.5f ? AttackKind.Hook : AttackKind.Jab;
+            StartAttack(Make(kind, 1 - side, 1f), Mathf.Max(BreakTell, Def.Windup), 0);
+            breaking = true;
+            broke++;
+            Hud.Popup(known ? "IT KNOWS THAT ONE" : "IT SWINGS BACK");
+            return true;
+        }
+
+        /// <summary>A punch of its own was stopped, which leaves a gap: a new chain, or the one it tried to break out of.</summary>
+        void LeaveGap(Spot s, float seconds)
+        {
+            bool still = breaking;
+            breaking = false;
+            OpenUp(s, seconds, !still);
+            if (still) Hud.Popup("STILL OPEN");
+            else MaybeBait();
+        }
+
         /// <summary>Went for the all-in after it had closed: it has seen it coming, and it's already swinging.</summary>
         PunchResult TooLate()
         {
+            lates++;
             Hud.Popup("TOO LATE");
             Flash(Anchor.Fist0, 0.8f);
             Flash(Anchor.Fist1, 0.8f);

@@ -216,7 +216,7 @@ namespace ScrapFighter
             Stat(px + 24f, 294f, "POWER", def.Damage / 14f);
             Stat(px + 24f, 324f, "SPEED", 0.42f / def.Windup);
             Moveset moves = Movesets.Of(def);
-            Stat(px + 24f, 354f, "CUNNING", (def.Feint + def.Slip + def.Counter + moves.Punish * 0.5f) * 1.2f + (def.Smart ? 0.3f : 0f) + moves.Longest * 0.08f);
+            Stat(px + 24f, 354f, "CUNNING", (def.Feint + def.Slip + def.Counter + def.Baits + def.Breaks + moves.Punish * 0.5f) * 1.2f + (def.Smart ? 0.3f : 0f) + moves.Longest * 0.08f);
             Ui.Text(new Rect(px + 24f, 390f, 560f, 24f), moves.Summary.ToUpperInvariant(), 17, Pal.Mid, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(px + 24f, 414f, 560f, 26f), "SPECIAL  " + moves.Special.Name, 20, Pal.Bright, TextAnchor.MiddleLeft);
             // Its habit is for the player to find; once it's beaten, it's written down.
@@ -385,6 +385,12 @@ namespace ScrapFighter
                 return;
             }
             bool keys = say == Prompts.Level.Keys;
+            if (op.Baiting)
+            {
+                // Bait (RSB-T69): the marks shiver and don't close.
+                if (OnScreen(op.PosOf(s), out Vector2 b)) { Brackets(b, 84f, Blink(12f) ? Pal.Mid : Pal.Dark); if (keys) GapLabel(b, false, "WAIT", ""); }
+                return;
+            }
             // The label goes to the side the hand comes from, or out of the way of the other one.
             bool onLeft = s == Spot.HeadLeft || s == Spot.BodyLeft;
             if (all != Spot.None)

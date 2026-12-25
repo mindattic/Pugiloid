@@ -53,6 +53,8 @@ namespace ScrapFighter
             Losses = PlayerPrefs.GetInt(LossesKey, 0);
             Scanlines = PlayerPrefs.GetInt(ScanKey, 1) == 1;
             string[] args = Environment.GetCommandLineArgs();
+            Trials.Read(args);
+            if (Trials.On) autoplayFlag = true;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-autoplay") autoplayFlag = true;
@@ -285,6 +287,7 @@ namespace ScrapFighter
             PlayerRig.I.Autoplay = autoplayFlag || SelfTest || tour || StoryBout && StoryMode.Auto;
             PlayerRig.I.Bot.Passive = takeHits;
             PlayerRig.I.Bot.Skill = 0.9f;
+            Trials.SetBot(PlayerRig.I.Bot);
             PlayerRig.I.Equip(SelfTest || tour ? null : Garage.Robot);
             paid = false;
             PrizeTitle = PrizeLine = "";
@@ -325,6 +328,11 @@ namespace ScrapFighter
             {
                 StoryMode.I.BoutDone(won);
                 ToStory(StoryMode.I.Carry);
+                return;
+            }
+            if (Trials.On)
+            {
+                if (Trials.Next(won)) StartBout();
                 return;
             }
             if (exhibition != null)
