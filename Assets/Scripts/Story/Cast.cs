@@ -325,6 +325,7 @@ namespace ScrapJockey
                 case Who.Vey: Vey(g); break;
                 case Who.Sunniva: Sunniva(g); break;
                 case Who.Abara: Abara(g); break;
+                case Who.Sharie: Sharie(g); break;
                 default:
                     f = new Face { Skin = C(120, 40), Hair = C(40, 60) };
                     d = new Dress { Coat = C(70, 60), Trim = C(90, 60), Under = C(50, 40) };
@@ -815,6 +816,35 @@ namespace ScrapJockey
             // The near arm is out, a hand on the other's shoulder if he's there; the far thumb is in the belt.
             Arm(g, near, d.Coat, d.Trim, f.Skin, V(nx * 0.27f, 1.12f, 0.02f), V(nx * 0.26f, 0.88f, -0.06f), 0.98f, -nx * 30f);
             Arm(g, far, d.Coat, d.Trim, f.Skin, V(-nx * 0.31f, 1.12f, 0.03f), V(-nx * 0.16f, 0.98f, -0.13f), 0.98f, nx * 40f);
+        }
+
+        /// <summary>Sharie B. Antoine-Desseray, 29: a long plain coat with a sash, her hair pinned up high, and a rolled seating plan in one hand.</summary>
+        static void Sharie(Figure g)
+        {
+            var f = new Face { Skin = C(112, 80), Hair = C(48, 90), Jaw = 0.9f, Chin = 0.2f, Nose = 0.9f, NoseWide = 1.15f, Cheek = 1.25f, Lips = 1.35f, Smile = 0.35f, BrowTilt = 4f, BrowThick = 0.8f, Long = 1.03f };
+            var d = new Dress { Coat = C(214, 90), Trim = C(104, 120), Under = C(70, 60), Wide = 0.88f, Hem = 0.18f, Flare = 1.16f, Waist = 0.86f };
+            g.Scale = 1.0f;
+            Torso(g, f, d, 0.88f);
+            Head(g, f);
+            Hair(g.Head, f, f.Hair, a => Line(a, 0.074f, 0.0f, -0.05f), (a, y) => 0.012f);
+            // Three rolls stacked, each a little further back, and one long pin.
+            for (int i = 0; i < 3; i++)
+            {
+                float w = 0.07f - i * 0.012f;
+                g.Head.At(0f, 0.132f + i * 0.036f, 0.02f + i * 0.014f, 14f);
+                g.Head.Loft(f.Hair, 14, 2f, new R(-0.021f, w * 0.84f, w * 0.84f), new R(0f, w, w), new R(0.021f, w * 0.84f, w * 0.84f));
+            }
+            g.Head.At(0f, 0f, 0f);
+            g.Head.Rod(C(240, 250), V(-0.1f, 0.15f, 0.03f), V(0.105f, 0.2f, 0.045f), 0.005f, 0.004f, 6);
+            Collar(g.Body, C(236, 90), 1.42f, 1.5f, 0.08f, 0.1f, 0.35f, 0.02f, 0.01f);
+            // The sash, shoulder to hip.
+            g.Body.At(0f, 0f, -0.13f);
+            g.Body.Cut(d.Trim, 0.016f, 0.1f, 1.2f, -0.13f, 1.34f, -0.08f, 1.38f, 0.14f, 1.02f, 0.1f, 0.98f);
+            Arm(g, 0, d.Coat, d.Trim, f.Skin, V(-0.25f, 1.11f, 0.02f), V(-0.17f, 0.96f, -0.17f), 0.9f, 35f);
+            Arm(g, 1, d.Coat, d.Trim, f.Skin, V(0.26f, 1.11f, 0.02f), V(0.24f, 0.87f, -0.06f), 0.9f, -20f);
+            // The seating plan, rolled up tight.
+            g.Arm[0].At(V(-0.15f, 0.97f, -0.21f) - g.Shoulder[0], Quaternion.identity);
+            g.Arm[0].Rod(C(236, 60), V(-0.13f, -0.03f, 0f), V(0.13f, 0.05f, 0f), 0.02f, 0.02f, 10);
         }
 
         /// <summary>Halloran Vey, 57: a door of a man, hair cut flat, a storekeeper's half-coat, a ring of keys on his chest.</summary>

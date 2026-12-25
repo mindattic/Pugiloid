@@ -102,7 +102,7 @@ namespace ScrapJockey
             {
                 if (i > 0)
                 {
-                    bool twins = cast[i - 1] == Who.Jory && cast[i] == Who.Bram || cast[i - 1] == Who.Bram && cast[i] == Who.Jory;
+                    bool twins = cast[i - 1] == Who.Jory && cast[i] == Who.Bram;      // the way round their near hands meet
                     at += twins ? 0.74f : Room(cast[i - 1]) + Room(cast[i]);
                 }
                 x[i] = at;

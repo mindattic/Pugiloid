@@ -1,127 +1,110 @@
 # Scrap Jockey: the story bible
 
-The one source for names, facts and events (RSB-T47). The Prose universe `scrapfighter` and the game's story both follow it.
+The one source for names, facts and events (RSB-T47, rewritten in RSB-T83). The game's story follows it. The Prose universe `scrapfighter`
+was written to an earlier version and is out of date where the two differ.
 
 ## The world
 
-**The *Long Patience* is a fleet of twelve ships**, on a ten-year crossing to Tau Ceti. They fly in a ring, and each
-carries a twelfth of the drive's field, so each is called an **arc**. The field needs all twelve: no ship can go on alone,
-and none can be left behind. The season is in the fourth year, with six to go. 11,300 people live aboard. Hardly any of
-them has ever stood on a planet.
+**The *Long Patience* is a fleet of twelve ships** on its way to Tau Ceti. Each is called an **arc**. 11,300 people live aboard. There is no
+faster-than-light anything: the crossing takes **240 years**, and this is year 120. Everyone who set out is dead, and everyone alive now will be
+dead before it arrives. Five generations have been born, quarrelled and made rules in corridors, and the rules have set hard.
 
-**The yards.** The fleet took half a century to build, out past Saturn. The builders and their families lived in the hulls
-while they worked, docked together. Most of the people aboard were born there.
+**The War** ended 41 years ago. It started over a water tap and became a civil war between the ships: nineteen months, 2,112 dead. The
+corridors still have the **war doors**, solid plate welded in so the ships could shut each other out. Nobody has closed one since, and nobody has
+dared take one down. Everyone over fifty remembers where they were.
 
-**The colony is Harbour.** One advance ship left 26 years before the fleet, by the same drive and in the same ten years, to
-get the place ready. Harbour has stood on Tau Ceti's fourth world for 20 years. It was meant to have a bed for everyone by
-the time the fleet came. It won't.
+**The Accord** ended it, and it's the oldest rule there is now. No one may settle a quarrel with their own hands. Each side sends **one
+jockey in one machine**, and the two fight. The loser's side accepts the result, that day, in public. Any quarrel at all can be brought, so
+people bring any quarrel at all: who eats in Concourse 7B, a thermostat, a cow. That is the point. The War started with something that size.
 
-**The Water Year** was 41 years ago, in the yards, 37 years before the fleet left. A reclaimer failed, the hulls rationed
-water, and the arcs fought over it with tools and pipe. 212 people died in nineteen days. Everyone over fifty remembers where they were.
+**A duel is one against one.** One jockey a side, one machine a side, always. Nobody shares a cradle, takes turns or helps from outside. A machine may
+have been built by as many people as like; one of them drives it.
 
-**The Accord** ended it. No one aboard may settle a quarrel with their own hands. When talk fails, each side sends a
-machine, and the machines fight. The loser's side accepts the result, that day, in public. Nobody has been killed in a
-quarrel since. Children born under the Accord now have children of their own.
+**A Scrap Jockey** is part gladiator, part mechanic, part pilot, and hired. They build the machine, mend it, drive it, and take the hits in it so the
+people with the quarrel don't. Half the fee before, half after. A jockey needn't like the client or think them right. Most arcs keep a jockey of
+their own, and anyone may drive for themselves. Arc Nine keeps one for hire. A jockey who loses still shakes hands. That is law, too.
 
-**A scrap fighter** is one of those machines. The rule is *scrap only*: nothing the fleet still needs may go into one. So each
-is made from what its people threw away, and everyone can read where it came from.
+**A scrap fighter** is the machine. The rule is *scrap only*: nothing the fleet still needs may go into one. So each is made from what people threw
+away, and everyone can read where it came from.
 
-**A Hand** is the person who drives one, from a cradle beside the ring, seeing through its eye. Hands speak for the
-people who send them. A Hand who loses still shakes hands. That is law, too.
+**The Well** is where they fight: a drained water tank in Arc Nine, under its old emergency lamps, which are red. Nobody has ever changed them. A
+scrap fighter's eye is a salvaged hull sensor that sees only red. Hit it hard enough and the link starts to drop detail.
 
-**The Well** is where they fight: a drained water tank in Arc Nine, the reclaimer that failed. It is lit by its old
-emergency lamps, which are red. Nobody has ever changed them. A scrap fighter's eye is a salvaged hull sensor that sees only
-red. Hit it hard enough and the link starts to drop detail.
-
-**A settlement** is a bout. The matter in dispute is read aloud first, both claims, in plain words. Then the bell.
-
-**The arcs** are the twelve ships. Each does a job and has a temper to go with it: Foundry, Farms, Reclaim, Hull, Clinic,
-Archive, Spin, Stores, Watch and so on. Arc Nine does the salvage. It's the poorest and is proud of the Well. Arc Ten, the
-spin crew's, carries the landers. Every ship turns for its weight.
+**The matter** is read aloud first, both claims, in plain words. The card says what it is a **fight for**. Then the bell.
 
 ## The crossing
 
-Tau Ceti is 11.9 light years from the yards. There is one drive, and one rule about it.
+Tau Ceti is 11.9 light years from the Sun.
 
-- **Lit**, it makes ten times the speed of light.
-- **It can only be lit 20 hours in every week of 168.** Then it has to cool. So on average the fleet makes
-  10 x 20 / 168 = 1.19 times the speed of light, and 11.9 light years take **ten years**. (Lit the whole way, it would take
-  one year and ten weeks.)
-- **The dark** is what people call the other 148 hours. Boats go between the ships only in the dark, and only then are there
-  any stars to see. Settlements are held in the dark, so anyone can come.
-- **Darts** carry the messages: couriers with nobody aboard, too small to need cooling, so they make ten times light all the way.
+- The engines are **sublight** and burn all the way. The push is far too gentle to feel, under a thousandth of a gravity. Every ship turns for its weight.
+- **For the first half they speed up; at the halfway point the fleet turns round and spends the second half slowing down.** That day is **Turnover**.
+- A steady push for 120 years covers half the distance, so the average speed is 11.9 / 240, or 5% of the speed of light, and the most, at
+  Turnover, is twice that: **9.9%**.
+- News from Earth is about six years old, and there has been less of it every year.
+- At Turnover the engines go out for the first time in 120 years. It's the first silence anyone aboard has heard.
 
-| When | Years left | Light years left | A dart from Harbour takes |
-|---|---|---|---|
-| The season starts | 6.0 | 7.14 | 261 days |
-| The season ends | 5.45 | 6.5 | 237 days |
-| Harbour's answer comes | 4.3 | 5.1 | 187 days |
+The story is the **last seventy days before Turnover**. Twelve ships have to turn as one, close together, so the Council wants every quarrel settled by
+then. There are ten on the Clerk's docket.
 
-The answer to the season comes **fourteen months** after it ends: 237 days for the fleet's dart to reach Harbour, and 186 for
-Harbour's to meet the fleet, which has come nearer by then.
-
-Rules for writing it: no aliens, no magic, no killer AI. One drive, and its rule is the 20 hours: nothing gets round it.
-Scrap fighters do not think; the people driving them
-do. Nobody is a villain. Everyone in the ring has a reason you could agree with. Nobody dies in the ring, ever.
+Rules for writing it: no aliens, no magic, no killer AI, nothing faster than light. Scrap fighters do not think; the people driving them do. Nobody is a
+villain. Everyone in the ring has a reason you could agree with. Nobody dies in the ring, ever. A silly quarrel is played straight, by people to
+whom it matters. No person is ever a prize: when somebody's hand is fought for, they get a say, and here a jockey.
 
 ## Your corner
 
-- **You**, the new Hand of Arc Nine. Never named or described; others call you "Nine". Your machine is **ARC-9**.
-- **Bettany Roake**, 71, your trainer. Drove the first scrap fighter in the first settlement. Dry, exact, unsentimental about
-  everything except feet: "Stand right and the rest is arithmetic." Has not entered the Well by the front door in years.
-- **Ossian Pell**, 34, your mechanic. Talks to parts. Keeps a list of where every piece of ARC-9 came from.
-- **Wren Adeyemi-Strand**, 12, carries your water bucket and means to be the first person off the ships. Asks the
-  questions adults have stopped asking.
-- **The Clerk, Ines Quillon**, 58, reads every matter and rings the bell. Scrupulously fair. Has read 1,906 settlements aloud.
+- **You**, the Scrap Jockey of Arc Nine, for hire. Never named or described; people call you "Nine". Your machine is **ARC-9**.
+- **Bettany Roake**, 71, your trainer. Drove the first scrap fighter in the first duel. Dry, exact, unsentimental about everything except feet: "Stand
+  right and the rest is arithmetic." Has not entered the Well by the front door in years.
+- **Ossian Pell**, 34, minds the workshop. Talks to parts. Keeps a list of where every piece of ARC-9 came from.
+- **Wren Adeyemi-Strand**, 12, carries your water bucket. Asks the questions adults have stopped asking.
+- **The Clerk, Ines Quillon**, 58, reads every matter and rings the bell. Scrupulously fair. Has read 1,906 matters aloud.
 
-## The season
+## The docket
 
-**What starts it.** Harbour sends its landing terms. It has beds, air and food for 4,000 in the first year. The other
-7,300 will wait in orbit, perhaps for ten years, on ships good for six once they're there. The Council cannot agree who goes
-first. So the arcs do what they have always done: they enter the Well. The winner of the season sets the landing order.
+| # | Scrap fighter | Jockey | For | Your client | Fight for |
+|---|---|---|---|---|---|
+| 1 | RIVET | Dov Kessany, 19, eager, friendly | Foundry apprentices | The salvage crews | The right to eat in Concourse 7B |
+| 2 | AUROCH | Marguerite Thole, 52, slow to anger | The Farms | The Fourth Corridor | The right of way of a cow |
+| 3 | FURNACE | Anselm Dray, 45, tired | The Foundry | The Deck 12 nursery | Two degrees on the Deck 12 thermostat |
+| 4 | KESTREL | Pilar Vantongeren, 27, vain, funny | The Prewitt-Sung family | The bride | Sharie B. Antoine-Desseray's hand in marriage |
+| 5 | STILETTO | Dr. Ifan Mostyn, 49, courteous | The Clinic | The Arc Two Brass Band | A band room next to a hospital ward |
+| 6 | CADENCE | Teodora Lisk, 63, precise | The Archive | The Orr family | One letter in a dead man's name |
+| 7 | CYCLONE | Jory Escott, 31 | Himself | Bram Escott, his twin | Being four minutes older |
+| 8 | BULWARK | Halloran Vey, 57, immovable | Stores | Arc Twelve's school | The last eleven tins of peaches from Earth |
+| 9 | VESPER | Name withheld; Sunniva Roake, 40, Bettany's daughter | The Watch | The Archive | A sealed file about the first duel |
+| 10 | SOVEREIGN | Captain-Elect Corin Abara, 44, decent, cornered | The Council | Arc Nine, for once | Arc Nine, which the Council would leave behind |
 
-| # | Scrap fighter | Hand | For | The matter before the Clerk |
-|---|---|---|---|---|
-| 1 | RIVET | Dov Kessany, 19, eager, friendly | Foundry apprentices | Whether Nine may enter the season at all, having no landing claim on file |
-| 2 | AUROCH | Marguerite Thole, 52, slow to anger | The Farms | The herd: 300 cattle bred for a world, and the air they breathe on the way |
-| 3 | FURNACE | Anselm Dray, 45, tired | Foundry | Double shifts to finish the landers, after a man lost his hand |
-| 4 | KESTREL | Pilar Vantongeren, 27, vain, funny | Hull riggers | Who flies the landers: those trained for it or those chosen by lot |
-| 5 | STILETTO | Dr. Ifan Mostyn, 49, courteous | Clinic | Whether the sick go first or last. Mostyn says last, and has the numbers |
-| 6 | CADENCE | Teodora Lisk, 63, precise | Archive | The names of the 212: carried down to the planet, or left with the ships |
-| 7 | CYCLONE | Jory and Bram Escott, 31, twins who take turns | Spin crew | Arc Ten's spin must stop for the landers to leave; someone has to stay aboard to stop it |
-| 8 | BULWARK | Halloran Vey, 57, immovable | Stores | Opening the reserves now, or keeping them for those left in orbit |
-| 9 | VESPER | Name withheld; Sunniva Roake, 40, Bettany's daughter | The Watch | A sealed file about the first settlement, and whether it's opened |
-| 10 | SOVEREIGN | Captain-Elect Corin Abara, 44, decent, cornered | The Council | The landing order itself |
+**How each is settled.** A win settles it for your client, and the client's terms turn out to be kinder than the fight was. Anybody may eat in 7B. The cow
+keeps her corridor and the Farms bring a mop. The nursery has a cold room the Foundry can sleep in. The band asks the ward what it would like to hear.
+Lisk writes the H in herself, and leaves the other spelling under it. There were only ever ten tins. The people you beat come and stand in your corner.
 
-**What each bout changes.** Winning settles that matter your way and that Hand becomes someone who turns up later: Dov
-brings parts, Thole feeds your corner, Dray builds, Vantongeren will fly, Mostyn sits by Bettany when it's needed,
-the Escotts argue about which of them stays. By the end the crowd behind you is made of the people you beat.
+**Sharie B. Antoine-Desseray**, 29. After the War her grandmother and old Mr. Prewitt-Sung sealed a peace between their ships: her first
+daughter's line to his first son's. She is the first daughter there has been. She likes Lucan Prewitt-Sung well enough; nobody asked her. She enters a claim to
+her own hand and hires you to win it for her. In forty-one years nobody had thought to say she couldn't.
 
-**The secret (bout 9).** The first settlement was fixed. In the Water Year Bettany Roake was winning for Arc Nine, and
-Nine had the pump. If Nine had won, the others would have come for it that night. So Bettany dropped her guard and lost,
-and told only one person: the other Hand, who is dead. Forty-one years of peace rest on a fight that was thrown.
-Sunniva, who joined the Watch to find out why her mother stopped coming home, found the file.
+**The secret (fight 9).** The first duel was thrown. Bettany was Arc Nine's jockey and she was winning, and Nine had the pump. If Nine had won, the War
+would have gone on. So Bettany dropped her guard and lost, and the only other person who knew was the jockey she lost to, who is dead. Forty-one years of
+peace rest on it. Sunniva, who joined the Watch to find out why her mother stopped coming home, found the file.
 
-**The choice (after bout 9).** Open the file, or keep it shut. The game accepts either and never says which was right.
+**The choice (after fight 9).** Open the file, or keep it shut. The game accepts either and never says which was right.
 - *Opened:* the crowd learns the Accord began with someone choosing to lose. Some walk out. More stay.
 - *Kept:* Sunniva hands you the file. Only your corner knows, and Bettany comes in by the front door.
 
-**The end (bout 10).** Abara is not hiding anything. The Council's order is fair on paper: skills first, then lots. It
-still leaves 7,300 people overhead. Winning lets Nine set the order, and Nine's answer is the one nobody claimed,
-because it costs everyone something: **no one lands until everyone can.** The fleet goes into orbit whole, the landers
-work as ferries, and the reserves, the herd, the riggers and the spin crew, each settled along the way, turn out to be
-what makes it possible. Every bout you won was a piece of the answer.
+**The end (fight 10).** Abara isn't hiding anything. There isn't the fuel to stop twelve ships, and there is to stop eleven. Arc Nine is the oldest;
+its people would all get beds elsewhere. Arc Nine weighs forty thousand tonnes, and that has to go. Wren asks whether it has to be all in one
+place. A twelfth each is three and a third thousand tonnes a ship, and that is the war doors. **No ship is left behind; the doors are.** Every ship has to
+trust the other eleven, and the people you've beaten have had some practice.
 
-- *File opened:* Harbour, who heard all of it, sends the reply: "We had room for four thousand. We are building."
-- *File kept:* the same reply comes. Bettany reads it, and burns the file in the Well's old lamp.
-- Last scene for both: six years on. Wren, 18, at a lander's hatch, first in the queue. She steps aside for Bettany.
+- *File opened:* Turnover day, the Well full. The engines go out. Twelve ships turn, counted aloud, Arc Nine last.
+- *File kept:* the same day, after hours. Bettany burns the file in the Well's old lamp.
+- Last scene for both: **a hundred and twenty years on.** Another Wren, first in the queue at a lander's hatch, with the bucket. Another Vantongeren flying.
+  Another Nine, and ARC-9. There will be a row about who gets which hill. Bring your gloves.
 
 **Losing** never ends the story. The matter is settled the other way for now, the Clerk enters an appeal, and you fight it again.
 
 ## How it sounds
 
-Short, plain, dry. People who have lived close together all their lives and know what a raised voice can lead to. Jokes
-are quiet. No speeches longer than three lines. No prophecy, no "chosen one", no explaining the world to someone who
-lives in it: let the matter before the Clerk do that.
+Short, plain, dry. People who have lived close together all their lives and know what a raised voice can lead to. Jokes are quiet. No speeches
+longer than three lines. No prophecy, no "chosen one", no explaining the world to someone who lives in it: let the matter before the Clerk do that.
 
 The Clerk always opens: "The matter is this." and closes: "It is settled."

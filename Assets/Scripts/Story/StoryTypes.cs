@@ -1,9 +1,9 @@
 namespace ScrapJockey
 {
-    /// <summary>Everyone who can speak in the story (RSB-T49). Harbour is only ever heard.</summary>
+    /// <summary>Everyone who can speak in the story (RSB-T49).</summary>
     public enum Who
     {
-        None, Clerk, Bettany, Ossian, Wren, WrenGrown, Dov, Thole, Dray, Vantongeren, Mostyn, Lisk, Jory, Bram, Vey, Sunniva, Abara, Harbour
+        None, Clerk, Bettany, Ossian, Wren, WrenGrown, Dov, Thole, Dray, Vantongeren, Mostyn, Lisk, Jory, Bram, Vey, Sunniva, Abara, Sharie
     }
 
     /// <summary>The places a scene can be set in. Corner is the Well again, seen from the stool between rounds.</summary>
@@ -61,13 +61,14 @@ namespace ScrapJockey
         public CornerLine(Who who, string text) { Who = who; Text = text; }
     }
 
-    /// <summary>One matter before the Clerk, and everything said round it.</summary>
+    /// <summary>One matter before the Clerk, and everything said round it. It's fought one against one: Nine for the client, and one jockey for the other side.</summary>
     public sealed class Settlement
     {
         public string Fighter;          // whose robot, by its name on the roster
-        public Who Hand;
-        public string HandName, For;    // as the season page lists them
-        public string Matter;           // the question in a few words
+        public Who Jockey;              // who drives it, alone
+        public string JockeyName, For;  // as the docket lists them: the jockey, and whose side that is
+        public string Client;           // who has hired Nine
+        public string Matter;           // what it's for, as it reads after "fight for:"
         public string Settled;          // what a win settles
         public Scene[] Before, After;
         public Scene Lost, Appeal;

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace ScrapJockey
 {
     /// <summary>
-    /// Plays the story (RSB-T49): which scene comes next, the words as they're said, the log, the season page and the choice.
+    /// Plays the story (RSB-T49): which scene comes next, the words as they're said, the log, the docket and the choice.
     /// Game ticks it in Mode.Story and does what it asks: a bout, the workshop, or back to the title. Between rounds of a
     /// story bout it also shows your corner. Drawing is in StoryPages.cs.
     /// Command line, for pictures, saving nothing: -story N starts at settlement N; -scene NAME plays one scene (its Id, or
@@ -86,8 +86,8 @@ namespace ScrapJockey
             return list;
         }
 
-        /// <summary>Tau Ceti, a little bigger after every matter: a season brings it about a tenth nearer.</summary>
-        float Star => 0.62f + 0.028f * (state != null ? state.at : 0);
+        /// <summary>Tau Ceti. Seventy days are nothing to a crossing of 240 years, so it stays the size it is.</summary>
+        const float Star = 0.62f;
 
         /// <summary>From the title: carries straight on into the opening if there's no story yet.</summary>
         public void Open()
@@ -287,7 +287,7 @@ namespace ScrapJockey
                 if (page == Page.Front) return sure ? new[] { "KEEP MY STORY", "START AGAIN" } : new[] { "CONTINUE", "NEW STORY", "BACK" };
                 if (page != Page.Season) return new string[0];
                 if (state.Step == Step.Done) return new[] { "WORKSHOP", "TITLE" };
-                return new[] { state.Step == Step.Appeal ? "APPEAL" : "NEXT MATTER", Garage.HasNews ? "WORKSHOP (NEW PARTS)" : "WORKSHOP", "TITLE" };
+                return new[] { state.Step == Step.Appeal ? "APPEAL" : "NEXT FIGHT", Garage.HasNews ? "WORKSHOP (NEW PARTS)" : "WORKSHOP", "TITLE" };
             }
         }
 
@@ -306,7 +306,7 @@ namespace ScrapJockey
             else if (item == "KEEP MY STORY") { sure = false; menu = 0; }
             else if (item == "START AGAIN") Begin(New());
             else if (item == "APPEAL") { At(Step.Reading); Resume(); }
-            else if (item == "NEXT MATTER") { At(Step.Before); Resume(); }
+            else if (item == "NEXT FIGHT") { At(Step.Before); Resume(); }
             else if (item.StartsWith("WORKSHOP")) ask = Ask.Workshop;
             else ask = Ask.Title;
         }

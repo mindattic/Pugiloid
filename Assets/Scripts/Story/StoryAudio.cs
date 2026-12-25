@@ -99,6 +99,7 @@ namespace ScrapJockey
                 case Who.Vey: return 0.42f;
                 case Who.Sunniva: return 1.02f;
                 case Who.Abara: return 0.58f;
+                case Who.Sharie: return 1.32f;
                 default: return 0.86f;
             }
         }
@@ -111,7 +112,7 @@ namespace ScrapJockey
             v.clip = tick;
             // The letter nudges the pitch, so a line has a tune to it that's the same every time.
             v.pitch = Pitch(who) * (1f + ((letter * 7) % 5 - 2) * 0.022f);
-            v.volume = who == Who.Harbour ? 0.1f : 0.16f;
+            v.volume = 0.16f;
             v.Play();
         }
 

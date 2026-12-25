@@ -265,16 +265,18 @@ stays off your win-loss record.
 
 ## The story
 
-**STORY** is first on the title. Scrap Jockey's story is one season aboard the *Long Patience*, a fleet of twelve ships in the fourth year of a ten-year
-crossing to Tau Ceti. Its drive makes ten times the speed of light, but can only be lit 20 hours a week, so 11.9 light years take ten years. Quarrels are
-settled by scrap fighters in a drained water tank called the Well. You are the new Hand of Arc Nine, the salvage ship. People call you Nine.
+**STORY** is first on the title. You are a Scrap Jockey: part gladiator, part mechanic, part pilot, hired to settle other people's quarrels one against one.
+The *Long Patience* is a fleet of twelve sublight ships, 120 years into a 240-year crossing to Tau Ceti. A civil war between the ships ended with one rule: no
+one fights with their own hands, and each side sends one jockey in one machine. In seventy days the fleet turns round to start slowing down, and every quarrel
+aboard has to be settled first. You drive for Arc Nine, the salvage ship. People call you Nine.
 
 - **It opens with your gloves on.** Bettany talks you through a jab, a one-two, a block and the first gap in a practice frame, then the story starts. Tab
   (Select) skips a step.
-- **Ten matters, ten bouts**, against the same ten fighters. The Clerk reads both claims before the bell, and says how it was settled after.
+- **Ten quarrels, ten duels**, against the same ten fighters. You fight for the right to eat in Concourse 7B, two degrees on a thermostat, Sharie B.
+  Antoine-Desseray's hand in marriage. The Clerk reads both claims before the bell, and says how it was settled after.
 - **Losing never ends it.** The matter goes against you for now, the Clerk enters an appeal, and you fight it again.
 - **Between rounds** you see your corner, which has something to say about the fighter in front of you. The people you beat come and stand there.
-- **Between matters** the season page shows what's settled, who stands with you and how far there is to go. The workshop is one press away.
+- **Between fights** the docket shows what's settled, who hired you, who stands with you and how long there is until the fleet turns. The workshop is one press away.
 - **Story wins earn parts** just as circuit wins do. They don't count on the circuit's ladder, record or best times.
 - There is one real choice, after the ninth bout.
 
@@ -405,7 +407,7 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 - `ScrapJockey.Game.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
   random ones to look at if you have none. Nothing done in that session is saved.
 - `ScrapJockey.Game.exe -story <n>` starts the story at settlement n (0 the practice and the opening, 11 the ending). `-scene <name>` plays one scene, such as
-  `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the season page and
+  `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the docket and
   `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
   `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that and leaves the file shut. None of these save anything.
 - `ScrapJockey.Game.exe -press "2:down 2.5:enter 6:w"` taps those keys at those seconds, for checking a screen with nobody at the keyboard, even behind other windows. It saves nothing, unless `-save-opponents` lets the workshop write its opponents' files.

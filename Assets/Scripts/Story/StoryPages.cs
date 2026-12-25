@@ -137,9 +137,9 @@ namespace ScrapJockey
         {
             float W = Ui.Width;
             Ui.Text(new Rect(0f, 66f, W, 70f), "THE STORY", 56, Pal.Bright);
-            string where = state.Step == Step.Done ? "THE SEASON IS SETTLED" : state.at == 0 && (state.Step == Step.Opening || state.Step == Step.Spar) ? "THE OPENING" :
-                           (state.Step == Step.Lost || state.Step == Step.Appeal ? "ON APPEAL:  " : "MATTER " + Mathf.Min(state.at + 1, 10) + " OF 10:  ") + Matter.Matter.ToUpperInvariant();
-            Ui.Text(new Rect(0f, 568f, W, 30f), sure ? "THIS GIVES UP THE SEASON SO FAR. PARTS YOU'VE WON ARE KEPT." : where, 20, Pal.Mid);
+            string where = state.Step == Step.Done ? "THE DOCKET IS CLEAR" : state.at == 0 && (state.Step == Step.Opening || state.Step == Step.Spar) ? "THE OPENING" :
+                           (state.Step == Step.Lost || state.Step == Step.Appeal ? "ON APPEAL:  " : "FIGHT " + Mathf.Min(state.at + 1, 10) + " OF 10, FOR:  ") + Matter.Matter.ToUpperInvariant();
+            Ui.Text(new Rect(0f, 568f, W, 30f), sure ? "THIS GIVES UP THE DOCKET SO FAR. PARTS YOU'VE WON ARE KEPT." : where, 20, Pal.Mid);
             DrawItems(604f, 24, true);
         }
 
@@ -176,19 +176,20 @@ namespace ScrapJockey
         // ---------------------------------------------------------------- the season
 
         /// <summary>
-        /// Tau Ceti is 11.9 light years off. Lit, the drive makes ten times the speed of light, but it's lit 20 hours in every
-        /// 168: 1.19 times light on average, so the crossing takes ten years. A dart never has to stop and cool.
+        /// Tau Ceti is 11.9 light years off, and the engines never make light speed. They burn all the way: 120 years speeding up, then
+        /// the fleet turns round and spends 120 slowing down. A steady push covers half the road by half time, so the average is 11.9 / 240
+        /// and the most, at Turnover, is twice that: 9.9% of the speed of light. The docket is fought in the last seventy days before it.
         /// </summary>
-        const float Crossing = 10f, FleetSpeed = 1.19f, DartSpeed = 10f;
+        const float Crossing = 240f, LightYears = 11.9f, TopSpeed = 2f * LightYears / Crossing;
+        const int DocketDays = 70, DaysAFight = 7;
 
-        /// <summary>Years left at this point in the season: a matter is settled about every nineteen days.</summary>
-        float Years => 6f - (12f + 19f * state.at) / 365f;
+        int DaysToTurnover => Mathf.Max(3, DocketDays - DaysAFight * state.at);
 
         void DrawSeason()
         {
             float W = Ui.Width, x = Mathf.Max(24f, W * 0.5f - 600f), wide = Mathf.Min(1200f, W - 48f), right = x + wide * 0.62f;
             Ui.Fill(new Rect(0f, StoryStage.Top, W, StoryStage.Tall), new Color(0f, 0f, 0f, 0.74f));
-            Ui.Text(new Rect(x, 6f, 700f, 44f), "THE SEASON", 34, Pal.Bright, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(x, 6f, 700f, 44f), "THE DOCKET", 34, Pal.Bright, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(x, 6f, wide, 44f), state.appeals == 0 ? "" : state.appeals == 1 ? "1 APPEAL" : state.appeals + " APPEALS", 18, Pal.Mid, TextAnchor.MiddleRight);
 
             Settlement[] all = StoryScript.Season;
@@ -205,10 +206,10 @@ namespace ScrapJockey
                 Color c = next ? Pal.Bright : past ? Pal.Mid : Pal.Dark;
                 Ui.Text(new Rect(x, y, 70f, 38f), (1907 + i).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture), 18, c, TextAnchor.MiddleLeft);
                 if (!past && !next) { Ui.Text(new Rect(x + 76f, y, 400f, 38f), "NOT YET READ", 16, c, TextAnchor.MiddleLeft); continue; }
-                Ui.Text(new Rect(x + 76f, y - 1f, 620f, 22f), past ? all[i].Settled : all[i].Matter, 18, past ? Pal.Bright : c, TextAnchor.MiddleLeft);
-                string who = past && all[i].Hand == Who.Sunniva ? "SUNNIVA ROAKE" : all[i].HandName;
+                Ui.Text(new Rect(x + 76f, y - 1f, 620f, 22f), past ? all[i].Settled : "Fight for: " + all[i].Matter, 18, past ? Pal.Bright : c, TextAnchor.MiddleLeft);
+                string who = past && all[i].Jockey == Who.Sunniva ? "SUNNIVA ROAKE" : all[i].JockeyName;
                 string lost = next && (state.Step == Step.Appeal || state.Step == Step.Lost) ? "     SETTLED AGAINST YOU, FOR NOW" : "";
-                Ui.Text(new Rect(x + 76f, y + 19f, 620f, 18f), all[i].Fighter + "     " + who + ", " + all[i].For + lost, 13, Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x + 76f, y + 19f, 620f, 18f), all[i].Fighter + "     " + who + ", FOR " + all[i].For + (lost != "" ? lost : "     YOU: FOR " + all[i].Client), 13, Pal.Mid, TextAnchor.MiddleLeft);
             }
 
             Ui.Text(new Rect(right, 60f, 420f, 26f), "WITH YOU", 18, Pal.Mid, TextAnchor.MiddleLeft);
@@ -216,7 +217,7 @@ namespace ScrapJockey
             Stands(right, ref at, "BETTANY ROAKE", "trains you");
             Stands(right, ref at, "OSSIAN PELL", "keeps ARC-9 in one piece");
             Stands(right, ref at, "WREN ADEYEMI-STRAND", "carries the water, asks why");
-            for (int i = 0; i < state.at && i < all.Length; i++) Stands(right, ref at, all[i].Hand == Who.Sunniva ? "SUNNIVA ROAKE" : all[i].HandName, all[i].Role);
+            for (int i = 0; i < state.at && i < all.Length; i++) Stands(right, ref at, all[i].Jockey == Who.Sunniva ? "SUNNIVA ROAKE" : all[i].JockeyName, all[i].Role);
 
             DrawVoyage(x, wide);
             DrawItems(656f, 20, true);
@@ -229,27 +230,27 @@ namespace ScrapJockey
             y += 33f;
         }
 
-        /// <summary>The whole crossing, as a line from the yards to Tau Ceti, and how far along it the fleet has got.</summary>
+        /// <summary>The whole crossing, as a line from the Sun to Tau Ceti: half of it done, and where the fleet turns round.</summary>
         void DrawVoyage(float x, float wide)
         {
-            float left = state.Step == Step.Done ? 0f : Years;
-            float far = left * FleetSpeed;
+            bool turned = state.Step == Step.Done;
             const float Y = 562f;
-            float from = x + 150f, to = x + wide - 130f, gone = 1f - left / Crossing;
-            Ui.Text(new Rect(x, Y - 12f, 150f, 24f), "THE YARDS", 14, Pal.Mid, TextAnchor.MiddleLeft);
+            float from = x + 150f, to = x + wide - 130f, gone = 0.5f;
+            Ui.Text(new Rect(x, Y - 12f, 150f, 24f), "THE SUN", 14, Pal.Mid, TextAnchor.MiddleLeft);
             Ui.Fill(new Rect(from, Y - 1f, to - from, 2f), Pal.Dark);
             Ui.Fill(new Rect(from, Y - 2f, (to - from) * gone, 4f), Pal.Bright);
             float ship = from + (to - from) * gone;
             Ui.Fill(new Rect(ship - 3f, Y - 10f, 6f, 20f), Pal.Bright);
-            float s = 4f + state.at * 0.2f;
+            const float s = 5f;
             Ui.Fill(new Rect(to - s, Y - s, s * 2f, s * 2f), Pal.Bright);
             Ui.Fill(new Rect(to - s * 3f, Y - 1f, s * 6f, 2f), Pal.Bright);
             Ui.Fill(new Rect(to - 1f, Y - s * 3f, 2f, s * 6f), Pal.Bright);
             Ui.Text(new Rect(to + 24f, Y - 12f, 110f, 24f), "TAU CETI", 14, Pal.Bright, TextAnchor.MiddleLeft);
-            string say = state.Step == Step.Done ? "THE LONG PATIENCE: ALL TWELVE SHIPS IN, WITH EVERYONE ABOARD" :
-                "THE LONG PATIENCE          " +
-                left.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " YEARS TO GO          " +
-                far.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " LIGHT YEARS          A DART TAKES " + Mathf.RoundToInt(far / DartSpeed * 365.25f) + " DAYS";
+            Ui.Text(new Rect(ship - 90f, Y - 32f, 180f, 20f), turned ? "TURNED ROUND" : "TURNOVER", 13, Pal.Mid);
+            var plain = System.Globalization.CultureInfo.InvariantCulture;
+            string say = "THE LONG PATIENCE          YEAR " + Mathf.RoundToInt(Crossing * 0.5f) + " OF " + Mathf.RoundToInt(Crossing) + "          " +
+                (TopSpeed * 100f).ToString("0.0", plain) + "% OF THE SPEED OF LIGHT          " +
+                (turned ? "SLOWING DOWN, ALL TWELVE SHIPS" : DaysToTurnover + " DAYS TO TURNOVER");
             Ui.Text(new Rect(x, 584f, wide, 24f), say, 16, Pal.Mid);
             if (state.Step == Step.Appeal) Ui.Text(new Rect(x, 612f, wide, 26f), "THE CLERK HAS ENTERED YOUR APPEAL.", 18, Pal.Bright);
         }
