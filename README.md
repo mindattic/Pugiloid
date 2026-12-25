@@ -38,7 +38,7 @@ The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pau
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
 V full-resolution view, F fullscreen. The pad rumbles with the hits.
 
-New to it? **GYM** on the title teaches each punch, balance, combinations and defence in eleven short lessons.
+New to it? **GYM** on the title teaches each punch, balance, combinations and defence in twelve short lessons.
 
 ### The dance: defend, read the gap, answer
 
@@ -63,6 +63,14 @@ Land the punch that fits and the robot moves, which opens the next gap:
 So one blocked jab can become cross, uppercut, uppercut, body, and the last punch of a full chain **breaks** it.
 A punch into a gap squares your feet up, so it never costs balance. The wrong punch, or waiting, lets it cover up, and then
 it swings back. Raising your guard just before the punch lands is a **perfect block**: no damage, and a longer gap.
+
+**Safe or all in.** The second gap of every chain, and some later ones, comes with another beside it, marked with a diamond:
+
+- The **safe** punch goes in the brackets as usual, and the chain goes on to the break.
+- The **all-in** punch does about as much as most of what was left of the chain, and ends it. Its gap closes in about half the time. Come
+  late and the robot is already swinging.
+
+Follow the chain when you're fresh and reading it well. Go all in when you're low on charge, nearly out of round, or one big hit from a knockdown.
 
 Two other things open it: a **counter** (one punch timed into its wind-up; mashing doesn't count), and landing a whole
 named combination of three or more punches.

@@ -18,6 +18,28 @@ namespace ScrapFighter
         /// <summary>What a punch into a guardless robot is worth when it isn't an opening, and what ends a full chain.</summary>
         public const float Chip = 0.35f, Finish = 1.6f;
 
+        /// <summary>
+        /// Going all in (RSB-T67). Beside some gaps there's a second one: a hit there is worth as much as most of what's left of the
+        /// chain, but it ends the chain, it's only there for the first part of the gap's time, and a punch that comes after that is
+        /// met with one.
+        /// </summary>
+        public const float AllInWorth = 5.2f, AllInFor = 0.55f;
+
+        /// <summary>The all-in gap beside that one, for the hand that didn't throw the last punch. Never one the same punch fits.</summary>
+        public static Spot AllIn(Spot safe, int hand)
+        {
+            switch (safe)
+            {
+                case Spot.Face:
+                case Spot.Chin: return Head(hand);
+                case Spot.HeadLeft: return Spot.BodyRight;
+                case Spot.HeadRight: return Spot.BodyLeft;
+                case Spot.BodyLeft:
+                case Spot.BodyRight: return Spot.Face;
+                default: return Spot.None;
+            }
+        }
+
         static Spot Head(int side) => side == 0 ? Spot.HeadLeft : Spot.HeadRight;
         static Spot Body(int side) => side == 0 ? Spot.BodyLeft : Spot.BodyRight;
         public static bool IsHead(Spot s) => s == Spot.Face || s == Spot.Chin || s == Spot.HeadLeft || s == Spot.HeadRight;

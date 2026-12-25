@@ -368,20 +368,54 @@ namespace ScrapFighter
             Ui.Fill(new Rect(W * 0.5f - bar * 0.5f, told ? 168f : 142f, bar, 6f), Pal.Bright);
         }
 
-        /// <summary>Brackets on the gap the robot has left, closing in as it runs out, with the punch that fits beside them (RSB-T27).</summary>
+        /// <summary>
+        /// Brackets on the gap the robot has left, closing in as it runs out, with the punch that fits beside them (RSB-T27). The
+        /// all-in gap, when there is one, is a diamond, with its label on the other side (RSB-T67).
+        /// </summary>
         static void DrawOpening()
         {
             Opponent op = Opponent.I;
-            Spot s = op.OpenSpot;
+            Spot s = op.OpenSpot, all = op.AllInSpot;
             if (s == Spot.None) return;
-            Vector3 v = PlayerRig.I.Cam.WorldToViewportPoint(op.SpotPos);
-            if (v.z <= 0f) return;
-            float x = v.x * Ui.Width, y = (1f - v.y) * Ui.Height, left = op.OpenLeft;
-            float r = 30f + 46f * left, arm = 16f, w = 4f;
-            Color c = left > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark;
+            // The label goes to the side the hand comes from, or out of the way of the other one.
+            bool onLeft = s == Spot.HeadLeft || s == Spot.BodyLeft;
+            if (all != Spot.None)
+            {
+                bool allLeft = all == Spot.HeadLeft || all == Spot.BodyLeft || all == Spot.Face && !onLeft;
+                onLeft = !allLeft;
+                if (OnScreen(op.PosOf(all), out Vector2 at))
+                {
+                    Diamond(at, 15f + 26f * op.AllInLeft, op.AllInLeft > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark);
+                    GapLabel(at, allLeft, OpeningKeys.Of(all), "ALL IN");
+                }
+            }
+            if (!OnScreen(op.PosOf(s), out Vector2 p)) return;
+            Brackets(p, 30f + 46f * op.OpenLeft, op.OpenLeft > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark);
+            GapLabel(p, onLeft, OpeningKeys.Of(s), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax);
+        }
+
+        static bool OnScreen(Vector3 world, out Vector2 at)
+        {
+            Vector3 v = PlayerRig.I.Cam.WorldToViewportPoint(world);
+            at = new Vector2(v.x * Ui.Width, (1f - v.y) * Ui.Height);
+            return v.z > 0f;
+        }
+
+        static void GapLabel(Vector2 p, bool onLeft, string keys, string under)
+        {
+            const float lw = 230f;
+            var at = new Rect(onLeft ? p.x - 88f - lw : p.x + 88f, p.y - 26f, lw, 54f);
+            TextAnchor to = onLeft ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+            Ui.Text(new Rect(at.x, at.y, lw, 32f), keys, 28, Pal.Bright, to);
+            Ui.Text(new Rect(at.x, at.y + 30f, lw, 22f), under, 20, Pal.Bright, to);
+        }
+
+        static void Brackets(Vector2 p, float r, Color c)
+        {
+            const float arm = 16f, w = 4f;
             for (int i = 0; i < 4; i++)
             {
-                float sx = i % 2 == 0 ? -1f : 1f, sy = i < 2 ? -1f : 1f, cx = x + sx * r, cy = y + sy * r;
+                float sx = i % 2 == 0 ? -1f : 1f, sy = i < 2 ? -1f : 1f, cx = p.x + sx * r, cy = p.y + sy * r;
                 for (int shade = 1; shade >= 0; shade--)
                 {
                     float g = shade * 2f;   // a black edge, so it reads over bright armour
@@ -390,13 +424,15 @@ namespace ScrapFighter
                     Ui.Fill(new Rect(cx - w * 0.5f - g, Mathf.Min(cy, cy - sy * arm) - g, w + g * 2f, arm + g * 2f), k);
                 }
             }
-            // The label goes to the side the hand comes from.
-            bool onLeft = s == Spot.HeadLeft || s == Spot.BodyLeft;
-            float lw = 230f;
-            var at = new Rect(onLeft ? x - 88f - lw : x + 88f, y - 26f, lw, 54f);
-            TextAnchor to = onLeft ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            Ui.Text(new Rect(at.x, at.y, lw, 32f), OpeningKeys.Of(s), 28, Pal.Bright, to);
-            Ui.Text(new Rect(at.x, at.y + 30f, lw, 22f), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax, 20, Pal.Bright, to);
+        }
+
+        static void Diamond(Vector2 p, float r, Color c)
+        {
+            Matrix4x4 old = GUI.matrix;
+            GUI.matrix = old * Matrix4x4.TRS(p, Quaternion.Euler(0f, 0f, 45f), Vector3.one);
+            Ui.Frame(new Rect(-r - 2f, -r - 2f, r * 2f + 4f, r * 2f + 4f), Color.black, 9f);
+            Ui.Frame(new Rect(-r, -r, r * 2f, r * 2f), c, 5f);
+            GUI.matrix = old;
         }
 
         /// <summary>The gym: the lesson across the top, the pilot's readouts below.</summary>

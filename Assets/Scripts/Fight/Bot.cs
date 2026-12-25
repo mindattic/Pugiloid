@@ -12,6 +12,8 @@ namespace ScrapFighter
         public float Skill = 0.85f;
         public bool Passive;
         public float Aggression = 1f;
+        /// <summary>How often it goes all in when it can (RSB-T67).</summary>
+        public float Greed = 0.35f;
 
         enum Plan { None, GuardHigh, GuardLow, GuardBoth, Dodge, Duck, GuardBothLow, DodgeAway, Step, HitBody, Still }
 
@@ -26,7 +28,7 @@ namespace ScrapFighter
         float duckLeft, stepSide;
         int drill;
         int seenChain;
-        bool misread;
+        bool misread, greedy;
 
         public void Reset()
         {
@@ -128,14 +130,16 @@ namespace ScrapFighter
                     seenChain = op.Chain;
                     punchCd = Random.Range(0.14f, 0.32f);
                     misread = Random.value > Mathf.Lerp(0.7f, 1f, Skill);
+                    greedy = op.AllInSpot != Spot.None && Random.value < Greed;
                 }
                 if (punchCd > 0f) return p;
                 int hand = Random.Range(0, 2);
+                Spot want = greedy && op.AllInSpot != Spot.None ? op.AllInSpot : seen;
                 for (int i = 0; i < 6; i++)
                 {
                     int side = (hand + i) % 2;
                     var type = (PunchType)(i / 2);
-                    if (Openings.Fits(seen, side, type) == misread || rig.FistBusy(side)) continue;
+                    if (Openings.Fits(want, side, type) == misread || rig.FistBusy(side)) continue;
                     p.Press(side, type);
                     punchCd = 0.35f;
                     return p;

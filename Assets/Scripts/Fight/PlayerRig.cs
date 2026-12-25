@@ -755,7 +755,6 @@ namespace ScrapFighter
             float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish) * PowerScale * Stats.Power;
             bool big = combination != null && combination.Punches.Length >= 3;
             bool loaded = !rush && f.Behind >= 1f && (big || (f.Load >= 1.25f && f.Balance >= 0.5f));
-            Spot aimed = op != null ? op.OpenSpot : Spot.None;
             PunchResult r;
             if (op == null) r = PunchResult.Ignored;
             else if (range > reach && op.Active) r = PunchResult.Short;
@@ -776,7 +775,7 @@ namespace ScrapFighter
                         // Something solid to hit: the feet are set again, whichever hand it was.
                         Feet.Plant();
                         Charge.Gain(Charge.Opening);
-                        Hud.Popup(Openings.NameOf(aimed) + (op.Chain > 1 ? "  X" + op.Chain : "") + "!");
+                        Hud.Popup(Openings.NameOf(op.Found) + (op.Chain > 1 ? "  X" + op.Chain : "") + "!");
                     }
                     if (!rush)
                     {
@@ -787,7 +786,7 @@ namespace ScrapFighter
                     AudioHub.I.Play(heavy ? Sfx.HeavyHit : Sfx.Hit, 1f, rush ? 1.25f : 1f + 0.035f * Mathf.Min(Combo - 1, 8));
                     if (big) AudioHub.I.Play(Sfx.Ready, 0.55f, 1.2f);
                     Juice.I.Rumble(heavy ? 0.6f : 0.2f, heavy ? 0.7f : 0.45f, heavy ? 0.16f : 0.08f);
-                    Juice.I.HitStop(counter || aimed == Spot.Chin && opening ? 0.09f : opening ? 0.065f : loaded ? 0.075f : rush ? 0.02f : 0.045f);
+                    Juice.I.HitStop(counter || op.Found == Spot.Chin && opening ? 0.09f : opening ? 0.065f : loaded ? 0.075f : rush ? 0.02f : 0.045f);
                     Juice.I.Shake(heavy ? 0.05f : 0.025f);
                     if (Effects.I != null) Effects.I.Burst(at, heavy ? 26 : 12, heavy ? 4f : 2.6f);
                     if (counter) Hud.Popup("COUNTER!");

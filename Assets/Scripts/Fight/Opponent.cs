@@ -96,20 +96,17 @@ namespace ScrapFighter
         float coldFor;                     // punches thrown at it on guard a moment ago
 
         /// <summary>Where the gap is, in the world.</summary>
-        public Vector3 SpotPos
+        public Vector3 PosOf(Spot s)
         {
-            get
+            Quaternion r = transform.rotation;
+            switch (s)
             {
-                Quaternion r = transform.rotation;
-                switch (OpenSpot)
-                {
-                    case Spot.Face: return HeadPos + r * new Vector3(0f, 0.01f, -0.18f);
-                    case Spot.Chin: return HeadPos + r * new Vector3(0f, -0.17f, -0.15f);
-                    case Spot.HeadLeft: return HeadPos + r * new Vector3(-0.14f, 0.02f, -0.1f);
-                    case Spot.HeadRight: return HeadPos + r * new Vector3(0.14f, 0.02f, -0.1f);
-                    case Spot.BodyLeft: return TorsoPos + r * new Vector3(-0.2f * Def.Build.Torso, -0.14f, -0.14f);
-                    default: return TorsoPos + r * new Vector3(0.2f * Def.Build.Torso, -0.14f, -0.14f);
-                }
+                case Spot.Face: return HeadPos + r * new Vector3(0f, 0.01f, -0.18f);
+                case Spot.Chin: return HeadPos + r * new Vector3(0f, -0.17f, -0.15f);
+                case Spot.HeadLeft: return HeadPos + r * new Vector3(-0.14f, 0.02f, -0.1f);
+                case Spot.HeadRight: return HeadPos + r * new Vector3(0.14f, 0.02f, -0.1f);
+                case Spot.BodyLeft: return TorsoPos + r * new Vector3(-0.2f * Def.Build.Torso, -0.14f, -0.14f);
+                default: return TorsoPos + r * new Vector3(0.2f * Def.Build.Torso, -0.14f, -0.14f);
             }
         }
 
@@ -124,6 +121,7 @@ namespace ScrapFighter
                 chins = 0;
             }
             tapped = false;
+            allIn = Spot.None;
             open = s;
             openLeft = openLen = seconds;
             comboLeft = 0;
@@ -209,7 +207,8 @@ namespace ScrapFighter
             Driven = false;
             Def = def;
             Posed = false;
-            Dummy = Sparring = false;
+            Dummy = Sparring = TeachAllIn = false;
+            Found = allIn = Spot.None;
             rockedFor = steadyLeft = 0f;
             Charge.Fit(def.ChargeSize);
             Charge.Reset();
@@ -454,16 +453,20 @@ namespace ScrapFighter
             }
 
             // The dance: the punch that fits the gap, and what it does to it.
-            bool fits = State == St.Opened && !rush && Openings.Fits(open, side, type);
+            bool all = State == St.Opened && !rush && allIn != Spot.None && Openings.Fits(allIn, side, type);
+            if (all && AllInSpot == Spot.None) return TooLate();
+            bool fits = all || State == St.Opened && !rush && Openings.Fits(open, side, type);
             Spot spot = State == St.Opened ? open : Spot.None;
             bool finish = false;
             float worth;
             if (fits)
             {
                 Chain++;
-                finish = Chain >= Def.Chain;
-                worth = Openings.Worth(open) * (finish ? Openings.Finish : 1f);
-                if (open == Spot.Chin) { chins++; high = true; }
+                finish = !all && Chain >= Def.Chain;
+                Found = all ? allIn : open;
+                WentAllIn = all;
+                worth = all ? Openings.AllInWorth : Openings.Worth(open) * (finish ? Openings.Finish : 1f);
+                if (Found == Spot.Chin) { chins++; high = true; }
             }
             else worth = rush || counter || Dummy || State == St.Taunt || State == St.Stagger ? 1f : Openings.Chip;
 
@@ -518,6 +521,17 @@ namespace ScrapFighter
             hitWindow = 1.2f;
 
             if (State == St.Stagger && StateTime == 0f) return fits ? PunchResult.Opening : PunchResult.Hit;   // that cracked the plate
+            if (all)
+            {
+                // Everything on one punch: it lands like a break, and the chain is spent.
+                Hud.Callout("ALL IN!");
+                Juice.I.HitStop(0.12f);
+                AudioHub.I.Play(Sfx.Armor, 0.9f, 0.75f);
+                if (Effects.I != null) Effects.I.Burst(PosOf(Found), 30, 4.2f);
+                steadyLeft = 2.2f;
+                Stagger(0.45f, true);
+                return PunchResult.Opening;
+            }
             if (finish)
             {
                 Hud.Callout("BREAK!");
@@ -538,6 +552,7 @@ namespace ScrapFighter
             if (fits)
             {
                 OpenUp(Openings.Next(open, side, chins), Def.OpenTime * Mathf.Pow(Openings.Hurry, Chain), false);
+                OfferAllIn(side);
                 return PunchResult.Opening;
             }
             if (spot != Spot.None)

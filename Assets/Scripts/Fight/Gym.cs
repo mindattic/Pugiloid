@@ -22,6 +22,8 @@ namespace ScrapFighter
             public bool Sparring;
             /// <summary>Counts blocks and evasions rather than punches.</summary>
             public bool Defence;
+            /// <summary>The robot offers the all-in gap (RSB-T67).</summary>
+            public bool AllIn;
         }
 
         /// <summary>The lesson it opens on (-gym N on the command line).</summary>
@@ -48,7 +50,8 @@ namespace ScrapFighter
 
         static string OpenKeys()
         {
-            Spot s = Opponent.I.OpenSpot;
+            Spot s = Opponent.I.OpenSpot, all = Opponent.I.AllInSpot;
+            if (all != Spot.None) return Openings.NameOf(s) + "   " + OpeningKeys.Of(s) + "      ALL IN   " + OpeningKeys.Of(all);
             return s == Spot.None ? "BLOCK OR SLIP, THEN ANSWER" : Openings.NameOf(s) + "   " + OpeningKeys.Of(s);
         }
 
@@ -78,6 +81,8 @@ namespace ScrapFighter
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening ? 1 : 0 },
                 new Lesson { Title = "THE DANCE", Goal = 2, Sparring = true, Body = "Hit the gap and it moves, and that opens the next. Follow it to the end twice. The chin hurts most.",
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening && Opponent.I.Chain >= Opponent.I.ChainMax ? 1 : 0 },
+                new Lesson { Title = "ALL IN", Goal = 2, Sparring = true, AllIn = true, Body = "Sometimes there's a second gap, in a diamond. It hurts far more, but it ends the chain. Be quick: late, and you're hit back.",
+                    Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening && Opponent.I.WentAllIn ? 1 : 0 },
                 new Lesson { Title = "THE FUNDAMENTALS", Goal = 1, Body = "Jab, cross, lean right and roll under to the left, left hook, right hook, jab, jab, right uppercut.",
                     Keys = () => OneTwo + ",   UNDER,   " + K(0, PunchType.Hook) + ",   " + K(1, PunchType.Hook) + ",   " + K(0, PunchType.Straight) + ",   " + K(0, PunchType.Straight) + ",   " + K(1, PunchType.Upper),
                     Score = r => r.Landed && r.Combination == "FUNDAMENTALS" ? 1 : 0 },
@@ -114,6 +119,7 @@ namespace ScrapFighter
             PlayerRig.I.Controls = false;
             PlayerRig.I.NoRush = false;
             Opponent.I.SetGym(false, false);
+            Opponent.I.TeachAllIn = false;
             Opponent.I.Active = false;
         }
 
@@ -125,6 +131,7 @@ namespace ScrapFighter
             lastSide = -1;
             bool spar = !Done && lessons[i].Sparring;
             Opponent.I.SetGym(!spar, spar);
+            Opponent.I.TeachAllIn = !Done && lessons[i].AllIn;
             defenceFrom = PlayerRig.I.Blocks + PlayerRig.I.Evades;
             PlayerRig.I.NoRush = !Done;
         }
