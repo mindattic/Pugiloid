@@ -127,13 +127,25 @@ namespace ScrapFighter
             m.Mirror(1f);
         }
 
-        /// <summary>The ram that drives the forearm out past arm's length: three chrome stages, one metre end to end.</summary>
-        public static void Ram(M m)
+        /// <summary>The upper arm, half its length either side of the middle, up +Y to the elbow: a biceps and triceps in two shells, a shoulder ball and the elbow's drum (RSB-T77).</summary>
+        public static void UpperArm(M m, float side, float length)
         {
+            float h = length * 0.5f;
+            m.Mirror(side).At(0f, 0f, 0f);
+            m.Loft(Dark, 12, 2.2f, R(-h, 0.05f, 0.05f), R(-h * 0.4f, 0.058f, 0.06f), R(h * 0.3f, 0.05f, 0.052f), R(h, 0.036f, 0.036f));
+            m.Loft(Shell, 12, 2.2f, R(-h - 0.05f, 0.03f, 0.03f), R(-h - 0.02f, 0.072f, 0.072f), R(-h * 0.75f, 0.082f, 0.08f), R(-h * 0.5f, 0.066f, 0.066f));
+            foreach (float yaw in new[] { 0f, 180f })
+            {
+                m.At(Quaternion.Euler(0f, yaw, 0f) * V(0f, 0f, -0.056f), Quaternion.Euler(0f, yaw, 0f));
+                m.Cut(yaw > 0f ? Inner : Shell, 0.03f, 0.22f, 7f, -0.036f, -h * 0.4f, 0.036f, -h * 0.4f, 0.046f, 0f, 0.028f, h * 0.68f, -0.028f, h * 0.68f, -0.046f, 0f);
+            }
+            m.At(0.058f, 0f, 0f, 0f, -90f);
+            m.Cut(Edge, 0.02f, 0.24f, 4f, -0.024f, -h * 0.34f, 0.024f, -h * 0.34f, 0.018f, h * 0.55f, -0.018f, h * 0.55f);
+            // The elbow: a drum on the hinge between two bright caps.
             m.At(0f, 0f, 0f);
-            m.Rod(M.Steel, V(0f, -0.5f, 0f), V(0f, -0.1f, 0f), 0.026f, 0.026f, 10);
-            m.Rod(M.Chrome, V(0f, -0.12f, 0f), V(0f, 0.22f, 0f), 0.02f, 0.02f, 10);
-            m.Rod(M.Chrome, V(0f, 0.2f, 0f), V(0f, 0.5f, 0f), 0.014f, 0.014f, 10);
+            m.Rod(Inner, V(-0.048f, h, 0f), V(0.048f, h, 0f), 0.05f, 0.05f, 14);
+            foreach (float s in new[] { -1f, 1f }) m.Rod(M.Chrome, V(s * 0.047f, h, 0f), V(s * 0.062f, h, 0f), 0.034f, 0.026f, 12);
+            m.Mirror(1f);
         }
     }
 }

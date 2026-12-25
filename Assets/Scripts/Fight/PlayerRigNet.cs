@@ -110,6 +110,7 @@ namespace ScrapFighter
             Vector3 off = netAt - stance;
             stance = off.magnitude > 0.9f ? netAt : stance + off * (1f - Mathf.Exp(-dt * (inp.Move.sqrMagnitude > 0.01f ? 3f : 9f)));
 
+            arms.Begin();
             for (int s = 0; s < 2; s++)
             {
                 Fist f = fists[s];
@@ -120,6 +121,7 @@ namespace ScrapFighter
                 f.GuardFor = f.GuardHigh || f.GuardLow ? f.GuardFor + dt : 0f;
                 TickFist(s, f, dt);
             }
+            PoseArms();
             CameraBits(dt);
         }
 

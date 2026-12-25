@@ -332,7 +332,7 @@ A whole robot of one fighter's parts comes to:
 | Vesper | 105 | 102 | 89 | 114 | 94 | 112 |
 | Sovereign | 108 | 105 | 112 | 80 | 105 | 114 |
 
-The fists and forearms you fit are the ones you see in front of you. Your robot goes into the circuit, the gym and `-robot` bouts;
+The fists and forearms you fit are the ones you see in front of you, on arms joined to your shoulders and hips: a punch turns the whole body. Your robot goes into the circuit, the gym and `-robot` bouts;
 only your own circuit and story bouts win parts, and only circuit bouts go on your record.
 
 ## The workshop: design an opponent
@@ -418,6 +418,7 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 | `Assets/Scripts/Flow` | Game (title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures), RobotFiles (the game's hold on the robots folder) |
 | `Assets/Scripts/Story` | The story: StoryScript and StorySeason (every word), Cast (the people), Sets (the places), Tableau (who stands where and what the camera does), StoryStage (puts it on screen), StoryMode and StoryPages (what comes next, and the words over it), StoryAudio, StorySave |
 | `Assets/Boxers` | The boxer sheets (`tools/boxer-sheets.ps1`) |
+| `Packages/com.mindattic.unity.skeleton` | The skeleton behind the pilot's arms: bones, joint limits, reaching and physics, for any Unity game. It has its own README |
 | `Assets/Editor/BuildScript.cs` | URP asset, material, scene, player settings, and the batch build |
 
 ## The parts

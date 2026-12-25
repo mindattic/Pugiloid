@@ -6,7 +6,7 @@ namespace ScrapFighter
 {
     /// <summary>
     /// The pilot's side of the ring (RSB-T2, RSB-T10). The camera is the robot's head; in front of it are its two
-    /// arms, each built from separate pieces (fist, forearm, upper arm) on a shoulder-elbow-fist rig, with a strip of
+    /// arms, each built from separate pieces (fist, forearm, upper arm) on one skeleton from the hips up, with a strip of
     /// chest plate below. Each hand throws a straight (jab / cross), a hook and an uppercut to the body, or blocks.
     ///
     /// Power comes from stance, not from the button. The body carries two numbers: coil (the hips and shoulders
@@ -96,8 +96,8 @@ namespace ScrapFighter
 
         sealed class Fist
         {
-            public Transform T, Fore, Ram;
-            public MetalPart R, RFore;
+            public Transform T, Fore, Upper;
+            public MetalPart R, RFore, RUpper;
             public float GuardFor;         // how long this hand has been up
             public string From = Garage.Stock, ForeFrom = Garage.Stock;     // whose fist and forearm these are
             public float Size = 1f, Thick = 1f;
@@ -110,8 +110,7 @@ namespace ScrapFighter
             public Vector3 Pos;
             public Quaternion Rot;
             public bool GuardHigh, GuardLow;
-            public float Flash;
-            public Vector3 Elbow;
+            public float Flash, Out;       // Out: how far into its punch it is, 0..1
         }
 
         readonly Fist[] fists = new Fist[2];
@@ -153,19 +152,20 @@ namespace ScrapFighter
             for (int s = 0; s < 2; s++)
             {
                 string n = s == 0 ? "Left" : "Right";
-                // The upper arms are out of sight below the view, so there are none.
                 GameObject go = Piece(n + "Fist", camGo.transform);
                 go.transform.localScale = Vector3.one * GloveScale;
                 GameObject fore = Piece(n + "Forearm", camGo.transform);
+                GameObject upper = Piece(n + "UpperArm", camGo.transform);
                 float side = Sx(s);
                 fists[s] = new Fist
                 {
                     T = go.transform, R = MetalPart.Add(go, Shape(m => Gauntlet.Fist(m, side))),
-                    Fore = fore.transform, RFore = MetalPart.Add(fore, Shape(m => Gauntlet.Forearm(m, side, ArmLen))),
-                    Ram = MetalPart.Add(Piece(n + "Ram", camGo.transform), Shape(Gauntlet.Ram)).transform
+                    Fore = fore.transform, RFore = MetalPart.Add(fore, Shape(m => Gauntlet.Forearm(m, side, PilotArms.ForeLength))),
+                    Upper = upper.transform, RUpper = MetalPart.Add(upper, Shape(m => Gauntlet.UpperArm(m, side, PilotArms.UpperLength)))
                 };
                 fists[s].Pos = RestPose(s, false, false, out fists[s].Rot);
             }
+            PoseArms();
             PlaceCamera(0f);
         }
 
@@ -176,7 +176,8 @@ namespace ScrapFighter
             return go;
         }
 
-        const float ArmLen = 0.44f, GloveScale = 0.86f;
+        const float GloveScale = 0.86f;
+        readonly PilotArms arms = new PilotArms();
 
         /// <summary>
         /// Puts the pilot in a robot (RSB-T34): its parts' stats, and its own fists and forearms in the view. No plan is the
@@ -201,7 +202,11 @@ namespace ScrapFighter
                 f.Thick = a != null ? 1f + (a.Arm - 1f) * 0.45f : 1f;
                 f.T.localScale = Vector3.one * (GloveScale * f.Size);
                 if (f.From != fist) f.R.Show(Worn("fist", fist, s, b, m => Gauntlet.Fist(m, side)));
-                if (f.ForeFrom != fore) f.RFore.Show(Worn("fore", fore, s, a, m => Gauntlet.Forearm(m, side, ArmLen)));
+                if (f.ForeFrom != fore) {
+                    // The upper arm is painted to go with the forearm.
+                    f.RFore.Show(Worn("fore", fore, s, a, m => Gauntlet.Forearm(m, side, PilotArms.ForeLength)));
+                    f.RUpper.Show(Worn("upper", fore, s, a, m => Gauntlet.UpperArm(m, side, PilotArms.UpperLength)));
+                }
                 f.From = fist;
                 f.ForeFrom = fore;
             }
@@ -291,7 +296,7 @@ namespace ScrapFighter
             {
                 f.T.gameObject.SetActive(on);
                 f.Fore.gameObject.SetActive(on);
-                if (!on) f.Ram.gameObject.SetActive(false);
+                f.Upper.gameObject.SetActive(on);
             }
         }
 
@@ -444,6 +449,7 @@ namespace ScrapFighter
             if (live && !rushOn) Queue(inp);
             else queueLeft = 0f;
 
+            arms.Begin();
             for (int s = 0; s < 2; s++)
             {
                 Fist f = fists[s];
@@ -460,6 +466,7 @@ namespace ScrapFighter
                 }
                 TickFist(s, f, dt);
             }
+            PoseArms();
 
             if (rushLeft > 0) TickRush(dt);
             else if (rushOn && fists[0].S == FS.Idle && fists[1].S == FS.Idle) rushOn = false;
@@ -612,17 +619,15 @@ namespace ScrapFighter
 
             Vector3 target = rest;
             Quaternion rot = restRot;
-            float hookness = 0f, upness = 0f;
+            f.Out = 0f;
             if (f.S != FS.Idle)
             {
                 f.T0 += dt;
                 Vector3 hitLocal = PunchTargetLocal(s, f.Type);
                 Vector3 ctrl = Vector3.Lerp(rest, hitLocal, 0.5f);
-                if (f.Type == PunchType.Hook) ctrl += new Vector3(Sx(s) * 0.55f, 0.1f, -0.1f);
-                else if (f.Type == PunchType.Upper) ctrl += new Vector3(0f, -0.35f, -0.1f);
-                Quaternion punchRot = Quaternion.LookRotation(hitLocal - rest + new Vector3(0, 0, 0.3f), Vector3.up);
-                if (f.Type == PunchType.Hook) punchRot *= Quaternion.Euler(0f, 0f, -Sx(s) * 75f);
-                else if (f.Type == PunchType.Upper) punchRot *= Quaternion.Euler(0f, 0f, -Sx(s) * 90f);
+                if (f.Type == PunchType.Hook) ctrl += new Vector3(Sx(s) * 0.35f, 0.05f, -0.05f);
+                else if (f.Type == PunchType.Upper) ctrl += new Vector3(0f, -0.3f, -0.05f);
+                Quaternion punchRot = PilotArms.Landing(s, f.Type, hitLocal);
                 float shape;
                 bool going = f.S == FS.Out, coming = f.S == FS.Back;
                 switch (f.S)
@@ -664,8 +669,8 @@ namespace ScrapFighter
                 }
                 // The head goes with it. In a flurry the body stays behind the hands, or the view would only shake.
                 head.Punch(s, f.Type, going ? shape : 1f, coming ? shape : 1f, rushing ? 0.35f : Mathf.Lerp(0.8f, 1.2f, (f.Load - 0.5f) / 1.1f));
-                if (f.Type == PunchType.Hook) hookness = shape;
-                else if (f.Type == PunchType.Upper) upness = shape;
+                f.Out = shape;
+                arms.Punch(s, f.Type, shape);
                 f.Pos = target;
                 f.Rot = rot;
             }
@@ -677,10 +682,6 @@ namespace ScrapFighter
                 f.Rot = Quaternion.Slerp(f.Rot, rot, k);
             }
 
-            f.T.localPosition = f.Pos;
-            f.T.localRotation = f.Rot;
-            Arm(s, f, hookness, upness);
-
             f.Flash = Mathf.MoveTowards(f.Flash, 0f, dt * 5f);
             float glow = RushReady && Mathf.Repeat(Time.time * 6f, 1f) < 0.5f ? 0.9f : 0f;
             // The loaded hand glows: the stance is telling you which punch is ready.
@@ -688,7 +689,6 @@ namespace ScrapFighter
             float tint = 1f + f.Flash + glow;
             f.R.Tint = tint;
             f.RFore.Tint = 1f + f.Flash * 0.5f;
-            
         }
 
         static Vector3 Bezier(Vector3 a, Vector3 c, Vector3 b, float u)
@@ -697,51 +697,33 @@ namespace ScrapFighter
             return v * v * a + 2f * v * u * c + u * u * b;
         }
 
-        /// <summary>Shoulder, elbow, fist: the upper arm keeps its length, the forearm rides a piston out to the fist.</summary>
-        void Arm(int s, Fist f, float hookness, float upness)
+        /// <summary>The body turns to where both hands have it, and each arm reaches from its shoulder (RSB-T77).</summary>
+        void PoseArms()
         {
-            float sx = Sx(s);
-            Vector3 shoulder = new Vector3(sx * 0.34f, -0.5f, -0.05f);
-            Vector3 wrist = f.Pos + f.Rot * new Vector3(0f, 0f, -0.15f * GloveScale * f.Size);
-            Vector3 d = wrist - shoulder;
-            float dist = d.magnitude;
-            const float upperLen = ArmLen, foreLen = ArmLen;
-            Vector3 bend = new Vector3(sx * 0.75f, -0.65f, 0f);
-            bend = Vector3.Lerp(bend, new Vector3(sx * 0.6f, 0.55f, 0f), hookness);   // a hook lifts the elbow
-            bend = Vector3.Lerp(bend, new Vector3(sx * 0.15f, -1f, 0f), upness);      // an uppercut tucks it
-            Vector3 dn = dist > 1e-4f ? d / dist : Vector3.forward;
-            bend = (bend - dn * Vector3.Dot(bend, dn)).normalized;
-            Vector3 elbow;
-            if (dist < upperLen + foreLen)
+            arms.Body();
+            for (int s = 0; s < 2; s++)
             {
-                float a = (upperLen * upperLen - foreLen * foreLen + dist * dist) / (2f * dist);
-                float h = Mathf.Sqrt(Mathf.Max(0f, upperLen * upperLen - a * a));
-                elbow = shoulder + dn * a + bend * h;
-            }
-            else elbow = shoulder + dn * (upperLen * 0.92f) + bend * (upperLen * 0.38f);
-            f.Elbow = elbow;
-            // Past arm's length the forearm keeps its shape and rides out on its ram.
-            Vector3 reach = wrist - elbow;
-            float over = reach.magnitude - ArmLen;
-            bool ram = over > 0.02f && f.Fore.gameObject.activeSelf;
-            if (f.Ram.gameObject.activeSelf != ram) f.Ram.gameObject.SetActive(ram);
-            Vector3 heel = over > 0f ? wrist - reach.normalized * ArmLen : elbow;
-            Segment(f.Fore, heel, wrist);
-            f.Fore.localScale = Vector3.Scale(f.Fore.localScale, new Vector3(f.Thick, 1f, f.Thick));
-            if (ram)
-            {
-                Segment(f.Ram, elbow, heel + reach.normalized * 0.05f);
-                f.Ram.localScale = new Vector3(1f, over + 0.05f, 1f);
+                Fist f = fists[s];
+                float wrist = WristBack * f.Size;
+                arms.Reach(s, f.Pos, f.Rot, wrist, f.Type, f.Out);
+                arms.Glove(s, wrist, out Vector3 at, out Quaternion rot);
+                f.T.localPosition = at;
+                f.T.localRotation = rot;
+                arms.Fore(s, out at, out rot);
+                Lay(f.Fore, at, rot, f.Thick);
+                arms.Upper(s, out at, out rot);
+                Lay(f.Upper, at, rot, f.Thick);
             }
         }
 
-        // A limb is modelled round its middle, up toward the wrist.
-        static void Segment(Transform t, Vector3 low, Vector3 high)
+        // From the middle of a glove back to its wrist.
+        const float WristBack = 0.15f * GloveScale;
+
+        static void Lay(Transform t, Vector3 at, Quaternion rot, float thick)
         {
-            Vector3 d = high - low;
-            t.localPosition = (low + high) * 0.5f;
-            t.localRotation = Rigging.Along(d.sqrMagnitude > 1e-8f ? d : Vector3.up, Vector3.right);
-            t.localScale = new Vector3(1f, Mathf.Max(0.05f, d.magnitude / ArmLen), 1f);
+            t.localPosition = at;
+            t.localRotation = rot;
+            t.localScale = new Vector3(thick, 1f, thick);
         }
 
         void Resolve(int s, Fist f)
@@ -823,22 +805,10 @@ namespace ScrapFighter
 
         Vector3 RestPose(int s, bool gHigh, bool gLow, out Quaternion rot)
         {
-            float sx = Sx(s);
-            if (gHigh)
-            {
-                rot = Quaternion.Euler(-62f, -sx * 14f, -sx * 24f);
-                return new Vector3(sx * 0.115f, -0.1f, 0.52f);
-            }
-            if (gLow)
-            {
-                rot = Quaternion.Euler(-24f, -sx * 38f, -sx * 20f);
-                return new Vector3(sx * 0.16f, -0.29f, 0.56f);
-            }
             float bob = Mathf.Sin(Time.time * 3f + s * 1.3f) * 0.008f;
-            // Hands up in front of the chin, the lead a little ahead. The loaded hand is drawn back and turned in.
             float cock = s == 1 ? Mathf.Max(0f, body.Coil) : Mathf.Max(0f, -body.Coil);
-            rot = Quaternion.Euler(-34f - cock * 6f, -sx * (20f + cock * 8f), -sx * 14f);
-            return new Vector3(sx * (0.215f + cock * 0.03f), (s == 0 ? -0.175f : -0.195f) + bob - cock * 0.015f, (s == 0 ? 0.64f : 0.6f) - cock * 0.07f);
+            Vector3 at = PilotArms.Guard(s, gHigh, gLow, cock, out rot);
+            return gHigh || gLow ? at : at + new Vector3(0f, bob, 0f);
         }
 
         Vector3 PunchTargetLocal(int s, PunchType t)
@@ -851,11 +821,8 @@ namespace ScrapFighter
             Vector3 world = high ? op.HeadPos + op.transform.rotation * new Vector3(sx * (t == PunchType.Hook ? 0.16f : 0.08f), -0.02f, -0.3f)
                                  : op.TorsoPos + op.transform.rotation * new Vector3(sx * 0.14f, -0.12f, -0.4f);
             Vector3 local = Cam.transform.InverseTransformPoint(world);
-            // Foreshortened, like every first-person boxer: the fist travels about a metre down the line to the
-            // target, so on screen it lands over the target while the arm stays the length of an arm.
-            float len = local.magnitude;
-            if (len > 0.9f) local *= 0.9f / len;
-            return local;
+            // Down the line to the target as far as the arm goes, so on screen it lands over the target.
+            return arms.WithinReach(s, t, local, WristBack * fists[s].Size);
         }
 
         // How far the weight carries the view, in metres each way from the middle, and how far it and the coil turn it, in degrees.
