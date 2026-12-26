@@ -167,6 +167,7 @@ namespace ScrapJockey
         public bool FliesOut;                  // gets back out to its range after an attack
         // How it stands on guard.
         public float Lean = -7f, Sway = 0.07f, SwayRate = 1.3f, Bob = 0.03f, BobRate = 2.4f, Circle, HandDrop;
+        public float Shift = 1f;           // how much it passes its weight from foot to foot
         public SpecialMove Special;
         public Quirk Quirk;
         public Moveset Copy() => (Moveset)MemberwiseClone();
@@ -437,7 +438,7 @@ namespace ScrapJockey
             {
                 Summary = "Three-punch phrases, dead on the beat",
                 Even = true, LeadSide = 0.5f, Nettle = 0f, Punish = 0.2f,
-                Lean = -4f, Sway = 0.1f, SwayRate = 3.31f, Bob = 0f, BobRate = 3.31f,      // sways once every two beats of its pause
+                Lean = -4f, Sway = 0.1f, SwayRate = 3.31f, Bob = 0f, BobRate = 3.31f, Shift = 0.4f,      // sways once every two beats of its pause
                 Sequences = new[]
                 {
                     new Sequence("J j B", 1f), new Sequence("J J h", 1f), new Sequence("B b H", 0.8f), new Sequence("J b J", 1.2f, When.PilotHigh)

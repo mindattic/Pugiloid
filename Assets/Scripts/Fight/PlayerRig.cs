@@ -276,10 +276,10 @@ namespace ScrapJockey
 
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
 
-        public void KnockDown()
         /// <summary>Damage wears off, painfully slowly (RSB-T103).</summary>
         public void Mend(float dt) => Hp = Mathf.Min(MaxHp, Hp + MaxHp * Fighter.Mend * dt);
 
+        public void KnockDown()
         {
             Down = true;
             rushLeft = 0;
@@ -852,6 +852,9 @@ namespace ScrapJockey
             float forward = body.Weight, sunk = Mathf.Abs(forward);
             pos += f * (forward * WeightDrive) - right * (forward * WeightAcross) + Vector3.down * (sunk * WeightSink);
             pos += right * head.At.x + Vector3.up * head.At.y + f * head.At.z;
+            // Never quite still: the pilot's own machine rocks from foot to foot too, slightly, and out of time (RSB-T104).
+            float rock = Down ? 0f : Mathf.PerlinNoise(Time.time * 0.85f, 3.7f) * 2f - 1f;
+            pos += right * (rock * 0.05f) + f * (rock * -0.025f) + Vector3.down * (Mathf.Abs(rock) * 0.012f);
             Vector3 look = (Opponent.I != null ? Flat(Opponent.I.transform.position) : Vector3.zero) + new Vector3(0f, 1.52f, 0f)
                            + right * (Lean * 0.27f) + Vector3.up * (-DuckAmount * 0.2f);
             // Losing the base tips the horizon the way the feet have turned, and it wavers.

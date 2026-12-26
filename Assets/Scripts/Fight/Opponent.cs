@@ -176,7 +176,8 @@ namespace ScrapJockey
         const float StepTime = 0.17f, StepWhenOff = 0.15f, StepLift = 0.07f;
         float lunge;                       // how far it has driven in behind a punch
         Vector3 kickHead, kickHeadVel, kickTorso, kickTorsoVel;
-        float lean, twist, slipX, slipTarget, slipLeft, headLift;
+        float shift, shiftVel, shiftTo, shiftFor, stepIn, stepTo;    // its weight, -1 on the rear foot .. 1 on the lead one, and a half step in or out
+        float lean, twist, hips, dip, slipX, slipTarget, slipLeft, headLift;
         float guardTimer, attackTimer, adaptTimer, hitWindow, recoverLen, staggerLen;
         int comboLeft, hitsInWindow;
         float rockedFor, steadyLeft;     // how long it's been kept rocked, and how long it can't be again
@@ -235,7 +236,8 @@ namespace ScrapJockey
             Guard = Guard.High;
             Active = false;
             kickHead = kickHeadVel = kickTorso = kickTorsoVel = Vector3.zero;
-            lean = twist = slipX = slipTarget = headLift = lunge = 0f;
+            shift = shiftVel = shiftTo = shiftFor = stepIn = stepTo = 0f;
+            lean = twist = hips = dip = slipX = slipTarget = headLift = lunge = 0f;
             zoneHits[0] = zoneHits[1] = 0;
             for (int i = 0; i < flash.Length; i++) flash[i] = 0f;
             // Per-bout AI clocks: left over from the last bout they fired at once (a stale
@@ -365,12 +367,12 @@ namespace ScrapJockey
             ResetAttackTimer(1f);
         }
 
-        public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
-
-        /// <summary>
         /// <summary>Damage wears off it at the same pace as the pilot (RSB-T103).</summary>
         public void Mend(float dt) => Hp = Mathf.Min(MaxHp, Hp + MaxHp * Fighter.Mend * dt);
 
+        public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
+
+        /// <summary>
         /// The boxer gallery (RSB-T13) holds a pose for its picture: the state and its clock stop where they're put,
         /// and the rig still settles into the pose. Pose a strike after its wind-up, so the fist sets off from there.
         /// </summary>
@@ -1164,10 +1166,58 @@ namespace ScrapJockey
             kickHead += kickHeadVel * dt;
             kickTorsoVel += (-k * kickTorso - c * kickTorsoVel) * dt;
             kickTorso += kickTorsoVel * dt;
+            ShiftWeight(Mathf.Min(dt, 0.04f));
             for (int i = 0; i < flash.Length; i++) flash[i] = Mathf.MoveTowards(flash[i], 0f, dt * 5f);
 
             if (slipLeft > 0f) { slipLeft -= dt; if (slipLeft <= 0f) slipTarget = 0f; }
             slipX = Mathf.Lerp(slipX, slipTarget, 1f - Mathf.Exp(-dt * 16f));
+        }
+
+        /// <summary>
+        /// A boxer is never still (RSB-T104): the weight goes from one foot to the other and back, sometimes only halfway, never quite in
+        /// time, with a half step in or out now and then. It goes on just the same whatever it means to throw, so it gives nothing away.
+        /// A punch loads the foot on its own side and drives off it.
+        /// </summary>
+        void ShiftWeight(float dt)
+        {
+            float to = 0f;
+            bool loose = State == St.Idle || State == St.Feint || State == St.Recover;
+            if (Posed) { }
+            else if (loose)
+            {
+                shiftFor -= dt;
+                if (shiftFor <= 0f)
+                {
+                    float full = Random.Range(0.6f, 1f);
+                    shiftTo = Random.value < 0.78f ? (shiftTo > 0f ? -full : full) : shiftTo * Random.Range(-0.3f, 0.5f);
+                    shiftFor = Random.Range(0.28f, 0.75f) / Mathf.Clamp(Moves.SwayRate / 1.5f, 0.65f, 1.5f);
+                    if (Random.value < 0.35f) stepTo = Random.Range(-0.13f, 0.17f);
+                }
+                to = shiftTo * Moves.Shift;
+            }
+            else if (State == St.Windup) to = Sx(Current.Side) * 0.8f;
+            else if (State == St.Strike) to = -Sx(Current.Side);
+            // A spring, a little loose: it sinks into each foot and comes off it.
+            shiftVel += ((to - shift) * 60f - shiftVel * 12f) * dt;
+            shift += shiftVel * dt;
+            stepIn = Mathf.MoveTowards(stepIn, loose && !Posed ? stepTo * Moves.Shift : 0f, dt * 0.5f);
+        }
+
+        /// <summary>
+        /// The nearest place to <paramref name="fist"/> a boxer's shoulder lets it go (RSB-T101). Up by the shoulder a fist hardly goes behind the
+        /// line of the chest, and down by the hip only a little way; it can't be inside the chest, or further off than the arm is long.
+        /// What puts a fist well back is the turn of the body.
+        /// </summary>
+        static Vector3 Within(Vector3 fist, Vector3 shoulder, Quaternion chest, float side, float arm)
+        {
+            Vector3 d = Quaternion.Inverse(chest) * (fist - shoulder);
+            d.x *= side;
+            float behind = Mathf.Lerp(0.03f, 0.24f, Mathf.InverseLerp(-0.2f, -0.5f, d.y));
+            float across = Mathf.InverseLerp(0f, -0.12f, d.x) * Mathf.InverseLerp(0.4f, 0.25f, d.y);
+            d.z = Mathf.Min(d.z, Mathf.Lerp(behind, -0.22f, across));
+            d = Vector3.ClampMagnitude(d, arm * 0.985f);
+            d.x *= side;
+            return shoulder + chest * d;
         }
 
         static float Sx(int s) => s == 0 ? -1f : 1f;
@@ -1223,10 +1273,11 @@ namespace ScrapJockey
             hop = Mathf.Lerp(hop, tell != null ? tell.Back : 0f, ease);
             rise = Mathf.Lerp(rise, tell != null ? tell.Rise * TellStep(tell) : 0f, ease);
 
-            Vector3 pelvis = new Vector3(sway, f.PelvisY + bob * 0.5f - lunge * 0.1f + rise, hop - lunge);
+            Vector3 pelvis = new Vector3(sway + shift * 0.15f, f.PelvisY + bob * 0.5f - lunge * 0.1f + rise - Mathf.Abs(shift) * 0.045f, hop + stepIn - shift * 0.08f - lunge);
             if (Driven && State != St.Down && State != St.KO) pelvis.y += net.View.Tall * 0.05f - net.View.Duck * 0.4f;
-            Quaternion pelvisRot = Quaternion.Euler(0f, twist * 0.4f, 0f);
-            Quaternion torsoRot = Quaternion.Euler(lean, twist, -sway * 25f);
+            float loosened = State == St.Windup || State == St.Strike ? 0f : 1f;
+            Quaternion pelvisRot = Quaternion.Euler(0f, hips - shift * 9f, -shift * 5f);
+            Quaternion torsoRot = Quaternion.Euler(lean, twist + shift * 13f * loosened, dip - sway * 25f - shift * 6f);
             Vector3 torso = pelvis + torsoRot * new Vector3(0f, f.TorsoLift, 0f) + kickTorso;
             Quaternion headRot = Quaternion.Slerp(torsoRot, Quaternion.identity, stag ? 0.2f : 0.75f) * Quaternion.Euler(-kickHead.z * 40f + (stag ? 14f : OpenSpot == Spot.Chin ? 16f : 0f), kickHead.x * 30f + Glance(), -kickHead.x * 20f + (State == St.Taunt ? 12f : 0f));
             Vector3 head = torso + torsoRot * new Vector3(0f, f.Neck + bob * 0.3f + headLift, -0.02f) + kickHead;
@@ -1270,7 +1321,7 @@ namespace ScrapJockey
             for (int s = 0; s < 2; s++)
             {
                 bool lead = s == 1;
-                Vector3 home = Rigging.FootHome(Def, s) + new Vector3(slipX * 0.3f, 0f, hop - lunge * (lead ? 1.05f : 0.6f));
+                Vector3 home = Rigging.FootHome(Def, s) + new Vector3(slipX * 0.3f, 0f, hop + stepIn - lunge * (lead ? 1.05f : 0.6f));
                 Vector3 at = transform.TransformPoint(home);
                 Quaternion turn = transform.rotation * Rigging.FootTurn(s);
                 ref Step f = ref feet[s];
@@ -1305,6 +1356,10 @@ namespace ScrapJockey
                         f.Rot = turn;
                     }
                 }
+                // The foot with no weight on it comes up on its ball.
+                float free = State == St.Down || State == St.KO ? 0f : Mathf.Clamp01(-Sx(s) * shift - 0.15f);
+                q *= Quaternion.Euler(-20f * free, 0f, 0f);
+                p += Vector3.up * (0.045f * free);
                 rig.Foot[s] = transform.InverseTransformPoint(p);
                 rig.FootRot[s] = Quaternion.Inverse(transform.rotation) * q;
             }

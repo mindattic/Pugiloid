@@ -792,6 +792,17 @@ namespace ScrapJockey
             yield return WaitFor(() => Gym.I.Ready, 10f);
             yield return new WaitForSecondsRealtime(0.8f);
             yield return Shot("18-gym");
+            // It never stands still (RSB-T104).
+            for (int i = 1; i <= 6; i++)
+            {
+                yield return new WaitForSecondsRealtime(0.35f);
+                yield return Shot("18-gym-" + i);
+            }
+
+            ToTitle();
+            SoundPage.Open();
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Shot("19-sound");
 
             Debug.Log("[ScrapJockey] self-test done");
             Application.Quit();
