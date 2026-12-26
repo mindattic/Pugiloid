@@ -193,6 +193,7 @@ namespace ScrapJockey
                     Juice.I.Shake(e.Heavy ? 0.05f : 0.025f);
                     Effects.I.Burst(at, e.Heavy ? 26 : 12, e.Heavy ? 4f : 2.6f);
                     AudioHub.I.Crowd(0.75f);
+                    if (e.Heavy && !e.Rush) Arena.I.React(e.Result == PunchResult.Counter ? 0.8f : 0.6f, 0.6f);
                     break;
                 case PunchResult.Blocked:
                     if (e.Text == Openings.InTheWay) Hud.Popup(e.Text);

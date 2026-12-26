@@ -919,6 +919,22 @@ namespace ScrapJockey
             }
             hands.Held = null;
             PlayerRig.I.Autoplay = false;
+            yield return PadCheck.Run();
+
+            // A quarrel over soup and the title, and what a full house makes of a heavy hit (RSB-T138).
+            Arena.I.Fill(0.12f, 1);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return Shot("18-house-small");
+            Arena.I.Fill(1f, 1);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return Shot("18-house-full");
+            Arena.I.React(1f, 0.5f);
+            for (int i = 0; i < 4; i++)
+            {
+                yield return new WaitForSecondsRealtime(i == 0 ? 0.1f : 0.2f);
+                yield return Shot("18-house-reacts-" + i);
+            }
+            yield return new WaitForSecondsRealtime(2.5f);
 
             ToTitle();
             CreditsPage.Open();

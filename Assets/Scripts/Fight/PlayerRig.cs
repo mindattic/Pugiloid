@@ -438,6 +438,9 @@ namespace ScrapJockey
             daze = Mathf.Min(0.6f, daze + 0.12f + dmg * 0.012f);
             if (PixelView.I != null) PixelView.I.Knock(Mathf.Clamp01(0.4f + dmg * 0.03f));
             AudioHub.I.Play(Sfx.Hurt);
+            // They came to see somebody hit, but it's mostly a wince when it's you.
+            float hard = dmg / MaxHp * 7f;
+            if (hard >= 0.4f && Arena.I != null) Arena.I.React(hard, 0.25f);
             if (wasHealthy && Hp > 0f && Hp <= MaxHp * 0.25f) AudioHub.I.Play(Sfx.Danger, 0.8f);
             Juice.I.Shake(0.09f + dmg * 0.004f);
             Juice.I.Flash(0.55f);
@@ -856,6 +859,7 @@ namespace ScrapJockey
                     Juice.I.Rumble(heavy ? 0.6f : 0.2f, heavy ? 0.7f : 0.45f, heavy ? 0.16f : 0.08f);
                     Juice.I.HitStop(counter || op.Found == Spot.Chin && opening ? 0.09f : opening ? 0.065f : loaded ? 0.075f : rush ? 0.02f : 0.045f);
                     Juice.I.Shake(heavy ? 0.05f : 0.025f);
+                    if (heavy && !rush && Arena.I != null) Arena.I.React(f.Caught || f.Outside ? 0.95f : counter ? 0.75f : opening ? 0.4f + 0.15f * op.Chain : 0.5f, 0.6f);
                     if (Effects.I != null) Effects.I.Burst(at, heavy ? 26 : 12, heavy ? 4f : 2.6f);
                     if (counter) Hud.Popup("COUNTER!");
                     if (f.Caught && !rush)

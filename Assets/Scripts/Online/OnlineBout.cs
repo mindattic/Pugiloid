@@ -328,7 +328,7 @@ namespace ScrapJockey
                 else if (e.Result == PunchResult.Blocked) AudioHub.I.Play(Sfx.Block, 0.8f);
                 else if (e.Result == PunchResult.Missed) AudioHub.I.Play(Sfx.Dodge, 0.7f);
                 if (hit) Effects.I.Burst(high ? at.HeadPos : at.TorsoPos, e.Heavy ? 26 : 12, e.Heavy ? 4f : 2.6f);
-                if (hit && e.Heavy) AudioHub.I.Crowd(0.9f);
+                if (hit && e.Heavy) { AudioHub.I.Crowd(0.9f); Arena.I.React(0.7f, 0.5f); }
                 if (hit && !e.Rush) Hud.Popup(names[e.By] + ": " + (e.Result == PunchResult.Counter ? "COUNTER " : "") + (string.IsNullOrEmpty(e.Text) ? Punches.NameOf(e.Side, e.Type) : e.Text));
             }
             if (e.Broke) { Hud.Callout("BREAK!"); AudioHub.I.Play(Sfx.Armor, 0.9f, 0.6f); }
