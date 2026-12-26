@@ -117,60 +117,61 @@ _Nothing recorded yet._
 | RSB-T94 | 2026-12-26 | feature | closed | Owner 2026-12-26: the hand-built people are not good enough; every human in the story must be a free, ready-made human model, not one put together in code | 8b6e2b7 |
 | RSB-T95 | 2026-12-26 | feature | closed | ScrapJockey works as one: wire its stories together and prove the feature's acceptance end to end | e4bca3c |
 | RSB-T96 | 2026-12-26 | feature | closed | Professional boxing game works as one: wire its features together and prove the epic's acceptance end to end | e4bca3c |
-| RSB-T97 | 2026-12-26 | feature | open | Owner 2026-12-26: audio sliders for master, sound effects, music and voice, all at max to begin with; and ANNOUNCERS on the pause menu no longer throws the bout away | — |
+| RSB-T97 | 2026-12-26 | feature | closed | Owner 2026-12-26: audio sliders for master, sound effects, music and voice, all at max to begin with; and ANNOUNCERS on the pause menu no longer throws the bout away | children done |
 | RSB-T98 | 2026-12-26 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
-| RSB-T99 | 2026-12-26 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
-| RSB-T100 | 2026-12-26 | feature | open | Owner 2026-12-26: the punch-drunk pixelation only starts when the pilot is below 50% health | — |
-| RSB-T101 | 2026-12-26 | fix | open | Owner 2026-12-26: bosses wind their arms up at impossible angles; every Scrapper turns its hips and torso into its punches the way a boxer does, checked against real boxing | — |
-| RSB-T102 | 2026-12-26 | fix | open | Owner 2026-12-26: on guard the backs of the pilot's clenched fists face the pilot, and the fist and body twist into the punch, checked against real boxing | — |
-| RSB-T103 | 2026-12-26 | feature | open | Owner 2026-12-26: health comes back painfully slowly, to show that a Scrapper can shake off damage given enough time | — |
-| RSB-T104 | 2026-12-26 | feature | open | Owner 2026-12-26: Scrappers move and shift their weight at all times, back and forth between the feet, so the other fighter can't tell where the next punch is coming from | — |
-| RSB-T105 | 2026-12-26 | feature | open | Owner 2026-12-26: from real boxing, blocking a punch leaves that Scrapper open for a second to the punches its own arm isn't in the way of: block one from the left and the cross or the left uppercut is there, the left hook isn't; wrists turn over in every punch | — |
-| RSB-T106 | 2026-12-26 | feature | open | Owner 2026-12-26: how far the trigger is pressed sets how strong a block is and the sticks set its height; the deeper a hand is into defence the longer it takes to punch, each hand on its own, so a full block costs something; and a Scrapper slows slightly when its punch is blocked | — |
-| RSB-T107 | 2026-12-26 | feature | open | Owner 2026-12-26: the scanning effect that shows what is a danger is right, but in red it looks like damage; make it light blue | — |
-| RSB-T108 | 2026-12-26 | feature | open | A Scrapper shakes off damage, painfully slowly | — |
-| RSB-T109 | 2026-12-26 | feature | open | Scrappers shift from foot to foot all the time, so the next punch gives nothing away | — |
-| RSB-T110 | 2026-12-26 | feature | open | Wind-ups come from the hips and chest, inside what a shoulder can do | — |
-| RSB-T111 | 2026-12-26 | feature | open | The pilot's straights roll over palm down, and the fists wait turned | — |
-| RSB-T112 | 2026-12-26 | feature | open | Four sound sliders, all full to begin with, and ANNOUNCERS on the pause menu no longer ends the bout | — |
-| RSB-T113 | 2026-12-26 | feature | open | The punch-drunk pixels only start below half health | — |
-| RSB-T114 | 2026-12-26 | feature | open | A blocked arm stays out: over it or under it, but a hook on that side hits it | — |
-| RSB-T115 | 2026-12-26 | feature | open | Owner 2026-12-26: more screen static the lower your health gets, to show that disconnection is imminent, and video artifacts when critically low, under 15% | — |
-| RSB-T116 | 2026-12-26 | feature | open | The pilot guards like a boxer: forearms out from the ribs, knuckles at the other one, thumbs in | — |
-| RSB-T117 | 2026-12-26 | feature | open | A fist that is coming is light blue; red flashes are only damage | — |
-| RSB-T118 | 2026-12-26 | feature | open | Static thickens as health falls, and under 15% the picture breaks up | — |
-| RSB-T119 | 2026-12-26 | feature | open | A block is as strong as it is deep, and a deep one is slow to punch out of | — |
-| RSB-T120 | 2026-12-26 | feature | open | Owner 2026-12-26: when your jab is knocked aside, that fist is out of place and can't jab, hook or uppercut until it's home, but the other side has an opening for a cross; so it's about reacting to the enemy | — |
-| RSB-T121 | 2026-12-26 | feature | open | Owner 2026-12-26: LB and RB are quick leans left and right that cost the hands no time, and have to be timed like a parry or dodge: too early or too late and you take the punch | — |
-| RSB-T122 | 2026-12-26 | feature | open | Owner 2026-12-26: fists in the ready position are a passive block that protects the face; LT and RT are the active block, a timed trigger press | — |
-| RSB-T123 | 2026-12-26 | feature | open | Owner 2026-12-26: LB then RB leans left and goes under to the right, which puts you on the outside for a devastating right hook, on B on an Xbox pad; the pad's buttons go by the names on the pad that is plugged in | — |
-| RSB-T124 | 2026-12-26 | feature | open | Owner 2026-12-26: footwork, circling, approach and retreat are automatic for both boxers. Stick flicks punch (up straight, side hook, down uppercut) as well as the buttons. Hold RB and flick either stick to dodge that way; hold LB and use either stick to block | — |
-| RSB-T125 | 2026-12-26 | feature | open | A straight can be knocked aside, and the other hand's straight answers it | — |
-| RSB-T126 | 2026-12-26 | feature | open | A lean is a quick dodge that has to be timed | — |
-| RSB-T127 | 2026-12-26 | feature | open | Fists at home are a passive block | — |
-| RSB-T128 | 2026-12-26 | feature | open | Lean, go under, and a devastating hook from the outside; the pad's own button names | — |
-| RSB-T129 | 2026-12-26 | feature | open | Owner 2026-12-26: combinations build a multiplier, shown as a score during the bout, that is worked into the purse at the end: purse + purse x combo multiplier (for example 1.04) | — |
-| RSB-T130 | 2026-12-26 | feature | open | Owner 2026-12-26: flicking a stick inward isn't a hook. It's a quick turtle block for that side, the glove to the ear like holding a phone. Outward stays the hook | — |
-| RSB-T131 | 2026-12-26 | feature | open | Punch, block and dodge are three layers on the pad, and the feet look after themselves | — |
-| RSB-T132 | 2026-12-26 | feature | open | Named combinations raise a multiplier that's worked into the purse | — |
-| RSB-T133 | 2026-12-26 | feature | open | A flick inward holds the phone: a quick block with the glove at the ear | — |
-| RSB-T134 | 2026-12-26 | feature | open | Owner 2026-12-26: hold the phone to catch a hook, then counter straight away, as in Coach Jonnie Salmon's drill (youtube OX2fUtOml1I). A rule in the bout and a drill in the gym | — |
-| RSB-T135 | 2026-12-26 | feature | open | Catching a hook on the phone sets up a strong counter, with a gym drill | — |
-| RSB-T136 | 2026-12-26 | feature | open | Owner 2026-12-26: every video tutorial and guide the fighting was studied from is credited, in the repo and in the game | — |
-| RSB-T137 | 2026-12-26 | feature | open | ATTRIBUTIONS.md and a credits screen: the coaches, guides and tools the game was made with | — |
-| RSB-T138 | 2026-12-26 | feature | open | Owner 2026-12-26: the crowd reacts to heavy hits, recoiling in surprise or jumping up joyously, and the bigger the fight the more people there are in the terraced stands | — |
-| RSB-T139 | 2026-12-26 | feature | open | The crowd recoils or leaps up at a heavy hit, and the stands fill with the size of the fight | — |
-| RSB-T140 | 2026-12-26 | feature | open | Owner 2026-12-26: WASD is the left stick, the arrows are the right stick, L1 or left Ctrl blocks, Space dodges. It's best on a controller | — |
-| RSB-T141 | 2026-12-26 | feature | open | WASD and the arrows are the two sticks, left Ctrl blocks and Space dodges | — |
-| RSB-T142 | 2026-12-26 | feature | open | Owner 2026-12-26: every control can be rebound, keyboard and pad, for accessibility | — |
-| RSB-T143 | 2026-12-26 | feature | open | A page to rebind every control on the keyboard and the pad, with one-button versions of the two-button moves | — |
-| RSB-T144 | 2026-12-26 | feature | open | Owner 2026-12-26: a 256x256 Scrap Jockey icon, embedded in the game | — |
-| RSB-T145 | 2026-12-26 | feature | open | A 256x256 icon of a Scrapper on guard, built into the exe | — |
-| RSB-T146 | 2026-12-26 | feature | open | Owner 2026-12-26: a fist that's coming glows in red, not light blue | — |
-| RSB-T147 | 2026-12-26 | feature | open | A fist that's coming glows and pulses red instead of light blue; damage stays a quick flash | — |
-| RSB-T148 | 2026-12-26 | fix | open | Owner 2026-12-26: weird lines inside the boxing ring that shouldn't be there: the lamps' beams, ropes on the wrong side, and the tank showing through the canvas | — |
-| RSB-T149 | 2026-12-26 | fix | open | No lamp beams through the ring, ropes on the left instead of behind the pilot, and a solid canvas | — |
-| RSB-T150 | 2026-12-26 | fix | open | Owner 2026-12-26: much of the crowd seems missing when the fight begins, and they all move in sync: each should move on their own, up to 250 ms after what sets them off, jeering, wincing or cheering | — |
-| RSB-T151 | 2026-12-26 | fix | open | The crowd can be seen from the bell, and each of them cheers, winces or jeers in their own time | — |
-| RSB-T152 | 2026-12-26 | feature | open | Owner 2026-12-26: some bouts might only have 5 people, standing in the pit next to the ring; the crowd matters to the feel of the game; double the variety of audience members | — |
-| RSB-T153 | 2026-12-26 | feature | open | Small bouts are watched by a few people standing in the pit, and the crowd has twice as many different people | — |
+| RSB-T99 | 2026-12-26 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| RSB-T100 | 2026-12-26 | feature | closed | Owner 2026-12-26: the punch-drunk pixelation only starts when the pilot is below 50% health | children done |
+| RSB-T101 | 2026-12-26 | fix | closed | Owner 2026-12-26: bosses wind their arms up at impossible angles; every Scrapper turns its hips and torso into its punches the way a boxer does, checked against real boxing | children done |
+| RSB-T102 | 2026-12-26 | fix | closed | Owner 2026-12-26: on guard the backs of the pilot's clenched fists face the pilot, and the fist and body twist into the punch, checked against real boxing | children done |
+| RSB-T103 | 2026-12-26 | feature | closed | Owner 2026-12-26: health comes back painfully slowly, to show that a Scrapper can shake off damage given enough time | children done |
+| RSB-T104 | 2026-12-26 | feature | closed | Owner 2026-12-26: Scrappers move and shift their weight at all times, back and forth between the feet, so the other fighter can't tell where the next punch is coming from | children done |
+| RSB-T105 | 2026-12-26 | feature | closed | Owner 2026-12-26: from real boxing, blocking a punch leaves that Scrapper open for a second to the punches its own arm isn't in the way of: block one from the left and the cross or the left uppercut is there, the left hook isn't; wrists turn over in every punch | children done |
+| RSB-T106 | 2026-12-26 | feature | closed | Owner 2026-12-26: how far the trigger is pressed sets how strong a block is and the sticks set its height; the deeper a hand is into defence the longer it takes to punch, each hand on its own, so a full block costs something; and a Scrapper slows slightly when its punch is blocked | children done |
+| RSB-T107 | 2026-12-26 | feature | closed | Owner 2026-12-26: the scanning effect that shows what is a danger is right, but in red it looks like damage; make it light blue | children done |
+| RSB-T108 | 2026-12-26 | feature | closed | A Scrapper shakes off damage, painfully slowly | 1d62ec4 |
+| RSB-T109 | 2026-12-26 | feature | closed | Scrappers shift from foot to foot all the time, so the next punch gives nothing away | 177d479 |
+| RSB-T110 | 2026-12-26 | feature | closed | Wind-ups come from the hips and chest, inside what a shoulder can do | 45efeef |
+| RSB-T111 | 2026-12-26 | feature | closed | The pilot's straights roll over palm down, and the fists wait turned | ab90ebc |
+| RSB-T112 | 2026-12-26 | feature | closed | Four sound sliders, all full to begin with, and ANNOUNCERS on the pause menu no longer ends the bout | 1d697bd |
+| RSB-T113 | 2026-12-26 | feature | closed | The punch-drunk pixels only start below half health | 026aac7 |
+| RSB-T114 | 2026-12-26 | feature | closed | A blocked arm stays out: over it or under it, but a hook on that side hits it | 1ebaf8e |
+| RSB-T115 | 2026-12-26 | feature | closed | Owner 2026-12-26: more screen static the lower your health gets, to show that disconnection is imminent, and video artifacts when critically low, under 15% | children done |
+| RSB-T116 | 2026-12-26 | feature | closed | The pilot guards like a boxer: forearms out from the ribs, knuckles at the other one, thumbs in | a12cc0f |
+| RSB-T117 | 2026-12-26 | feature | closed | A fist that is coming is light blue; red flashes are only damage | ea5ee0b |
+| RSB-T118 | 2026-12-26 | feature | closed | Static thickens as health falls, and under 15% the picture breaks up | 651ed16 |
+| RSB-T119 | 2026-12-26 | feature | closed | A block is as strong as it is deep, and a deep one is slow to punch out of | 68382dd |
+| RSB-T120 | 2026-12-26 | feature | closed | Owner 2026-12-26: when your jab is knocked aside, that fist is out of place and can't jab, hook or uppercut until it's home, but the other side has an opening for a cross; so it's about reacting to the enemy | children done |
+| RSB-T121 | 2026-12-26 | feature | closed | Owner 2026-12-26: LB and RB are quick leans left and right that cost the hands no time, and have to be timed like a parry or dodge: too early or too late and you take the punch | children done |
+| RSB-T122 | 2026-12-26 | feature | closed | Owner 2026-12-26: fists in the ready position are a passive block that protects the face; LT and RT are the active block, a timed trigger press | children done |
+| RSB-T123 | 2026-12-26 | feature | closed | Owner 2026-12-26: LB then RB leans left and goes under to the right, which puts you on the outside for a devastating right hook, on B on an Xbox pad; the pad's buttons go by the names on the pad that is plugged in | children done |
+| RSB-T124 | 2026-12-26 | feature | closed | Owner 2026-12-26: footwork, circling, approach and retreat are automatic for both boxers. Stick flicks punch (up straight, side hook, down uppercut) as well as the buttons. Hold RB and flick either stick to dodge that way; hold LB and use either stick to block | children done |
+| RSB-T125 | 2026-12-26 | feature | closed | A straight can be knocked aside, and the other hand's straight answers it | 1945929 |
+| RSB-T126 | 2026-12-26 | feature | closed | A lean is a quick dodge that has to be timed | d8ea872 |
+| RSB-T127 | 2026-12-26 | feature | closed | Fists at home are a passive block | dad4796 |
+| RSB-T128 | 2026-12-26 | feature | closed | Lean, go under, and a devastating hook from the outside; the pad's own button names | 1b5ce49 |
+| RSB-T129 | 2026-12-26 | feature | closed | Owner 2026-12-26: combinations build a multiplier, shown as a score during the bout, that is worked into the purse at the end: purse + purse x combo multiplier (for example 1.04) | children done |
+| RSB-T130 | 2026-12-26 | feature | closed | Owner 2026-12-26: flicking a stick inward isn't a hook. It's a quick turtle block for that side, the glove to the ear like holding a phone. Outward stays the hook | children done |
+| RSB-T131 | 2026-12-26 | feature | closed | Punch, block and dodge are three layers on the pad, and the feet look after themselves | 1aeba91 |
+| RSB-T132 | 2026-12-26 | feature | closed | Named combinations raise a multiplier that's worked into the purse | bcb57a7 |
+| RSB-T133 | 2026-12-26 | feature | closed | A flick inward holds the phone: a quick block with the glove at the ear | 76e4da9 |
+| RSB-T134 | 2026-12-26 | feature | closed | Owner 2026-12-26: hold the phone to catch a hook, then counter straight away, as in Coach Jonnie Salmon's drill (youtube OX2fUtOml1I). A rule in the bout and a drill in the gym | children done |
+| RSB-T135 | 2026-12-26 | feature | closed | Catching a hook on the phone sets up a strong counter, with a gym drill | 0110002 |
+| RSB-T136 | 2026-12-26 | feature | closed | Owner 2026-12-26: every video tutorial and guide the fighting was studied from is credited, in the repo and in the game | children done |
+| RSB-T137 | 2026-12-26 | feature | closed | ATTRIBUTIONS.md and a credits screen: the coaches, guides and tools the game was made with | 703d517 |
+| RSB-T138 | 2026-12-26 | feature | closed | Owner 2026-12-26: the crowd reacts to heavy hits, recoiling in surprise or jumping up joyously, and the bigger the fight the more people there are in the terraced stands | children done |
+| RSB-T139 | 2026-12-26 | feature | closed | The crowd recoils or leaps up at a heavy hit, and the stands fill with the size of the fight | 0a55a31 |
+| RSB-T140 | 2026-12-26 | feature | closed | Owner 2026-12-26: WASD is the left stick, the arrows are the right stick, L1 or left Ctrl blocks, Space dodges. It's best on a controller | children done |
+| RSB-T141 | 2026-12-26 | feature | closed | WASD and the arrows are the two sticks, left Ctrl blocks and Space dodges | 6a2d9b2 |
+| RSB-T142 | 2026-12-26 | feature | closed | Owner 2026-12-26: every control can be rebound, keyboard and pad, for accessibility | children done |
+| RSB-T143 | 2026-12-26 | feature | closed | A page to rebind every control on the keyboard and the pad, with one-button versions of the two-button moves | 9ef81e6 |
+| RSB-T144 | 2026-12-26 | feature | closed | Owner 2026-12-26: a 256x256 Scrap Jockey icon, embedded in the game | children done |
+| RSB-T145 | 2026-12-26 | feature | closed | A 256x256 icon of a Scrapper on guard, built into the exe | e331a18 |
+| RSB-T146 | 2026-12-26 | feature | closed | Owner 2026-12-26: a fist that's coming glows in red, not light blue | children done |
+| RSB-T147 | 2026-12-26 | feature | closed | A fist that's coming glows and pulses red instead of light blue; damage stays a quick flash | c8b105b |
+| RSB-T148 | 2026-12-26 | fix | closed | Owner 2026-12-26: weird lines inside the boxing ring that shouldn't be there: the lamps' beams, ropes on the wrong side, and the tank showing through the canvas | children done |
+| RSB-T149 | 2026-12-26 | fix | closed | No lamp beams through the ring, ropes on the left instead of behind the pilot, and a solid canvas | aaba1c8 |
+| RSB-T150 | 2026-12-26 | fix | closed | Owner 2026-12-26: much of the crowd seems missing when the fight begins, and they all move in sync: each should move on their own, up to 250 ms after what sets them off, jeering, wincing or cheering | children done |
+| RSB-T151 | 2026-12-26 | fix | closed | The crowd can be seen from the bell, and each of them cheers, winces or jeers in their own time | a9441ba |
+| RSB-T152 | 2026-12-26 | feature | closed | Owner 2026-12-26: some bouts might only have 5 people, standing in the pit next to the ring; the crowd matters to the feel of the game; double the variety of audience members | children done |
+| RSB-T153 | 2026-12-26 | feature | closed | Small bouts are watched by a few people standing in the pit, and the crowd has twice as many different people | 2c881db |
+| RSB-T154 | 2026-12-26 | docs | open | Story list brought up to date | — |
