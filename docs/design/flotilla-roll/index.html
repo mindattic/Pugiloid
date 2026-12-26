@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The roll of the Tau Ceti Expedition</title>
+<style>
+:root{--bg:#0b0303;--ink:#f3dcd8;--dim:#b98a84;--red:#ff3a2e;--line:#4a1512;--lit:#240a08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif;height:100vh;display:grid;grid-template-rows:auto 1fr}
+header{padding:16px 16px 12px;border-bottom:1px solid var(--line)}h1{font-size:24px;margin:0 0 10px;font-weight:normal}
+form{display:flex;gap:8px;flex-wrap:wrap}input,select{font:15px system-ui,sans-serif;background:var(--lit);color:var(--ink);border:1px solid var(--line);padding:7px 9px;border-radius:3px;min-width:0}
+input{flex:1 1 220px}input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(260px,380px) 1fr;min-height:0}#list{overflow:auto;border-right:1px solid var(--line)}#who{overflow:auto;padding:20px 24px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+#list button{display:block;width:100%;padding:7px 16px;border-bottom:1px solid #200a08}#list button:hover,#list button[aria-current=true]{background:var(--lit)}
+small{color:var(--dim);font:13px system-ui,sans-serif}#list small{display:block}#n{padding:8px 16px;color:var(--dim);font:13px system-ui,sans-serif;margin:0}
+h2{font-size:30px;font-weight:normal;margin:0}.facts{color:var(--dim);font:14px system-ui,sans-serif;margin:2px 0 14px}.bio{max-width:66ch}
+.tree{margin-top:22px;display:grid;gap:14px}.gen h3{font:13px system-ui,sans-serif;color:var(--dim);margin:0 0 5px}.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{border:1px solid var(--line);padding:5px 10px;border-radius:3px}.row button:hover{border-color:var(--red)}.dead{opacity:.72}.me{border-color:var(--red)!important}
+@media(max-width:700px){body{height:auto;display:block}main{display:block}#list{max-height:42vh;border-right:0;border-bottom:1px solid var(--line)}#who{padding:16px}}
+</style></head><body>
+<header><h1>The roll of the Tau Ceti Expedition</h1><form onsubmit="return false"><input id="q" type="search" placeholder="A name, a trade, a word from a life" aria-label="Search"><select id="arc" aria-label="Ship"></select><select id="gen" aria-label="Generation"></select><select id="kind" aria-label="Who">
+<option value="">Everyone aboard</option><option value="j">The hundred</option><option value="g">In a gang</option><option value="b">In the brig</option><option value="u">Unaccounted for</option><option value="d">The dead</option></select></form></header>
+<main><div id="list"></div><section id="who" aria-live="polite"></section></main>
+<script src="data.js"></script><script>
+const D=ROLL,P=D.people,NOW=120,W=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'],$=i=>document.getElementById(i);
+const kids=P.map(()=>[]);P.forEach((p,i)=>{if(p[6]>=0)kids[p[6]].push(i);if(p[7]>=0)kids[p[7]].push(i)});
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+$('arc').append(new Option('Every ship',''),...D.ships.map(s=>new Option('Arc '+W[s.arc]+', '+s.name,s.arc)));$('gen').append(new Option('Every generation',''),...[0,1,2,3,4].map(g=>new Option('Gen '+g,g)));
+const when=p=>p[3]?`${p[2]<0?'boarded aged '+-p[2]:p[2]==0&&p[1]==0?'boarded':'born '+p[2]}, died ${p[3]}`:`${NOW-p[2]}`;
+let cur=-1;
+function find(){const q=$('q').value.trim().toLowerCase(),a=+$('arc').value,g=$('gen').value,k=$('kind').value;let r=[];
+ P.forEach((p,i)=>{const dead=p[3]>0;if((k=='d'||g==='0')?!dead:dead)return;if(a&&p[4]!=a||g!==''&&p[1]!=+g)return;if(k=='j'&&!p[11]||k=='g'&&p[12]<0||k=='b'&&p[13]!='in the brig'||k=='u'&&p[13]!='unaccounted for')return;
+  if(q&&!(p[0]+' '+p[9]+' '+p[10]+' '+(p[12]>=0?D.gangs[p[12]]:'')).toLowerCase().includes(q))return;r.push(i)});
+ r.sort((x,y)=>k=='j'?P[x][11]-P[y][11]:(P[y][0].toLowerCase().includes(q)-P[x][0].toLowerCase().includes(q))||P[x][0].localeCompare(P[y][0]));
+ const f=document.createDocumentFragment();const n=el('p',r.length.toLocaleString()+(r.length==1?' person':' people')+(r.length>300?', the first 300 shown':''));n.id='n';f.append(n);
+ r.slice(0,300).forEach(i=>{const p=P[i],b=el('button',(k=='j'?p[11]+'. ':'')+p[0]);b.append(el('small',`${when(p)}, Gen ${p[1]}, Arc ${W[p[4]]}${p[9]?', '+p[9]:''}`));b.onclick=()=>show(i);b.dataset.i=i;f.append(b)});$('list').replaceChildren(f);if(cur<0&&r.length)show(r[0]);mark()}
+const mark=()=>document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',b.dataset.i==cur));
+function show(i){cur=i;const p=P[i],w=$('who'),t=el('div',null,'tree');w.replaceChildren(el('h2',p[0]),el('p',`${p[3]?when(p):'Aged '+when(p)}. Generation ${p[1]}. Arc ${W[p[4]]}, the ${D.ships[p[4]-1].name}.${p[13]!='aboard'&&!p[3]?' '+p[13][0].toUpperCase()+p[13].slice(1)+'.':''}`,'facts'),el('p',p[10],'bio'),t);
+ const par=[p[6],p[7]].filter(x=>x>=0),up=l=>l.flatMap(x=>[P[x][6],P[x][7]]).filter(x=>x>=0),sib=[...new Set(par.flatMap(x=>kids[x]))].filter(x=>x!=i),gc=[...new Set(kids[i].flatMap(x=>kids[x]))];
+ [['Great-grandparents',up(up(par))],['Grandparents',up(par)],['Parents',par],['Brothers and sisters',sib],['Married',p[8]>=0?[p[8]]:[]],['Children',kids[i]],['Grandchildren',gc]].forEach(([h,l])=>{l=[...new Set(l)];if(!l.length)return;const g=el('div',null,'gen'),r=el('div',null,'row');g.append(el('h3',h),r);
+  l.forEach(x=>{const b=el('button',P[x][0],P[x][3]?'dead':'');b.append(el('br'),el('small',when(P[x])+', Gen '+P[x][1]));b.onclick=()=>{show(x);w.scrollTop=0};r.append(b)});t.append(g)});mark();history.replaceState(null,'','#'+i)}
+let timer;$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(find,150)};['arc','gen','kind'].forEach(x=>$(x).onchange=find);if(+location.hash.slice(1)<P.length&&location.hash.length>1)show(+location.hash.slice(1));find();
+</script></body></html>

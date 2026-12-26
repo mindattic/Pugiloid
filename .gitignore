@@ -137,3 +137,7 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Made by tools/flotilla/generate.py for Prose, 24 MB
+/Data/Prose/
+__pycache__/
