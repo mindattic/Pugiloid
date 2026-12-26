@@ -53,7 +53,7 @@ namespace ScrapJockey
                 p.Set(Anchor.Shoulder0 + s, shoulder, chest);
 
                 Vector3 fist = p.Fist[s];
-                Vector3 elbow = Joint(shoulder, fist, d.Lengths[(int)Anchor.Bicep0 + s], d.Lengths[(int)Anchor.Fore0 + s], new Vector3(side * 0.75f, -0.8f, 0.2f));
+                Vector3 elbow = Joint(shoulder, fist, d.Lengths[(int)Anchor.Bicep0 + s], d.Lengths[(int)Anchor.Fore0 + s], chest * Vector3.Lerp(new Vector3(side * 0.6f, -0.85f, 0.3f), new Vector3(side, 0.15f, 0.35f), p.Flare[s]));
                 Vector3 drive = (fist - elbow).normalized;
                 // Held up, the back of the hand faces the other fighter; thrown level, it faces up.
                 float level = 1f - Mathf.Abs(drive.y);
@@ -113,6 +113,8 @@ namespace ScrapJockey
         /// <summary>For a limb, the distance between its two joints: the part is stretched by this over its own length.</summary>
         public readonly float[] Span = new float[RobotDef.Anchors];
         public readonly Vector3[] Fist = new Vector3[2], Foot = new Vector3[2];
+        /// <summary>How far each elbow is lifted level with its fist, 0..1, as behind a hook.</summary>
+        public readonly float[] Flare = new float[2];
         public readonly Quaternion[] FootRot = new Quaternion[2];
 
         public void Set(Anchor a, Vector3 p, Quaternion r)

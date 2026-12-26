@@ -328,7 +328,7 @@ namespace ScrapJockey
                     Name = "DROP HAMMER", Hint = "LEAN ASIDE", Teach = true, Advice = "Fist over its head: lean aside. Never duck under it",
                     Kind = AttackKind.Jab, Side = 0, Windup = 1.4f, Strike = 0.2f, Power = 1.8f, Cost = 22f, Right = Answer.Lean, Worst = Answer.Duck,
                     Every = 11f, EveryMax = 13f, Opens = Spot.Face, OpenFor = 2.5f, Cue = Cue.Drone,
-                    Tell = new Tell(-0.02f, 0.95f, 0.05f, 0.1f, -0.25f, -0.35f) { Lean = 5f, Turn = 24f, Rise = 0.03f }
+                    Tell = new Tell(-0.02f, 0.95f, 0f, 0.1f, -0.25f, -0.35f) { Lean = 5f, Turn = 36f, Rise = 0.03f }
                 },
                 Quirk = new Quirk { Name = "BY THE MANUAL", Advice = "Jab, jab, body. When its gloves knock together, block low" }
             },
@@ -424,7 +424,7 @@ namespace ScrapJockey
                     Name = "THREAD THE NEEDLE", Hint = "LEAN AWAY FROM THAT FIST", Advice = "It goes between your gloves. Lean away from the fist it aims",
                     Kind = AttackKind.Jab, Windup = 1f, Strike = 0.13f, Power = 2f, Cost = 24f, Right = Answer.LeanAway, Worst = Answer.Lean, Reach = 3.7f,
                     Every = 9f, EveryMax = 11f, Opens = Spot.HeadLeft, OpenFor = 1.9f, Cue = Cue.Shriek,
-                    Tell = new Tell(0.12f, 0.3f, 0.5f, -0.05f, 0.18f, -0.62f) { Lean = -5f, Turn = 48f, Shine = true }
+                    Tell = new Tell(0.12f, 0.16f, -0.08f, -0.05f, 0.18f, -0.62f) { Lean = -5f, Turn = 56f, Shine = true }
                 },
                 Quirk = new Quirk
                 {
@@ -473,7 +473,7 @@ namespace ScrapJockey
                     Name = "TWISTER", Hint = "STAY DOWN UNDER ALL FOUR", Advice = "It winds up its fists for four hooks. Duck, and stay ducked",
                     Kind = AttackKind.Hook, Windup = 1.05f, Strike = 0.24f, Hits = 4, Power = 0.75f, Cost = 30f, Right = Answer.Duck, Worst = Answer.Lean,
                     Every = 9f, EveryMax = 12f, Opens = Spot.Chin, OpenFor = 1.9f, Cue = Cue.Whirr,
-                    Tell = new Tell(0.5f, 0.12f, 0.05f, 0.5f, 0.12f, 0.05f) { Lean = -9f, Whirl = 15f }
+                    Tell = new Tell(0.5f, 0.12f, 0.05f, 0.5f, 0.12f, 0.05f) { Lean = -9f, Turn = 34f, Whirl = 15f }
                 },
                 Quirk = new Quirk
                 {

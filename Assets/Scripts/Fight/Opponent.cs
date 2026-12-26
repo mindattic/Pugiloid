@@ -1081,7 +1081,8 @@ namespace ScrapJockey
             var at = first ? new Vector3(p.X, p.Y, p.Z) : new Vector3(p.OtherX, p.OtherY, p.OtherZ);
             // Counted in, the fists climb from the chest.
             if (p.Beats > 0) at = Vector3.Lerp(new Vector3(0.05f, -0.2f, -0.35f), at, step);
-            var pos = torso + new Vector3(sx * (Def.Frame.ShoulderW + at.x), at.y, at.z);
+            var off = new Vector3(sx * (Def.Frame.ShoulderW + at.x), at.y, at.z);
+            var pos = torso + (first && p.Turn > 0f ? Quaternion.Euler(0f, twist, 0f) * off : off);
             if (p.Whirl > 0f) pos += new Vector3(Mathf.Cos(t * p.Whirl + s * Mathf.PI), Mathf.Sin(t * p.Whirl + s * Mathf.PI), 0f) * 0.2f;
             if (first && !p.Dark) pos += Random.insideUnitSphere * (0.02f * StateTime / Current.Windup);
             return pos;
@@ -1230,9 +1231,11 @@ namespace ScrapJockey
             float bob = Mathf.Sin(t * Moves.BobRate) * Moves.Bob;
             float sway = Mathf.Sin(t * Moves.SwayRate) * Moves.Sway + slipX;
 
-            // At rest it crouches a little toward the pilot, its left shoulder leading. A wind-up turns the punching
-            // shoulder away; the strike throws it back through.
-            float leanTarget = Moves.Lean, twistTarget = 9f;
+            // At rest it crouches a little toward the pilot, its left shoulder leading. A wind-up turns the hips and chest so the
+            // punching shoulder goes away, and dips that side for a low punch; the strike throws it all back through, hips first
+            // (RSB-T101, from film of boxers on the bag).
+            float leanTarget = Moves.Lean, twistTarget = 9f, dipTarget = 0f;
+            bool both = Current.Move != null && Current.Move.Both;
             float drive = 0f;
             Tell tell = State == St.Windup && Current.Move != null ? Current.Move.Tell : null;
             if (tell != null)
@@ -1243,12 +1246,14 @@ namespace ScrapJockey
             else if (State == St.Windup)
             {
                 float sx = Sx(Current.Side);
-                twistTarget = Current.Kind == AttackKind.Hook ? -sx * 36f : -sx * 22f;
+                // The rear shoulder has further to come than the lead one, which is in front already.
+                twistTarget = -sx * (Current.Kind == AttackKind.Hook ? 48f : Current.Kind == AttackKind.Upper ? 38f : Current.Kind == AttackKind.Body ? 42f : Current.Side == 0 ? 42f : 26f);
                 leanTarget = Current.Kind == AttackKind.Upper ? -14f : Current.Kind == AttackKind.Body ? -12f : -4f;
+                dipTarget = -sx * (Current.Kind == AttackKind.Upper ? 13f : Current.Kind == AttackKind.Body ? 10f : 3f);
             }
             else if (State == St.Strike)
             {
-                twistTarget = Sx(Current.Side) * (Current.Kind == AttackKind.Hook ? 34f : 28f);
+                twistTarget = both ? 0f : Sx(Current.Side) * (Current.Kind == AttackKind.Hook ? 50f : Current.Kind == AttackKind.Upper ? 32f : 38f);
                 leanTarget = Current.Kind == AttackKind.Upper ? -4f : -15f;
                 drive = LungeFor(Current);
             }
@@ -1265,6 +1270,10 @@ namespace ScrapJockey
             float blend = snap ? 1f : 1f - Mathf.Exp(-dt * (State == St.Strike ? 22f : 9f));
             lean = Mathf.Lerp(lean, leanTarget, blend);
             twist = Mathf.Lerp(twist, twistTarget, blend);
+            dip = Mathf.Lerp(dip, dipTarget, blend);
+            // The spine only has so much turn in it: past that the hips have to go round too.
+            hips = Mathf.Lerp(hips, twistTarget * 0.6f, snap ? 1f : 1f - Mathf.Exp(-dt * (State == St.Strike ? 36f : 9f)));
+            hips = Mathf.Clamp(hips, twist - 38f, twist + 38f);
             headLift = Mathf.Lerp(headLift, State == St.Taunt ? 0.07f : 0f, snap ? 1f : 1f - Mathf.Exp(-dt * 12f));
             if (State == St.Strike) lunge = Mathf.Max(lunge, drive * Mathf.Clamp01(StateTime / Current.StrikeTime));
             else lunge = snap ? 0f : Mathf.Lerp(lunge, 0f, 1f - Mathf.Exp(-dt * 7f));
@@ -1287,18 +1296,25 @@ namespace ScrapJockey
             rig.Set(Anchor.Head, head, headRot);
             for (int s = 0; s < 2; s++)
             {
-                if (State == St.Strike && (s == Current.Side || (Current.Move != null && Current.Move.Both)))
+                Vector3 shoulder = torso + torsoRot * new Vector3(Sx(s) * f.ShoulderW, f.ShoulderY, 0f);
+                float arm = Def.Lengths[(int)Anchor.Bicep0 + s] + Def.Lengths[(int)Anchor.Fore0 + s];
+                bool hooking = (State == St.Windup || State == St.Strike) && Current.Kind == AttackKind.Hook && (s == Current.Side || both);
+                rig.Flare[s] = Mathf.Lerp(rig.Flare[s], hooking ? 1f : 0f, blend);
+                if (State == St.Strike && (s == Current.Side || both))
                 {
                     float u = Mathf.Clamp01(StateTime / Current.StrikeTime);
                     Attack a = Current;
                     a.Side = s;
                     rig.Fist[s] = StrikePath(s == Current.Side ? strikeFrom : strikeFromOther, transform.InverseTransformPoint(strikeAim), a, Mathf.Pow(u, 1.5f));
+                    // On the end of its arm until the lunge has brought it into reach.
+                    rig.Fist[s] = Vector3.Lerp(Within(rig.Fist[s], shoulder, torsoRot, Sx(s), arm), rig.Fist[s], Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, u)));
                 }
                 else
                 {
                     Vector3 target = FistTarget(s, head, torso, t);
                     float rate = State == St.Windup && s == Current.Side ? 11f : State == St.Recover ? 9f : 14f;
                     rig.Fist[s] = snap ? target : Vector3.Lerp(rig.Fist[s], target, 1f - Mathf.Exp(-dt * rate));
+                    rig.Fist[s] = Within(rig.Fist[s], shoulder, torsoRot, Sx(s), arm);
                 }
             }
             Footwork(dt, snap);
@@ -1311,7 +1327,7 @@ namespace ScrapJockey
         {
             Vector3 aim = transform.InverseTransformPoint(strikeAim);
             float arm = Def.Lengths[(int)Anchor.Bicep0 + a.Side] + Def.Lengths[(int)Anchor.Fore0 + a.Side];
-            float shoulder = a.Kind == AttackKind.Upper ? 0.2f : 0.45f;   // the lean and the turn carry it this far already
+            float shoulder = a.Kind == AttackKind.Upper ? 0.2f : a.Move != null && a.Move.Both ? 0.28f : 0.45f;   // the lean and the turn carry it this far already
             return Mathf.Clamp(-aim.z - 0.46f - arm - shoulder, 0f, 1.3f);
         }
 
@@ -1361,7 +1377,7 @@ namespace ScrapJockey
                 q *= Quaternion.Euler(-20f * free, 0f, 0f);
                 p += Vector3.up * (0.045f * free);
                 rig.Foot[s] = transform.InverseTransformPoint(p);
-                rig.FootRot[s] = Quaternion.Inverse(transform.rotation) * q;
+                rig.FootRot[s] = Quaternion.Inverse(transform.rotation) * q * Quaternion.Euler(0f, hips * 0.5f, 0f);     // the feet pivot on the ball with the hips
             }
         }
 
@@ -1417,15 +1433,19 @@ namespace ScrapJockey
 
         Vector3 WindupPose(Attack a, Vector3 torso, Vector3 head)
         {
+            // Off the chest, and turned with it: the fist stays in front of its own shoulder, and the body takes it back.
             Frame f = Def.Frame;
             float sx = Sx(a.Side);
+            Vector3 at;
             switch (a.Kind)
             {
-                case AttackKind.Hook: return torso + new Vector3(sx * (f.ShoulderW + 0.45f), f.ShoulderY + 0.05f, 0.05f);
-                case AttackKind.Upper: return torso + new Vector3(sx * 0.32f, -0.55f, -0.15f);
-                case AttackKind.Body: return torso + new Vector3(sx * (f.ShoulderW + 0.15f), -0.3f, 0.28f);
-                default: return torso + new Vector3(sx * (f.ShoulderW * 0.85f), f.ShoulderY + 0.02f, 0.32f);
+                case AttackKind.Hook: at = new Vector3(f.ShoulderW + 0.3f, f.ShoulderY - 0.02f, -0.14f); break;
+                case AttackKind.Upper: at = new Vector3(f.ShoulderW, -0.42f, -0.16f); break;
+                case AttackKind.Body: at = new Vector3(f.ShoulderW + 0.1f, -0.28f, -0.02f); break;
+                default: at = new Vector3(f.ShoulderW + 0.02f, f.ShoulderY - 0.03f, -0.2f); break;
             }
+            at.x *= sx;
+            return torso + Quaternion.Euler(0f, twist, dip) * at;
         }
 
         /// <param name="cam">The pilot's head when the punch was thrown, in this robot's local space (it faces -Z).</param>
