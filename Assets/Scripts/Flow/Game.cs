@@ -123,6 +123,8 @@ namespace ScrapJockey
             if (State == Mode.Story && m != Mode.Story) StoryMode.I.Close();
             if (State == Mode.Online && m != Mode.Online) OnlineMode.I.Close();
             SoundPage.Close();
+            BindsPage.Close();
+            CreditsPage.Close();
             State = m;
             ModeTime = 0f;
             Menu = 0;
@@ -508,6 +510,8 @@ namespace ScrapJockey
             if (gi.TogglePixel) { PixelView.I.Toggle(); AudioHub.I.Play(Sfx.Select); }
             if (gi.ToggleFullscreen) { Screen.fullScreen = !Screen.fullScreen; AudioHub.I.Play(Sfx.Select); }
             if (SelfTest || galleryDir != null) return;
+            if (BindsPage.IsOpen && State != Mode.Online) { BindsPage.Tick(gi); return; }
+            if (CreditsPage.IsOpen) { CreditsPage.Tick(gi); return; }
             if (SoundPage.IsOpen && State != Mode.Online) { SoundPage.Tick(gi); return; }     // online the bout goes on behind it
 
             switch (State)
@@ -652,6 +656,7 @@ namespace ScrapJockey
                     else if (item.StartsWith("CONTINUE")) { Current = Career.NextFrom(0); fromTheTop = false; ToLadder(); }
                     else if (item.StartsWith("DEFEND")) ToDefence(true);
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
+                    else if (item == "CREDITS") CreditsPage.Open();
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else if (item.StartsWith("GYM")) ToGym();
                     else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
@@ -916,6 +921,10 @@ namespace ScrapJockey
             PlayerRig.I.Autoplay = false;
 
             ToTitle();
+            CreditsPage.Open();
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Shot("19-credits");
+            CreditsPage.Close();
             SoundPage.Open();
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Shot("19-sound");

@@ -147,9 +147,10 @@ namespace ScrapJockey
         void DrawCredits()
         {
             float W = Ui.Width;
-            Ui.Text(new Rect(0f, 200f, W, 110f), "SCRAP JOCKEY", 92, Pal.Bright);
-            Ui.Text(new Rect(0f, 318f, W, 40f), "IT IS SETTLED.", 28, Pal.Mid);
-            if (still > 2.5f) Ui.Text(new Rect(0f, 640f, W, 30f), "ENTER  TITLE", 20, Waiting);
+            Ui.Text(new Rect(0f, 40f, W, 90f), "SCRAP JOCKEY", 72, Pal.Bright);
+            Ui.Text(new Rect(0f, 128f, W, 36f), "IT IS SETTLED.", 26, Pal.Mid);
+            CreditsPage.Lists(186f);
+            if (still > 2.5f) Ui.Text(new Rect(0f, 670f, W, 30f), "ENTER  TITLE", 20, Waiting);
         }
 
         void DrawLog()

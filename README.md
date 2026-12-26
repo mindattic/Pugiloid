@@ -506,3 +506,7 @@ Every robot is built from the same slots, and any of them can come off another r
 lower torso, pelvis, and on each side a shoulder, biceps, triceps, forearm, fist, thigh, knee, shin, ankle and foot,
 plus Bulwark's face plate. A part brings its proportions with it: the upper torso sets where the shoulders and neck sit,
 the pelvis how wide the hips are, and the legs how tall the robot stands. It still fights like its base fighter, unless it was given other moves in the workshop or Robot Studio.
+
+## Attributions
+
+The coaches, guides and tools behind the game are credited in [ATTRIBUTIONS.md](ATTRIBUTIONS.md), and in the game under **CREDITS** on the title.

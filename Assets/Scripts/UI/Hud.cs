@@ -59,6 +59,8 @@ namespace ScrapJockey
             Game g = Game.I;
             if (g == null) return;
             // The sliders are over everything, so they get the mouse first (RSB-T97).
+            if (CreditsPage.IsOpen && Event.current.type != EventType.Repaint) { CreditsPage.Draw(); Ui.Reset(); return; }
+            if (BindsPage.IsOpen && Event.current.type != EventType.Repaint) { BindsPage.Draw(); Ui.Reset(); return; }
             if (SoundPage.IsOpen && Event.current.type != EventType.Repaint) { SoundPage.Draw(); Ui.Reset(); return; }
 
             switch (g.State)
@@ -107,6 +109,8 @@ namespace ScrapJockey
                     break;
             }
 
+            if (CreditsPage.IsOpen) CreditsPage.Draw();
+            if (BindsPage.IsOpen) BindsPage.Draw();
             if (SoundPage.IsOpen) SoundPage.Draw();
 
             float flash = Juice.I != null ? Juice.I.FlashAlpha : 0f;
