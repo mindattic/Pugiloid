@@ -40,6 +40,17 @@ namespace ScrapJockey
             return Mathf.Clamp(s, 1, 3);
         }
 
+        /// <summary>A plain black sheet, seen from both sides: nothing shows but what it hides.</summary>
+        public void Black(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            Color32 col = Pal.Vertex(0);
+            int i = verts.Count;
+            verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
+            for (int k = 0; k < 4; k++) cols.Add(col);
+            tris.Add(i); tris.Add(i + 1); tris.Add(i + 2); tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
+            tris.Add(i); tris.Add(i + 2); tris.Add(i + 1); tris.Add(i); tris.Add(i + 3); tris.Add(i + 2);
+        }
+
         void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, int shade)
         {
             Vector3 n = Vector3.Cross(b - a, c - a).normalized;

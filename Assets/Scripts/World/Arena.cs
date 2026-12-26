@@ -25,6 +25,12 @@ namespace ScrapJockey
             floor.Line(new Vector3(-HalfW, 0f, Far), new Vector3(-HalfW - 0.4f, -0.6f, Far + 0.4f), 1);
             floor.Line(new Vector3(HalfW, 0f, Far), new Vector3(HalfW + 0.4f, -0.6f, Far + 0.4f), 1);
             floor.Line(new Vector3(-HalfW - 0.4f, -0.6f, Far + 0.4f), new Vector3(HalfW + 0.4f, -0.6f, Far + 0.4f), 1);
+            // The canvas is solid, and so is the skirt round it: the tank doesn't show through the ring (RSB-T149).
+            const float under = -0.02f, skirt = 0.4f, drop = -0.62f;
+            Vector3[] top = { new Vector3(-HalfW, under, Far), new Vector3(HalfW, under, Far), new Vector3(HalfW, under, Near), new Vector3(-HalfW, under, Near) };
+            Vector3[] foot = { new Vector3(-HalfW - skirt, drop, Far + skirt), new Vector3(HalfW + skirt, drop, Far + skirt), new Vector3(HalfW + skirt, drop, Near - skirt), new Vector3(-HalfW - skirt, drop, Near - skirt) };
+            floor.Black(top[0], top[1], top[2], top[3]);
+            for (int i = 0; i < 4; i++) floor.Black(top[i] + Vector3.down * 0.01f, top[(i + 1) % 4] + Vector3.down * 0.01f, foot[(i + 1) % 4], foot[i]);
             floor.Make("Canvas", transform);
 
             var ropes = new ShapeBuilder();
@@ -37,7 +43,7 @@ namespace ScrapJockey
             float[] heights = { 0.5f, 0.88f, 1.26f };
             for (int i = 0; i < 4; i++)
             {
-                if (i == 3) continue;   // no rope across the camera's own side
+                if (i == 2) continue;   // no rope across the camera's own side
                 Vector3 a = posts[i], b = posts[(i + 1) % 4];
                 foreach (float h in heights)
                 {
@@ -69,7 +75,6 @@ namespace ScrapJockey
                 {
                     var lamp = new Vector3(s * 2.6f, ty - 0.15f, -1.6f + i * 1.3f);
                     truss.Prism(lamp, 0.12f, 0.2f, 6, 2, 3, 0.6f);
-                    truss.Line(lamp + Vector3.down * 0.1f, new Vector3(s * 1.0f, 0f, lamp.z * 0.5f), 1);
                 }
             }
             truss.Line(new Vector3(-2.6f, ty + 0.3f, 2.4f), new Vector3(2.6f, ty + 0.3f, 2.4f), 1);
