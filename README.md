@@ -210,6 +210,8 @@ A blocked punch still does a little damage to you (12%).
   the other one. Most robots learn: if you keep hitting one height, they move their guard to it.
   A hook comes round the side of a high guard (it lands softened), and an uppercut to the body
   comes up under it.
+- **Knocked aside.** Some straights are swept away instead of blocked. That fist is out of place and can't do anything until it's home, but the arm
+  that swept it has left its guard: for three quarters of a second your other hand's straight goes right in. Jab swept, throw the cross.
 - A punch that lands early in a wind-up is a **counter**. It does 1.6x damage and knocks the
   attack away. Late in the wind-up the punch is committed: your hit lands, but so does theirs.
 - Blocks and evasions charge the **Rush** meter. When it's full, your next punch becomes a

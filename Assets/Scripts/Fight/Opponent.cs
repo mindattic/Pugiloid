@@ -123,7 +123,7 @@ namespace ScrapJockey
             tapped = false;
             baitLeft = 0f;
             allIn = beside = Spot.None;
-            armOut = -1;
+            armOut = OnlyHand = -1;
             open = s;
             openLeft = openLen = seconds;
             comboLeft = 0;
@@ -215,7 +215,7 @@ namespace ScrapJockey
             baitLeft = 0f;
             breaking = false;
             lastRoute = -1;
-            baited = tookBait = broke = allIns = lates = wentOver = wentUnder = hitArm = 0;
+            baited = tookBait = broke = allIns = lates = wentOver = wentUnder = hitArm = swept = sweptBack = 0;
             rockedFor = steadyLeft = 0f;
             Charge.Fit(def.ChargeSize);
             Charge.Reset();
@@ -465,10 +465,21 @@ namespace ScrapJockey
                 Charge.Gain(Charge.Blocked);
                 if (PlayerRig.I != null) PlayerRig.I.Charge.Drain(Charge.Foiled * 0.5f);
                 HeadTouched(high);
+                if (Sweeps(side, type)) return PunchResult.Blocked;
                 // It counters more readily when it has seen the same punch three times running.
                 if (State == St.Idle && Random.value < Def.Counter + (mind.Repeats >= 3 ? Moves.Punish : 0f))
                     StartAttack(CounterAttack(), 0.26f, 0);
                 return PunchResult.Blocked;
+            }
+
+            if (State == St.Opened && OnlyHand >= 0 && !rush)
+            {
+                if (side != OnlyHand || type != PunchType.Straight)
+                {
+                    openLeft -= Openings.WrongPunch * openLen;
+                    return PunchResult.Blocked;
+                }
+                sweptBack++;
             }
 
             // The dance: the punch that fits the gap, and what it does to it.
@@ -1119,6 +1130,7 @@ namespace ScrapJockey
             if (!Posed) Charge.Tick(dt, State == St.Idle && !resting);
             if (steadyLeft > 0f) steadyLeft -= dt;
             if (coldFor > 0f) coldFor -= dt;
+            if (sweepRest > 0f) sweepRest -= dt;
             if (State == St.Stagger) rockedFor += dt;
             else rockedFor = Mathf.Max(0f, rockedFor - dt * 1.5f);
 
@@ -1418,6 +1430,8 @@ namespace ScrapJockey
                 case St.Feint:
                     return rest;
                 case St.Opened:
+                    if (OnlyHand >= 0 && s == 1 - OnlyHand)      // the arm that swept the punch away is still out to that side
+                        return torso + new Vector3(sx * (f.ShoulderW + 0.34f), f.ShoulderY - 0.08f, -0.42f);
                     if (s == armOut && !Baiting)
                     {
                         // Caught, and still out on the end of it: over it or under it, but not through it.

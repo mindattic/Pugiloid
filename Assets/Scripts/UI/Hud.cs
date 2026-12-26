@@ -425,7 +425,7 @@ namespace ScrapJockey
             }
             if (!OnScreen(op.PosOf(s), out Vector2 p)) return;
             Brackets(p, 30f + 46f * op.OpenLeft, op.OpenLeft > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark);
-            if (keys) GapLabel(p, onLeft, OpeningKeys.Of(s), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax);
+            if (keys) GapLabel(p, onLeft, op.OnlyHand >= 0 ? GameInput.I.PunchLabel(op.OnlyHand, PunchType.Straight) : OpeningKeys.Of(s), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax);
         }
 
         static bool OnScreen(Vector3 world, out Vector2 at)

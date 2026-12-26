@@ -625,11 +625,13 @@ namespace ScrapJockey
         void TickFist(int s, Fist f, float dt)
         {
             bool rushing = rushOn;
+            const float Swept = 0.38f;
             float outT = rushing ? 0.05f : f.Type == PunchType.Hook ? 0.11f : f.Type == PunchType.Upper ? 0.1f : s == 0 ? 0.075f : 0.09f;
             float holdT = rushing ? 0.01f : Punches.Hold, backT = rushing ? 0.06f : Punches.Back;
             if (!rushing) { outT /= Stats.Speed; holdT /= Stats.Speed; backT /= Stats.Speed; }
             if (Driven) outT = f.OutTime;
-            Vector3 rest = RestPose(s, f.GuardHigh, f.GuardLow, out Quaternion restRot);
+            if (f.Aside > 0f && !rushing) backT += Swept;
+            Vector3 rest = RestPose(s, f, out Quaternion restRot);
             if (f.Cock > 0f) rest += new Vector3(Sx(s) * (f.Type == PunchType.Hook ? 0.09f : 0.03f), f.Type == PunchType.Upper ? -0.12f : -0.02f, -0.15f) * f.Cock;
             if (stun > 0f) rest += new Vector3(Sx(s) * 0.05f, -0.12f, -0.05f);
             if (Down) rest += new Vector3(Sx(s) * 0.15f, -0.5f, 0f);
@@ -678,6 +680,8 @@ namespace ScrapJockey
                     {
                         float u = Mathf.Clamp01(f.T0 / backT);
                         target = Vector3.Lerp(hitLocal, rest, u * u * (3f - 2f * u));
+                        // Swept out to its own side, and the long way back.
+                        if (f.Aside > 0f) target += new Vector3(Sx(s) * 0.5f, -0.12f, 0f) * Mathf.Sin(Mathf.Sqrt(u) * Mathf.PI);
                         rot = Quaternion.Slerp(punchRot, restRot, u);
                         shape = 1f - u;
                         if (u >= 1f) f.S = FS.Idle;
@@ -763,6 +767,7 @@ namespace ScrapJockey
             else if (range > reach && op.Active) r = PunchResult.Short;
             else r = op.ReceivePunch(s, f.Type, power, rush, loaded, big);
             f.Result = r;
+            f.Aside = r == PunchResult.Blocked && op != null && op.OnlyHand == 1 - s ? 1f : 0f;
             Vector3 at = f.T.position + f.T.forward * 0.12f;
             switch (r)
             {

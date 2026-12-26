@@ -46,7 +46,7 @@ namespace ScrapJockey
         static float BaitFor = 0.6f, BreakTell = 0.46f, AllInWorth = Openings.AllInWorth, AllInFor = Openings.AllInFor, AllInAgain = 0.45f;
         float baitLeft;
         /// <summary>For the trials: baits put out and taken, times it swung out of a chain, all-ins landed and late.</summary>
-        public string Tricks => baited + " baits " + tookBait + " taken, " + broke + " breaks, " + allIns + " all-ins " + lates + " late, " + wentOver + " over the arm " + wentUnder + " under " + hitArm + " into it";
+        public string Tricks => baited + " baits " + tookBait + " taken, " + broke + " breaks, " + allIns + " all-ins " + lates + " late, " + wentOver + " over the arm " + wentUnder + " under " + hitArm + " into it, " + swept + " swept aside " + sweptBack + " answered";
         int baited, tookBait, broke, allIns, lates;
         bool breaking;                 // it's swinging out of a chain: that punch can't be countered, and stopping it keeps the chain
         int route, lastRoute = -1;     // the first two punches of this chain, and of the one before
@@ -140,6 +140,29 @@ namespace ScrapJockey
             LeaveGap(s, seconds);
             beside = other;
             armOut = side;
+        }
+
+        // ---------------------------------------------------------------- knocked aside (RSB-T120)
+
+        /// <summary>
+        /// It has swept a straight aside. That fist is out of place and has to come home before it can do anything, but the arm that swept it
+        /// is off its own guard: for a moment the other hand's straight goes right in, and nothing else does.
+        /// </summary>
+        public int OnlyHand { get; private set; } = -1;
+        const float SweepShare = 0.35f, SweepFor = 0.75f, SweepRest = 3.5f;
+        float sweepRest;
+        int swept, sweptBack;
+
+        bool Sweeps(int side, PunchType type)
+        {
+            if (type != PunchType.Straight || Dummy || PlateOn || sweepRest > 0f || Random.value >= SweepShare) return false;
+            sweepRest = SweepRest;
+            swept++;
+            OpenUp(Spot.Face, SweepFor, true);
+            OnlyHand = 1 - side;
+            Flash(Anchor.Fist0 + side, 1f);
+            Hud.Popup("KNOCKED ASIDE");
+            return true;
         }
 
         PunchResult ArmInTheWay(int side)

@@ -144,7 +144,7 @@ namespace ScrapJockey
                 {
                     int side = (hand + i) % 2;
                     var type = (PunchType)(i / 2);
-                    if (Openings.Fits(want, side, type) == misread || rig.FistBusy(side)) continue;
+                    if (Openings.Fits(want, side, type) == misread || rig.FistBusy(side) || op.OnlyHand == 1 - side && !misread) continue;
                     p.Press(side, type);
                     punchCd = 0.35f;
                     return p;
