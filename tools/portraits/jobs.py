@@ -44,6 +44,12 @@ CROWD = ("full length photograph, straight on at eye level, wide gaps between th
 CROWDS = {
     "CrowdSit": "seven different spectators sitting side by side on plain low boxes facing the camera, hands on knees or folded, watching something, ",
     "CrowdUp": "seven different spectators standing side by side facing the camera, cheering wildly, mouths open, both arms thrown up in the air, ",
+    # Twice as many faces, some to stand in the pit, and a picture for each thing a heavy hit does to them (RSB-T153).
+    "CrowdSitB": "seven very different spectators sitting side by side on plain low boxes facing the camera, most of them women, young and old, Black, South Asian, East Asian and white, headscarves, braids, bald heads, welding aprons, patched cardigans, watching something, ",
+    "CrowdUpB": "seven very different spectators standing side by side facing the camera, most of them women, young and old, Black, South Asian, East Asian and white, headscarves, braids, bald heads, welding aprons, patched cardigans, cheering wildly, mouths open, both arms thrown up in the air, ",
+    "CrowdStand": "seven very different spectators, men and women, young and old, Black, South Asian, East Asian and white, standing side by side facing the camera, arms folded or hands in pockets, watching something closely, ",
+    "CrowdWince": "seven very different spectators, men and women, young and old, Black, South Asian, East Asian and white, standing side by side facing the camera, recoiling in shock, wincing, hands over their mouths or on their heads, ",
+    "CrowdJeer": "seven very different spectators, men and women, young and old, Black, South Asian, East Asian and white, standing side by side facing the camera, leaning forward and jeering, shouting angrily, one shaking a fist, one with hands cupped round the mouth, ",
 }
 jobs = [dict(key=k, label=k, prompt=FACE + v + ", " + LOOK) for k, v in PEOPLE.items()] + [dict(key="Place" + k, label=k, prompt=v + ", " + LOOK.replace("strong key light on the face, ", "")) for k, v in PLACES.items()] + [dict(key=k, label=k, prompt=v + CROWD) for k, v in CROWDS.items()]
 # Twins: Bram is Jory's picked still, made to scowl.

@@ -336,7 +336,8 @@ It saves as you go, apart from the circuit. Leave in the middle of a scene and t
 and as a caption under the clock. In the story each pair has a stake in the fighters they know. Turn them off with **ANNOUNCERS** on the title or the pause menu. What they say is in
 `tools/ringside/lines.txt`; `tools/ringside/speak.py` speaks it with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) on your own machine.
 
-**The Well** is a drained water tank with benches all the way up. How full they are goes by the matter: a few dozen for a quarrel over soup, everybody for a ship's future.
+**The Well** is a drained water tank with benches all the way up. How full they are goes by the matter: five people standing in the pit for a quarrel over soup, everybody for a ship's future. A heavy hit goes
+through them: some leap up cheering, some are thrown back in their seats and some lean in and jeer, each in their own time, more of them the harder it was.
 
 How the campaign plays from end to end is in [docs/campaign-playthrough.md](docs/campaign-playthrough.md). The people and facts are in [docs/story-bible.md](docs/story-bible.md), and every word said is in `Assets/Scripts/Story/StoryScript.cs` and `StorySeason.cs`.
 

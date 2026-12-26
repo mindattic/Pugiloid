@@ -6,7 +6,7 @@ namespace ScrapJockey
     /// <summary>
     /// The wireframe ring (RSB-T2): a gridded canvas, three ropes on posts, a lighting truss overhead and, round
     /// it, the Well: the drained tank every matter is fought in (RSB-T92), as full as the matter is important. It's all real 3D, so dodging and ducking move the near ropes against the far crowd -
-    /// the parallax does the work a stereo display would. The crowd gets to its feet for a knockdown.
+    /// the parallax does the work a stereo display would. The crowd gets to its feet for a knockdown, and flinches or leaps up at a heavy hit.
     /// </summary>
     public sealed class Arena : MonoBehaviour
     {
@@ -157,12 +157,24 @@ namespace ScrapJockey
             house = full;
             seated = seed;
             var rng = new System.Random(900 + seed);
-            var sit = new Row[Groups];
-            var up = new Row[Groups];
-            for (int g = 0; g < Groups; g++) { sit[g] = new Row(); up[g] = new Row(); }
+            var row = new Row();
+            // A few always stand in the pit, right up against the ring: for the smallest matters they're all there is (RSB-T153).
+            float s = Mathf.Clamp01((full - Least) / (1f - Least));
+            int pit = full <= 0f ? 0 : Mathf.RoundToInt(Mathf.Lerp(5f, 26f, s));
+            for (int i = 0; i < pit; i++)
+            {
+                // Dealt round the three sides that can be seen, with some room between them.
+                float along = ((i + 0.2f + 0.6f * (float)rng.NextDouble()) / pit) * 3f, off = 0.75f + 0.75f * (float)rng.NextDouble();
+                int side = Mathf.Min(2, (int)along);
+                along -= side;
+                Vector3 at = side == 1 ? new Vector3(Mathf.Lerp(-HalfW, HalfW, along), 0f, Far + off) :
+                             new Vector3((side == 0 ? -1f : 1f) * (HalfW + off), 0f, side == 0 ? Mathf.Lerp(-0.5f, Far, along) : Mathf.Lerp(Far, -0.5f, along));
+                Person(row, rng, Mathf.Atan2(at.x, at.z), at.magnitude, Pit, 1.75f * (0.92f + 0.16f * (float)rng.NextDouble()), 2, 1.15f);
+            }
+            float stands = s <= 0f ? 0f : Mathf.Lerp(0.22f, 1f, s);
             for (int t = 0; t < Tiers; t++)
             {
-                float r = RowRadius(t), y = RowHeight(t), odds = Mathf.Clamp01(full * 1.5f - t / (float)Tiers * 0.6f * (1f - full * 0.75f));
+                float r = RowRadius(t), y = RowHeight(t), odds = Mathf.Clamp01(stands * 1.5f - t / (float)Tiers * 0.6f * (1f - stands * 0.75f));
                 int seats = Mathf.FloorToInt(Mathf.PI * 2f * r / 0.74f);
                 float knot = (float)rng.NextDouble() * 6f;
                 for (int i = 0; i < seats; i++)
@@ -170,58 +182,59 @@ namespace ScrapJockey
                     float a = i * Mathf.PI * 2f / seats;
                     float near = 0.6f + 0.55f * Mathf.Sin(a * 5f + knot);
                     double roll = rng.NextDouble(), size = rng.NextDouble();
-                    int g = rng.Next(Groups), who = rng.Next(People), wild = rng.Next(People);
                     float aisle = Mathf.Abs(Mathf.Repeat(a / (Mathf.PI * 0.5f), 1f) - 0.5f);    // 0 on a gangway
-                    if (aisle < 0.045f || roll > odds * Mathf.Lerp(near, 1f, full)) continue;
+                    if (aisle < 0.045f || roll > odds * Mathf.Lerp(near, 1f, stands)) continue;
                     // The further up, the further from the lamps over the ring.
                     float tall = 0.9f + 0.2f * (float)size, light = 1f - t * 0.09f;
-                    sit[g].Add(a, r, y - 0.3f, 1.2f * tall, who, 0, light);
-                    if (roll < odds * 0.6f) up[g].Add(a, r, y - 0.3f, 1.85f * tall, wild, 1, light);
-                    else up[g].Add(a, r, y - 0.3f, 1.2f * tall, who, 0, light);
+                    Person(row, rng, a, r, y - 0.3f, 1.2f * tall, 0, light);
                 }
             }
-            for (int g = 0; g < Groups; g++)
+            if (crowd != null)
             {
-                Swap(ref sitting[g], sit[g], "Sitting" + g);
-                Swap(ref cheering[g], up[g], "Cheering" + g);
-                cheering[g].SetActive(false);
-            }
-        }
-
-        void Swap(ref GameObject old, Row row, string called)
-        {
-            if (old != null)
-            {
-                Destroy(old.GetComponent<MeshFilter>().sharedMesh);
-                Destroy(old);
+                Destroy(crowd.GetComponent<MeshFilter>().sharedMesh);
+                Destroy(crowd);
             }
             if (people == null)
                 people = new Material(Resources.Load<Shader>("ScrapJockeyCrowd")) { mainTexture = Resources.Load<Texture2D>("People/Crowd") };
-            old = new GameObject(called);
-            old.transform.SetParent(transform, false);
-            old.AddComponent<MeshFilter>().sharedMesh = row.Mesh(called);
-            old.AddComponent<MeshRenderer>().sharedMaterial = people;
+            crowd = new GameObject("Crowd");
+            crowd.transform.SetParent(transform, false);
+            crowd.AddComponent<MeshFilter>().sharedMesh = row.Mesh("Crowd");
+            crowd.AddComponent<MeshRenderer>().sharedMaterial = people;
         }
 
-        const int People = 16;      // of each kind on the sheet
+        const float Least = 0.12f;      // the smallest house: the people in the pit and nobody else
+        const int People = 32, Across = 16, Down = 10;      // of each kind on the sheet, and how the sheet is laid out: two rows to a kind
+
+        /// <summary>One of them: as they wait (0 sitting, 2 standing), and cheering, wincing and jeering.</summary>
+        static void Person(Row row, System.Random rng, float a, float r, float y, float tall, int waits, float light)
+        {
+            float slow = (float)rng.NextDouble(), size = waits == 0 ? tall / 1.2f : tall / 1.75f;
+            var person = new Vector2((float)rng.NextDouble(), (float)rng.NextDouble());
+            row.Add(a, r, y, tall, rng.Next(People), waits, 0, light, slow, person);
+            row.Add(a, r, y, 1.95f * size, rng.Next(People), 1, 1, light, slow, person);
+            row.Add(a, r, y, 1.7f * size, rng.Next(People), 3, 2, light, slow, person);
+            row.Add(a, r, y, 1.7f * size, rng.Next(People), 4, 3, light, slow, person);
+        }
+
         Material people;
 
         /// <summary>Some of the crowd as one mesh: an upright card each, turned to the ring.</summary>
         sealed class Row
         {
             readonly List<Vector3> at = new List<Vector3>();
-            readonly List<Vector2> uv = new List<Vector2>();
+            readonly List<Vector2> uv = new List<Vector2>(), self = new List<Vector2>();
             readonly List<Color> shade = new List<Color>();
             readonly List<int> tris = new List<int>();
 
-            public void Add(float a, float r, float y, float tall, int who, int kind, float light)
+            public void Add(float a, float r, float y, float tall, int who, int kind, int card, float light, float slow, Vector2 person)
             {
                 Vector3 right = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)) * (tall / 3f), up = Vector3.up * tall, foot = Round(a, r, y);
                 int n = at.Count;
                 at.Add(foot - right); at.Add(foot + right); at.Add(foot + right + up); at.Add(foot - right + up);
-                float u0 = who / (float)People, u1 = (who + 1) / (float)People, v0 = kind == 0 ? 0.5f : 0f;
-                uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u1, v0)); uv.Add(new Vector2(u1, v0 + 0.5f)); uv.Add(new Vector2(u0, v0 + 0.5f));
-                for (int i = 0; i < 4; i++) shade.Add(new Color(light, 0f, 0f));
+                float u0 = who % Across / (float)Across, u1 = u0 + 1f / Across, v0 = 1f - (kind * 2 + who / Across + 1) / (float)Down, v1 = v0 + 1f / Down;
+                uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u1, v0)); uv.Add(new Vector2(u1, v1)); uv.Add(new Vector2(u0, v1));
+                // The shader does the rest: which of their cards is up, and how they move.
+                for (int i = 0; i < 4; i++) { shade.Add(new Color(light, slow, i < 2 ? 0f : 1f, card)); self.Add(person); }
                 tris.Add(n); tris.Add(n + 2); tris.Add(n + 1); tris.Add(n); tris.Add(n + 3); tris.Add(n + 2);
             }
 
@@ -230,8 +243,10 @@ namespace ScrapJockey
                 var m = new Mesh { name = called, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 m.SetVertices(at);
                 m.SetUVs(0, uv);
+                m.SetUVs(1, self);
                 m.SetColors(shade);
                 m.SetTriangles(tris, 0);
+                m.bounds = new Bounds(Vector3.zero, Vector3.one * 40f);
                 return m;
             }
         }
