@@ -149,6 +149,32 @@ namespace ScrapJockey.EditorTools
             PlayerSettings.runInBackground = true;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.mindattic.scrapjockey");
             PlayerSettings.bundleVersion = "0.1.0";
+            ApplyIcon();
+        }
+
+        /// <summary>The icon in the exe, on the window and the taskbar (RSB-T145): each size as tools/icon/icon.py drew it.</summary>
+        static void ApplyIcon()
+        {
+            int[] drawn = { 16, 32, 48, 64, 96, 128, 256, 512, 1024 }, sizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Any);
+            var icons = new Texture2D[sizes.Length];
+            for (int i = 0; i < icons.Length; i++)
+            {
+                int n = System.Array.Find(drawn, d => d >= sizes[i]);
+                string path = "Assets/Icon/" + (n == 0 ? 1024 : n) + ".png";
+                AssetDatabase.ImportAsset(path);
+                var import = (TextureImporter)AssetImporter.GetAtPath(path);
+                if (import.textureCompression != TextureImporterCompression.Uncompressed || import.mipmapEnabled || !import.alphaIsTransparency)
+                {
+                    import.textureCompression = TextureImporterCompression.Uncompressed;
+                    import.npotScale = TextureImporterNPOTScale.None;
+                    import.alphaIsTransparency = true;
+                    import.mipmapEnabled = false;
+                    import.SaveAndReimport();
+                }
+                icons[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            PlayerSettings.SetIcons(NamedBuildTarget.Standalone, icons, IconKind.Any);
+            Debug.Log("[ScrapJockey] icon set in " + icons.Length + " sizes");
         }
     }
 }
