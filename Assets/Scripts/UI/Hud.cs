@@ -172,11 +172,11 @@ namespace ScrapJockey
             };
             for (int i = 0; i < rows.GetLength(0); i++)
             {
-                float y = 88f + i * 30f;
+                float y = 86f + i * 28f;
                 Ui.Text(new Rect(x0, y, 230f, 28f), rows[i, 0], 18, Pal.Bright, TextAnchor.MiddleLeft);
                 Ui.Text(new Rect(x0 + 230f, y, 260f, 28f), rows[i, 1], 18, i == 0 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
-                Ui.Text(new Rect(x0 + 490f, y, 350f, 28f), GameInput.Pad(rows[i, 2]), 18, i == 0 || !sticks ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
-                Ui.Text(new Rect(x0 + 850f, y, 350f, 28f), GameInput.Pad(rows[i, 3]), 18, i == 0 || sticks ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x0 + 490f, y, 350f, 28f), rows[i, 2], 18, i == 0 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x0 + 850f, y, 350f, 28f), rows[i, 3], 18, i == 0 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
             }
 
             string[] rules =
@@ -187,13 +187,13 @@ namespace ScrapJockey
                 "ONE-TWO-THREE-TWO  jab, cross, left hook, cross          DOUBLE JAB, CROSS  jab, jab, cross",
                 "FOUR CORNERS  left hook, right hook, left uppercut, right          DIG AND HOOK  uppercut, other-hand hook",
                 "WINDING. Each punch winds the other hand, and the wound hand glows. A lean or a roll winds that side too.",
-                "RANGE. A straight reaches furthest. A hook or uppercut needs you close, where a straight is jammed.",
+                "FEET. They look after themselves: in, out and round. Only a dodge or a step back is yours.",
                 "THEIR TELLS. Pulled straight back JAB, swung wide HOOK (duck or roll), dropped to the hip UPPERCUT (lean, or",
                 "block with both), cocked low BODY BLOW (block low or lean). Hit early in a wind-up to COUNTER.",
             };
             for (int i = 0; i < rules.Length; i++)
                 Ui.Text(new Rect(x0, 374f + i * 31f, 1200f, 28f), rules[i], 17, i < 5 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
-            Ui.Text(new Rect(0, Ui.Height - 46f, W, 30f), "LEFT / RIGHT  " + Prompts.Item + "          ENTER / ESC  BACK", 20, Blink() ? Pal.Bright : Pal.Mid);
+            Ui.Text(new Rect(0, Ui.Height - 46f, W, 30f), "LEFT / RIGHT  " + Prompts.Item + "     ENTER  CHANGE THE CONTROLS     ESC  BACK     BEST WITH A CONTROLLER", 18, Blink() ? Pal.Bright : Pal.Mid);
         }
 
         void DrawLadder(Game g)

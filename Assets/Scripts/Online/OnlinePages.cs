@@ -76,7 +76,6 @@ namespace ScrapJockey
                     break;
                 case Page.Bout:
                     Add(Seat >= 0 ? "KEEP BOXING" : "KEEP WATCHING", () => leaveMenu = false);
-                    Add(GameInput.I != null && GameInput.I.StickPunches ? "PAD PUNCHES  STICKS" : "PAD PUNCHES  BUTTONS", () => { GameInput.I.TogglePadPunches(); BuildRows(); });
                     Add("SOUND", SoundPage.Open);
                     Add(Seat >= 0 ? "GIVE UP THE BOUT" : "LEAVE", () => { if (net != null) net.Leave(); else { backToken = ""; Lose("You left while the line was down."); } });
                     break;

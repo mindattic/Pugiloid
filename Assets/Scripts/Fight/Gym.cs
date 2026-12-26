@@ -146,6 +146,9 @@ namespace ScrapJockey
             Opponent.I.Active = false;
         }
 
+        /// <summary>Goes to the lesson of that name, for the self-test.</summary>
+        public void GoTo(string title) => StartLesson(Array.FindIndex(lessons, l => l.Title == title));
+
         void StartLesson(int i)
         {
             index = i;

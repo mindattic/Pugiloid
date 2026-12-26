@@ -460,6 +460,7 @@ namespace ScrapJockey
             MashPressed = raw.AnyPunch;
             // Gate on the pause only: a hit-stop also zeroes timeScale, and presses made during one must not be lost.
             bool live = Controls && !Down && !(Juice.I != null && Juice.I.Paused);
+            if (live && !rushOn) feet.Fill(ref raw, Range, dt);
             PilotInput inp = live ? raw : default;
 
             if (stun > 0f) stun -= dt;
@@ -469,7 +470,7 @@ namespace ScrapJockey
 
             Footwork(inp, dt);
             Body(inp, dt);
-            Feet.Tick(dt, !rushOn && inp.Move.sqrMagnitude > 0.04f);
+            Feet.Tick(dt, !rushOn && !inp.AutoMove && inp.Move.sqrMagnitude > 0.04f);
             run.Tick(dt);
             if (live && !rushOn) Queue(inp);
             else queueLeft = 0f;

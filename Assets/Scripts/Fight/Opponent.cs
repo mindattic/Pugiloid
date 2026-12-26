@@ -1184,7 +1184,22 @@ namespace ScrapJockey
                 p.z = Mathf.Clamp(p.z, -1.4f, 2.0f);
                 transform.position = p;
             }
+            else if (walking && State == St.Idle && !Sparring)
+            {
+                // Close enough: it circles, one way and then the other (RSB-T124).
+                circleFor -= dt;
+                if (circleFor <= 0f)
+                {
+                    circleFor = Random.Range(1.2f, 3f);
+                    circle = Random.Range(-1, 2);
+                }
+                Vector3 p = transform.position + new Vector3(to.z, 0f, -to.x) / dist * (circle * speed * 0.3f * dt);
+                transform.position = new Vector3(Mathf.Clamp(p.x, -2.4f, 2.4f), p.y, Mathf.Clamp(p.z, -1.4f, 2.0f));
+            }
         }
+
+        float circleFor;
+        int circle;
 
         void Springs(float dt)
         {

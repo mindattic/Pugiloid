@@ -96,7 +96,8 @@ namespace ScrapJockey
         {
             demoIndex = UnityEngine.Random.Range(0, Roster.All.Length);
             ToTitle();
-            if (shotsDir != null) StartCoroutine(ShotScript());
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-padcheck") >= 0) StartCoroutine(PadScript());
+            else if (shotsDir != null) StartCoroutine(ShotScript());
             else if (galleryDir != null) StartCoroutine(GalleryScript());
             else if (exhibition != null) StartBout();
             else if (gymFlag)
@@ -143,7 +144,7 @@ namespace ScrapJockey
                     items.Add(Garage.HasNews ? "WORKSHOP  (NEW PARTS)" : "WORKSHOP");
                     items.Add("GYM");
                     items.Add("CONTROLS");
-                    items.Add(PadItem);
+                    items.Add("CREDITS");
                     items.Add(SoundItem);
                     items.Add(TalkItem);
                     if (!Application.isMobilePlatform) items.Add("QUIT");
@@ -151,15 +152,14 @@ namespace ScrapJockey
                     break;
                 case Mode.Champion: MenuItems = new[] { "DEFEND THE TITLE", "TITLE" }; break;
                 case Mode.Retry: MenuItems = Defending ? new[] { "NEW RUN", "TITLE" } : exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
-                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, Prompts.Item, TalkItem, SoundItem, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, Prompts.Item, TalkItem, SoundItem, "RETIRE TO TITLE" }; break;
-                case Mode.Gym: MenuItems = Gym.I.Story ? new[] { "RESUME", PadItem, SoundItem, "SKIP THE PRACTICE", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, SoundItem, "LEAVE THE GYM" }; break;
+                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", Prompts.Item, TalkItem, SoundItem, "CONTROLS", "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", Prompts.Item, TalkItem, SoundItem, "CONTROLS", "RETIRE TO TITLE" }; break;
+                case Mode.Gym: MenuItems = Gym.I.Story ? new[] { "RESUME", SoundItem, "CONTROLS", "SKIP THE PRACTICE", "RETIRE TO TITLE" } : new[] { "RESUME", SoundItem, "CONTROLS", "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
             }
         }
 
         static string SoundItem => AudioHub.I.Muted ? "SOUND  (OFF)" : "SOUND";
         static string TalkItem => "ANNOUNCERS  " + (Ringside.Off ? "OFF" : "ON");
-        static string PadItem => "PAD PUNCHES  " + (GameInput.I != null && GameInput.I.StickPunches ? "STICKS" : "BUTTONS");
 
         /// <param name="story">The practice the story opens on (RSB-T70).</param>
         void ToGym(bool story = false)
@@ -652,7 +652,6 @@ namespace ScrapJockey
                     else if (item.StartsWith("CONTROLS")) SetMode(Mode.Controls);
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else if (item.StartsWith("GYM")) ToGym();
-                    else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
                     else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
                     else if (item.StartsWith("SOUND")) SoundPage.Open();
                     else if (item.StartsWith("QUIT")) Application.Quit();
@@ -662,7 +661,6 @@ namespace ScrapJockey
                     if (item.StartsWith("RESUME")) SetPaused(false);
                     else if (item.StartsWith("SKIP")) ToStory(StoryMode.I.Sparred);
                     else if (item.StartsWith("GAP")) { Prompts.Toggle(); BuildMenu(); }
-                    else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
                     else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
                     else if (item.StartsWith("SOUND")) SoundPage.Open();
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
@@ -715,6 +713,17 @@ namespace ScrapJockey
         {
             float t0 = Time.realtimeSinceStartup;
             while (!cond() && Time.realtimeSinceStartup - t0 < max) yield return null;
+        }
+
+        /// <summary>-padcheck: only the pad's part of the self-test, in the gym.</summary>
+        IEnumerator PadScript()
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            ToGym();
+            yield return WaitFor(() => Gym.I.Ready, 10f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return PadCheck.Run();
+            Application.Quit();
         }
 
         IEnumerator ShotScript()

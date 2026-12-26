@@ -205,7 +205,7 @@ chirps. Blue is always a fist that's coming; a red flash is damage. The pose tel
 **Leaning is a timed dodge.** A lean is quick and comes back by itself, however long the button is held: your head is off the line for about a quarter
 of a second. Lean too early or too late and you take the punch. It costs your hands nothing, so you can punch all the way through it.
 
-**Lean, go under, hook.** Lean left and then right (LB, RB) and you go under the punch and come up outside it, wound all the way. The right hook from
+**Lean, go under, hook.** Dodge left and then right (on a pad, hold R1 and flick left, then right) and you go under the punch and come up outside it, wound all the way. The right hook from
 there is the hardest single punch in the game, and a guard doesn't soften it. Right then left does the same for the left hook. It's worth one hook, thrown
 within most of a second.
 

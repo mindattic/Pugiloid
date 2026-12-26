@@ -86,8 +86,9 @@ namespace ScrapJockey
             if (ringside) { RingsideCamera(dt); return; }
             PilotInput raw = Idle ? default : Autoplay ? Bot.Next(dt, this) : GameInput.I != null ? GameInput.I.Pilot : default;
             MashPressed = raw.AnyPunch;
-            send?.Invoke(raw);
             bool live = Controls && !Down;
+            if (live) feet.Fill(ref raw, Range, dt);
+            send?.Invoke(raw);
             PilotInput inp = live ? raw : default;
 
             if (netView.Down != Down)

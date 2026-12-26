@@ -149,3 +149,28 @@ _Nothing recorded yet._
 | RSB-T126 | 2026-12-26 | feature | open | A lean is a quick dodge that has to be timed | — |
 | RSB-T127 | 2026-12-26 | feature | open | Fists at home are a passive block | — |
 | RSB-T128 | 2026-12-26 | feature | open | Lean, go under, and a devastating hook from the outside; the pad's own button names | — |
+| RSB-T129 | 2026-12-26 | feature | open | Owner 2026-12-26: combinations build a multiplier, shown as a score during the bout, that is worked into the purse at the end: purse + purse x combo multiplier (for example 1.04) | — |
+| RSB-T130 | 2026-12-26 | feature | open | Owner 2026-12-26: flicking a stick inward isn't a hook. It's a quick turtle block for that side, the glove to the ear like holding a phone. Outward stays the hook | — |
+| RSB-T131 | 2026-12-26 | feature | open | Punch, block and dodge are three layers on the pad, and the feet look after themselves | — |
+| RSB-T132 | 2026-12-26 | feature | open | Named combinations raise a multiplier that's worked into the purse | — |
+| RSB-T133 | 2026-12-26 | feature | open | A flick inward holds the phone: a quick block with the glove at the ear | — |
+| RSB-T134 | 2026-12-26 | feature | open | Owner 2026-12-26: hold the phone to catch a hook, then counter straight away, as in Coach Jonnie Salmon's drill (youtube OX2fUtOml1I). A rule in the bout and a drill in the gym | — |
+| RSB-T135 | 2026-12-26 | feature | open | Catching a hook on the phone sets up a strong counter, with a gym drill | — |
+| RSB-T136 | 2026-12-26 | feature | open | Owner 2026-12-26: every video tutorial and guide the fighting was studied from is credited, in the repo and in the game | — |
+| RSB-T137 | 2026-12-26 | feature | open | ATTRIBUTIONS.md and a credits screen: the coaches, guides and tools the game was made with | — |
+| RSB-T138 | 2026-12-26 | feature | open | Owner 2026-12-26: the crowd reacts to heavy hits, recoiling in surprise or jumping up joyously, and the bigger the fight the more people there are in the terraced stands | — |
+| RSB-T139 | 2026-12-26 | feature | open | The crowd recoils or leaps up at a heavy hit, and the stands fill with the size of the fight | — |
+| RSB-T140 | 2026-12-26 | feature | open | Owner 2026-12-26: WASD is the left stick, the arrows are the right stick, L1 or left Ctrl blocks, Space dodges. It's best on a controller | — |
+| RSB-T141 | 2026-12-26 | feature | open | WASD and the arrows are the two sticks, left Ctrl blocks and Space dodges | — |
+| RSB-T142 | 2026-12-26 | feature | open | Owner 2026-12-26: every control can be rebound, keyboard and pad, for accessibility | — |
+| RSB-T143 | 2026-12-26 | feature | open | A page to rebind every control on the keyboard and the pad, with one-button versions of the two-button moves | — |
+| RSB-T144 | 2026-12-26 | feature | open | Owner 2026-12-26: a 256x256 Scrap Jockey icon, embedded in the game | — |
+| RSB-T145 | 2026-12-26 | feature | open | A 256x256 icon of a Scrapper on guard, built into the exe | — |
+| RSB-T146 | 2026-12-26 | feature | open | Owner 2026-12-26: a fist that's coming glows in red, not light blue | — |
+| RSB-T147 | 2026-12-26 | feature | open | A fist that's coming glows and pulses red instead of light blue; damage stays a quick flash | — |
+| RSB-T148 | 2026-12-26 | fix | open | Owner 2026-12-26: weird lines inside the boxing ring that shouldn't be there: the lamps' beams, ropes on the wrong side, and the tank showing through the canvas | — |
+| RSB-T149 | 2026-12-26 | fix | open | No lamp beams through the ring, ropes on the left instead of behind the pilot, and a solid canvas | — |
+| RSB-T150 | 2026-12-26 | fix | open | Owner 2026-12-26: much of the crowd seems missing when the fight begins, and they all move in sync: each should move on their own, up to 250 ms after what sets them off, jeering, wincing or cheering | — |
+| RSB-T151 | 2026-12-26 | fix | open | The crowd can be seen from the bell, and each of them cheers, winces or jeers in their own time | — |
+| RSB-T152 | 2026-12-26 | feature | open | Owner 2026-12-26: some bouts might only have 5 people, standing in the pit next to the ring; the crowd matters to the feel of the game; double the variety of audience members | — |
+| RSB-T153 | 2026-12-26 | feature | open | Small bouts are watched by a few people standing in the pit, and the crowd has twice as many different people | — |
