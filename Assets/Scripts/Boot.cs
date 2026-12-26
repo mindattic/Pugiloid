@@ -32,6 +32,9 @@ namespace ScrapJockey
             root.AddComponent<StoryAudio>();
             root.AddComponent<StoryStage>();
             root.AddComponent<StoryMode>();
+            root.AddComponent<Slate>();
+            root.AddComponent<Ringside>();
+            root.AddComponent<Campaign>();
             root.AddComponent<OnlineMode>();
             root.AddComponent<Game>();
             root.AddComponent<Hud>();

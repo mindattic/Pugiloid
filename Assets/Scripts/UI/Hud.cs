@@ -64,6 +64,7 @@ namespace ScrapJockey
                 case Game.Mode.Title: DrawTitle(g); break;
                 case Game.Mode.Controls: DrawControls(); break;
                 case Game.Mode.Ladder: DrawLadder(g); break;
+                case Game.Mode.Slate: DrawSlate(g); break;
                 case Game.Mode.Story: StoryMode.I.Draw(); break;
                 case Game.Mode.Online:
                     if (OnlineMode.I.Boxing)
@@ -292,6 +293,8 @@ namespace ScrapJockey
             Ui.Segments(rr, pl.Rush, 10, ready && !Blink(5f) ? Pal.Mid : Pal.Bright, Pal.Dark);
             DrawStance(pl);
             DrawCombo(pl);
+            if (!m.Driven) DrawBets();
+            Ringside.I.Draw();
             DrawOpening();
             DrawSpecial(op);
 

@@ -100,6 +100,9 @@ namespace ScrapJockey
                 rigs[s].Assemble();
             }
             Match.I.Follow(Match.Ph.Intro, 1, Bout.RoundLength, 0, 0f, 0, 0);
+            AudioHub.I.House = 1f;
+            Arena.I.Fill(0.8f, 0);
+            Ringside.I.Open("");
             int left = Watching ? 0 : me;
             Hud.Names(Title(left), Title(1 - left));
             Hud.Banner(names[left] + "  V  " + names[1 - left], robots[left] + "  AGAINST  " + robots[1 - left], 2.8f);

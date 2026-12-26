@@ -16,7 +16,7 @@ namespace ScrapJockey
     /// </summary>
     public sealed class Game : MonoBehaviour
     {
-        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop, Story, Online, Defence }
+        public enum Mode { Title, Controls, Ladder, Bout, Retry, Champion, Gym, Workshop, Story, Online, Defence, Slate }
 
         public static Game I { get; private set; }
 
@@ -80,14 +80,17 @@ namespace ScrapJockey
                 }
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
             }
-            bool saves = !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag && !StoryMode.Pictures && !OnlineMode.Flagged && !PressKeys.On;
+            bool saves = !Campaign.On && !autoplayFlag && !tour && !SelfTest && galleryDir == null && !workshopFlag && !StoryMode.Pictures && !OnlineMode.Flagged && !PressKeys.On;
             StorySave.ReadOnly = !saves;
-            Garage.Open(saves, workshopFlag, Career.BeatOnOldLadder);
+            Garage.Open(saves, workshopFlag, Career.BeatOnOldLadder, Campaign.On);
             RobotFiles.ReadOnly = !saves && !PressKeys.SavesOpponents;
         }
 
         /// <summary>Only a person's own circuit and story bouts are written down or win parts (RSB-T34, RSB-T49).</summary>
         bool OnRecord => exhibition == null && !autoplayFlag && !tour && !SelfTest && !workshopFlag && galleryDir == null && !StoryMode.Pictures && !PressKeys.On;
+
+        /// <summary>A bout for a purse, with dents, parts and a slate: a person's own, or a whole campaign the bot is playing, which isn't saved.</summary>
+        bool Pays => OnRecord || Campaign.On && StoryBout;
 
         void Start()
         {
@@ -138,17 +141,19 @@ namespace ScrapJockey
                     items.Add("CONTROLS");
                     items.Add(PadItem);
                     items.Add("SOUND  " + (AudioHub.I.Muted ? "OFF" : "ON"));
+                    items.Add(TalkItem);
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
                     break;
                 case Mode.Champion: MenuItems = new[] { "DEFEND THE TITLE", "TITLE" }; break;
                 case Mode.Retry: MenuItems = Defending ? new[] { "NEW RUN", "TITLE" } : exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
-                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, Prompts.Item, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, Prompts.Item, "RETIRE TO TITLE" }; break;
+                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, Prompts.Item, TalkItem, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, Prompts.Item, TalkItem, "RETIRE TO TITLE" }; break;
                 case Mode.Gym: MenuItems = Gym.I.Story ? new[] { "RESUME", PadItem, "SKIP THE PRACTICE", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
             }
         }
 
+        static string TalkItem => "ANNOUNCERS  " + (Ringside.Off ? "OFF" : "ON");
         static string PadItem => "PAD PUNCHES  " + (GameInput.I != null && GameInput.I.StickPunches ? "STICKS" : "BUTTONS");
 
         /// <param name="story">The practice the story opens on (RSB-T70).</param>
@@ -162,6 +167,7 @@ namespace ScrapJockey
             PlayerRig.I.PowerScale = 1f;
             PlayerRig.I.Equip(Garage.Robot, Garage.Stats);
             Gym.I.Begin(story);
+            Arena.I.Fill(0f, 0);        // nobody comes to watch practice
             SetMode(Mode.Gym);
         }
 
@@ -240,7 +246,7 @@ namespace ScrapJockey
                 case StoryMode.Ask.Bout:
                     StoryBout = true;
                     Current = StoryMode.I.Fighter;
-                    StartBout();
+                    ToBout();
                     break;
             }
         }
@@ -259,7 +265,7 @@ namespace ScrapJockey
 
         public void DefenceClick()
         {
-            if (State == Mode.Defence && ModeTime > 0.3f) StartBout();
+            if (State == Mode.Defence && ModeTime > 0.3f) ToBout();
         }
 
         public void ToTitle()
@@ -281,6 +287,7 @@ namespace ScrapJockey
             PlayerRig.I.Bot.Skill = 0.8f;
             PlayerRig.I.Equip(null);
             PlayerRig.I.PowerScale = 1f;
+            Arena.I.Fill(0.5f, demoIndex);
             Match.I.Begin(Roster.All[demoIndex], true, won =>
             {
                 demoIndex = (demoIndex + 1) % Roster.All.Length;
@@ -306,20 +313,55 @@ namespace ScrapJockey
             SetMode(Mode.Ladder);
         }
 
+        /// <summary>How far up it is, for the purse: the docket, the ladder, and past the end of both for a title defence.</summary>
+        int Place => Defending ? Roster.All.Length + Defences.Run : StoryBout ? StoryMode.I.Settled : Current;
+
+        /// <summary>How full the Well is: by the matter in the story, by the rank on the ladder, and nearly packed for a title.</summary>
+        float House => Defending ? Mathf.Min(1f, 0.75f + 0.04f * Defences.Run) : StoryBout ? StoryMode.I.House : Mathf.Lerp(0.2f, 1f, Current / (Roster.All.Length - 1f));
+
+        /// <summary>What the slate says is being boxed.</summary>
+        public string SlateFor => (Defending ? Defences.Challenger : Roster.All[Current]).Name + (StoryBout ? "     FIGHT " + (StoryMode.I.Settled + 1) + " OF 10" : "");
+
+        /// <summary>On the way to a bout: past the slate, if there's money in it (RSB-T86).</summary>
+        void ToBout()
+        {
+            Slate.I.Wipe();
+            if (!Pays) { StartBout(); return; }
+            Match.I.Stop();
+            Opponent.I.Hide();
+            Effects.I.Clear();
+            Hud.ClearTransient();
+            Slate.I.Chalk(Place);
+            SetMode(Mode.Slate);
+            if (Campaign.On) Campaign.Prepare();
+        }
+
+        public void SlateClick(int row)
+        {
+            if (State == Mode.Slate && ModeTime > 0.3f && !Campaign.On && Slate.I.Click(row)) StartBout();
+        }
+
         void StartBout()
         {
+            if (State != Mode.Slate) Slate.I.Wipe();
+            Slate.I.Watch();
             PlayerRig.I.Autoplay = autoplayFlag || SelfTest || tour || StoryBout && StoryMode.Auto;
             PlayerRig.I.Bot.Passive = takeHits;
             PlayerRig.I.Bot.Skill = 0.9f;
             Trials.SetBot(PlayerRig.I.Bot);
+            if (Campaign.On) Campaign.SetBot(PlayerRig.I.Bot);
             if (SelfTest || tour) PlayerRig.I.Equip(null);
             else if (Trials.On) PlayerRig.I.Equip(Garage.Robot);        // measured on the parts alone
             else PlayerRig.I.Equip(Garage.Robot, Garage.Stats);
             paid = settledUp = false;
             PrizeTitle = PrizeLine = FeeLine = "";
             Effects.I.Clear();
+            Arena.I.Fill(House, Current + Defences.Run * 11);
             SetMode(Mode.Bout);
-            Match.I.Begin(Defending ? Defences.Challenger : exhibition ?? Roster.All[Current], false, OnBoutDone);
+            RobotDef def = Defending ? Defences.Challenger : exhibition ?? Roster.All[Current];
+            Match.I.Begin(def, false, OnBoutDone);
+            Ringside.I.Open(def.Name);
+            AudioHub.I.House = Mathf.Lerp(0.35f, 1f, House);
         }
 
         int firstLesson;
@@ -347,8 +389,10 @@ namespace ScrapJockey
         void SettleUp()
         {
             settledUp = true;
-            Garage.Settle(Match.I.Won, PlayerRig.I.TakenHigh, PlayerRig.I.TakenLow, out int fee, out int dents);
-            FeeLine = "PAID " + fee + " SCRAP          " + dents + " NEW DENTS";
+            int purse = Condition.PurseFor(Place, Match.I.Won), bets = Slate.I.Settle();
+            Garage.Settle(purse, bets, PlayerRig.I.TakenHigh, PlayerRig.I.TakenLow, out int dents);
+            FeeLine = "PURSE " + purse + (Slate.I.AnyTaken ? "          SIDE BETS " + (bets >= 0 ? "+" : "-") + Math.Abs(bets) : "") + "          " + dents + " NEW DENTS          SCRAP " + Garage.Scrap;
+            if (Campaign.On) Campaign.Settled(purse, bets, dents);
         }
 
         void AwardParts()
@@ -469,7 +513,7 @@ namespace ScrapJockey
                     if (gi.Confirm || gi.Back) { SetMode(Mode.Title); AudioHub.I.Play(Sfx.Back); }
                     break;
                 case Mode.Ladder:
-                    if (ModeTime > 0.3f && gi.Confirm) StartBout();
+                    if (ModeTime > 0.3f && gi.Confirm) ToBout();
                     else if (gi.Back) { ToTitle(); AudioHub.I.Play(Sfx.Back); }
                     else if (gi.Skip) LadderWorkshop();
                     break;
@@ -502,15 +546,15 @@ namespace ScrapJockey
                         else if (gi.Confirm) Choose(Menu);
                     }
                     else if (gi.Pause && Match.I.Phase != Match.Ph.Result) { SetPaused(true); AudioHub.I.Play(Sfx.Select); }
-                    if (State == Mode.Bout && !settledUp && OnRecord && Match.I.Phase == Match.Ph.Result) SettleUp();
+                    if (State == Mode.Bout && !settledUp && Pays && Match.I.Phase == Match.Ph.Result) SettleUp();
                     if (State == Mode.Bout && !Paused && gi.Skip && CanRematch && Match.I.PhaseTime > 1f)
                     {
                         OnBoutDone(false);      // it counts as the loss it was
                         AudioHub.I.Play(Sfx.Select);
-                        StartBout();
+                        ToBout();
                         break;
                     }
-                    if (State == Mode.Bout && !paid && OnRecord && !Defending && Match.I.Phase == Match.Ph.Result && Match.I.Won) AwardParts();
+                    if (State == Mode.Bout && !paid && Pays && !Defending && Match.I.Phase == Match.Ph.Result && Match.I.Won) AwardParts();
                     break;
                 case Mode.Retry:
                     MenuNav(gi);
@@ -520,8 +564,17 @@ namespace ScrapJockey
                     MenuNav(gi);
                     if (ModeTime > 1.2f && gi.Confirm) Choose(Menu);
                     break;
+                case Mode.Slate:
+                    if (Campaign.On)
+                    {
+                        if (ModeTime > (Campaign.Quick ? 0f : 5f)) StartBout();
+                        break;
+                    }
+                    if (ModeTime > 0.3f && Slate.I.Tick(gi)) StartBout();
+                    else if (gi.Back) { ToTitle(); AudioHub.I.Play(Sfx.Back); }
+                    break;
                 case Mode.Defence:
-                    if (ModeTime > 0.3f && gi.Confirm) StartBout();
+                    if (ModeTime > 0.3f && gi.Confirm) ToBout();
                     else if (gi.Back) { ToTitle(); AudioHub.I.Play(Sfx.Back); }
                     break;
             }
@@ -594,6 +647,7 @@ namespace ScrapJockey
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else if (item.StartsWith("GYM")) ToGym();
                     else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
+                    else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
                     else if (item.StartsWith("SOUND")) { AudioHub.I.ToggleMute(); BuildMenu(); }
                     else if (item.StartsWith("QUIT")) Application.Quit();
                     break;
@@ -612,7 +666,7 @@ namespace ScrapJockey
                     break;
                 case Mode.Retry:
                     if (item.StartsWith("NEW RUN")) ToDefence(true);
-                    else if (item.StartsWith("REMATCH")) StartBout();
+                    else if (item.StartsWith("REMATCH")) ToBout();
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();
                     break;
@@ -621,7 +675,7 @@ namespace ScrapJockey
 
         public void LadderClick()
         {
-            if (State == Mode.Ladder && ModeTime > 0.3f) StartBout();
+            if (State == Mode.Ladder && ModeTime > 0.3f) ToBout();
         }
 
         public void LadderWorkshop()

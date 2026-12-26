@@ -266,8 +266,8 @@ stays off your win-loss record.
 ## The story
 
 **STORY** is first on the title. You are a Scrap Jockey: part gladiator, part mechanic, part pilot, hired to settle other people's quarrels one against one.
-The *Long Patience* is a fleet of twelve sublight ships, 120 years into a 240-year crossing to Tau Ceti. A civil war between the ships ended with one rule: no
-one fights with their own hands, and each side sends one jockey in one machine. In seventy days the fleet turns round to start slowing down, and every quarrel
+The Tau Ceti Expedition, which everybody aboard calls the Flotilla, is twelve sublight ships, 120 years into a 240-year crossing. Nobody sleeps through it. A civil war between the ships ended with one rule: no
+one fights with their own hands, and each side sends one jockey in one machine. In seventy days the Flotilla turns round to start slowing down, and every quarrel
 aboard has to be settled first. You drive for Arc Nine, the salvage ship. People call you Nine.
 
 - **It opens with your gloves on.** Bettany talks you through a jab, a one-two, a block and the first gap in a practice frame, then the story starts. Tab
@@ -275,10 +275,12 @@ aboard has to be settled first. You drive for Arc Nine, the salvage ship. People
 - **Ten quarrels, ten duels**, against the same ten fighters. You fight for the right to eat in Concourse 7B, two degrees on a thermostat, Sharie B.
   Antoine-Desseray's hand in marriage. The Clerk reads both claims before the bell, and says how it was settled after.
 - **Losing never ends it.** The matter goes against you for now, the Clerk enters an appeal, and you fight it again.
-- **Between rounds** you see your corner, which has something to say about the fighter in front of you. The people you beat come and stand there.
-- **Between fights** the docket shows what's settled, who hired you, who stands with you and how long there is until the fleet turns. The workshop is one press away.
+- **Between rounds** you see your corner, which has something to say about the fighter in front of you. The people you beat come and stand by you.
+- **Between fights** the docket shows what's settled, who hired you, who stands with you and how long there is until the Flotilla turns. The workshop is one press away.
+- **THE FLOTILLA**, on the same page, is the hundred best Scrap Jockeys, with you climbing them, and the twelve ships with their bridge crews.
 - **Story wins earn parts** just as circuit wins do. They don't count on the circuit's ladder, record or best times.
 - There is one real choice, after the ninth bout.
+- **The people, the places and the crowd are stills**, made with Midjourney and coloured in the game's reds. `tools/portraits` has the wording of every one and makes the game's copies.
 
 It saves as you go, apart from the circuit. Leave in the middle of a scene and that part starts again; leave in the middle of a bout and the matter is read again.
 
@@ -289,9 +291,15 @@ It saves as you go, apart from the circuit. Leave in the middle of a scene and t
 | What was said | up | D-pad up |
 | Menu | Esc | Start, Circle |
 
-The people and facts are in [docs/story-bible.md](docs/story-bible.md), and every word said is in `Assets/Scripts/Story/StoryScript.cs` and `StorySeason.cs`.
+**The announcers.** Every bout has a booth: two of the twelve announcers, one from each ship, who work in six pairs. They call what just happened and answer each other, out loud
+and as a caption under the clock. In the story each pair has a stake in the fighters they know. Turn them off with **ANNOUNCERS** on the title or the pause menu. What they say is in
+`tools/ringside/lines.txt`; `tools/ringside/speak.py` speaks it with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) on your own machine.
 
-## The workshop: build your own robot
+**The Well** is a drained water tank with benches all the way up. How full they are goes by the matter: a few dozen for a quarrel over soup, everybody for a ship's future.
+
+How the campaign plays from end to end is in [docs/campaign-playthrough.md](docs/campaign-playthrough.md). The people and facts are in [docs/story-bible.md](docs/story-bible.md), and every word said is in `Assets/Scripts/Story/StoryScript.cs` and `StorySeason.cs`.
+
+## The workshop: build your own Scrapper
 
 Your machine starts as **ARC-9**, built from Rivet's parts. Beat a fighter on the circuit and you win some of its parts:
 three the first time, one for each rematch, never one you already have. A left and right pair counts as one part. Rivet has
@@ -310,14 +318,21 @@ randomise from the parts you own, put back stock, fit left and right separately,
 | Turn the robot | Q / E, drag | right stick |
 | Both sides at once, or one | Tab | Select |
 
-**Repairs.** Every bout for a fee (the circuit, the story and title defences) pays you in scrap and leaves dents: 45 for a win, 30 for a loss. The more you're
-hit, the more dents, 5 to 27 a bout, on whatever was hit: head, body, and always some on the arms. A dent costs 1 scrap to repair, so a bout always pays more
-than it breaks. A part can take 25 dents, and does less of its job with each; a robot dented all over is 12% down. Repair one part by choosing the one that's
-fitted, or everything with **REPAIR ALL**. Dents stay with the slot if you change the part.
+**Money.** Every bout that pays (the circuit, the story and title defences) has a **purse** in scrap: 45 for a win and 30 for a loss at the bottom, 8 and 2 more
+for each place further up. Before the bell there's **the slate**, with three side bets chalked on it: one likely, one fair and one long, such as three uppercuts
+landed inside a minute. Take any, or none. They cost 5, 8 and 12 if they lose, which comes out of the purse, so a bout never costs you more than it pays. The ones
+you took are under your battery during the bout.
+
+**Repairs.** The more you're hit, the more dents, 5 to 27 a bout, on whatever was hit: head, body, and always some on the arms. A dent costs 1 scrap to repair. A part
+can take 25 dents, and does less of its job with each; a Scrapper dented all over is 12% down. Repair one part by choosing the one that's fitted, or everything
+with **REPAIR ALL**. Dents stay with the slot if you change the part.
+
+**Tuning.** What's left over makes your Scrapper better, for good, in what a boxer trains: power, speed, toughness, stamina, agility and recovery. Each has five levels, costing 25,
+40, 60, 90 and 130 scrap and worth 2.5% each. Agility also makes your footwork quicker.
 
 **Roles.** Give your robot a job and it trades a little of one stat for another:
 
-| Role | Power | Speed | Armour | Charge | Balance |
+| Role | Power | Speed | Toughness | Stamina | Agility |
 | --- | --- | --- | --- | --- | --- |
 | All-rounder | | | | | |
 | Brawler | +5 | -5 | +3 | -3 | |
@@ -325,20 +340,20 @@ fitted, or everything with **REPAIR ALL**. Dents stay with the slot if you chang
 | Counter | | +3 | -5 | +5 | -3 |
 | Tank | -4 | -4 | +6 | | +2 |
 
-Roles and dents count against the machine only. Online, a robot is just its parts.
+Roles, tuning and dents count against the machine only. Online, a robot is just its parts.
 
 Stats are against an all-Rivet robot at 100, and the parts add up to between 75 and 135:
 
 - **Power**: how hard you punch. Mostly fists and upper arms.
 - **Speed**: how fast your hands go out and back, your feet plant and you walk. Mostly arms, some legs.
-- **Armour**: how much of a hit gets through. Head, shoulders and torso.
-- **Charge**: a bigger battery that fills faster, and cheaper punches. Mostly the torso.
-- **Balance**: how far your feet can swing before it costs you. Legs, pelvis and lower torso.
-- The head and neck also set how fast you clear when you're **punch drunk**.
+- **Toughness**: how much of a hit gets through. Head, shoulders and torso.
+- **Stamina**: a bigger battery that fills faster, and cheaper punches. Mostly the torso.
+- **Agility**: how far your feet can swing before it costs you. Legs, pelvis and lower torso.
+- **Recovery**: how fast you clear when you're **punch drunk**. Head and neck.
 
 A whole robot of one fighter's parts comes to:
 
-| Parts | Power | Speed | Armour | Charge | Balance | Head clears |
+| Parts | Power | Speed | Toughness | Stamina | Agility | Recovery |
 | --- | --- | --- | --- | --- | --- | --- |
 | Rivet | 100 | 100 | 100 | 100 | 100 | 100 |
 | Auroch | 122 | 81 | 108 | 88 | 112 | 84 |
@@ -410,6 +425,9 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
   `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the docket and
   `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
   `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that and leaves the file shut. None of these save anything.
+- `ScrapJockey.Game.exe -campaign <dir>` has the bot play the whole story from an empty garage to the credits, repairing, tuning and betting as it goes, with a
+  picture in `<dir>` every few seconds (`-every 6`). The log says how each bout went. `-campaign -quick` skips the scenes and boxes as fast as it can. `-skill 0.85`
+  sets the bot. Nothing is saved.
 - `ScrapJockey.Game.exe -press "2:down 2.5:enter 6:w"` taps those keys at those seconds, for checking a screen with nobody at the keyboard, even behind other windows. It saves nothing, unless `-save-opponents` lets the workshop write its opponents' files.
 - `.\tools\boxer-sheets.ps1` runs `ScrapJockey.Game.exe -gallery <dir>`, which pictures every boxer in its guards
   (front, three-quarter and side), each punch it throws (the tell, then the strike from the front and the side),
@@ -432,10 +450,11 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 | `Assets/Scripts/Net` | The game's line to that server, and where the server is |
 | `Assets/Scripts/Online` | ONLINE VS: OnlineMode (the lobby, the room and what comes next), OnlinePages and OnlineTyping (how they look, names and passwords), RobotPair (both robots on their stands), OnlineBout (a refereed bout on this screen; the rigs' side of it is Fight/PlayerRigNet and Fight/OpponentNet) |
 | `Server` | The room server and its test bots |
-| `Assets/Scripts/World` | The wireframe ring and crowd, sparks and steam |
+| `Assets/Scripts/World` | Arena (the ring, the tank round it and however many have come), Effects (sparks, scrap that comes off and stays on the canvas, steam) |
 | `Assets/Scripts/UI` | The HUD and menus, the workshop screen, the low-resolution pixel view |
-| `Assets/Scripts/Flow` | Game (title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures), RobotFiles (the game's hold on the robots folder) |
-| `Assets/Scripts/Story` | The story: StoryScript and StorySeason (every word), Cast (the people), Sets (the places), Tableau (who stands where and what the camera does), StoryStage (puts it on screen), StoryMode and StoryPages (what comes next, and the words over it), StoryAudio, StorySave |
+| `Assets/Scripts/Flow` | Game (title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures), Slate (the side bets), Campaign (the bot plays the story), RobotFiles (the game's hold on the robots folder) |
+| `Assets/Scripts/Story` | The story: StoryScript and StorySeason (every word), StoryStage (the stills, and how they're framed and lit), Flotilla and StoryBoard (the ships and the hundred best jockeys), StoryMode and StoryPages (what comes next, and the words over it), StoryAudio, StorySave |
+| `Assets/Scripts/Ringside` | The announcers: who is in the booth and when they speak |
 | `Assets/Boxers` | The boxer sheets (`tools/boxer-sheets.ps1`) |
 | `Packages/com.mindattic.unity.skeleton` | The skeleton behind the pilot's arms: bones, joint limits, reaching and physics, for any Unity game. It has its own README |
 | `Assets/Editor/BuildScript.cs` | URP asset, material, scene, player settings, and the batch build |

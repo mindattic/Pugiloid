@@ -62,7 +62,9 @@ namespace ScrapJockey
         }
 
         /// <summary>0 = silent, 1 = a full house roaring.</summary>
-        public void Crowd(float level) => crowdTarget = Mathf.Clamp01(level) * 0.5f;
+        public void Crowd(float level) => crowdTarget = Mathf.Clamp01(level) * 0.5f * House;
+        /// <summary>How many there are to make a noise, 0..1 (RSB-T92).</summary>
+        public float House = 1f;
 
         public void Play(Sfx s, float volume = 1f, float pitch = 1f)
         {
