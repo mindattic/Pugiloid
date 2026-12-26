@@ -142,8 +142,7 @@ namespace ScrapJockey
             sb.Make("Tank", transform);
         }
 
-        const int Groups = 6;
-        readonly GameObject[] sitting = new GameObject[Groups], cheering = new GameObject[Groups];
+        GameObject crowd;
         float house = -1f;
         int seated;
 
@@ -236,19 +235,42 @@ namespace ScrapJockey
                 return m;
             }
         }
+
+        // ------------------------------------------------------------------ what they make of a heavy hit (RSB-T138)
+
+        static readonly int HitA = Shader.PropertyToID("_HitA"), HitB = Shader.PropertyToID("_HitB"), Mood = Shader.PropertyToID("_Mood");
+        // The last hit and the one before, so a second one doesn't cut short what the first set going: when, how hard, how welcome, and its own draw.
+        Vector4 last = new Vector4(-99f, 0f, 0f, 0f), before = new Vector4(-99f, 0f, 0f, 0f);
+        float quietUntil;
+
+        /// <summary>
+        /// A heavy hit goes through the benches: some leap up cheering, some are thrown back in their seats, some lean in and jeer. The harder
+        /// it was, 0 to 1, the more of them and the further; <paramref name="joy"/> is how many take it as good news. Each takes it in in
+        /// their own time, up to a quarter of a second after it lands (RSB-T151).
+        /// </summary>
+        public void React(float power, float joy)
+        {
+            power = Mathf.Clamp01(power);
+            float t = Time.unscaledTime;
+            if (house <= 0f || t < quietUntil && power < 0.95f) return;
+            quietUntil = t + 0.5f;
+            before = last;
+            last = new Vector4(t, power, joy, Random.value);
+            // The gasp and the shout, as loud as there are people to make it.
+            if (AudioHub.I == null) return;
+            AudioHub.I.Crowd(0.75f + power * 0.25f);
+            if (power >= 0.6f) AudioHub.I.Play(Sfx.Cheer, 0.45f * power * Mathf.Lerp(0.25f, 1f, house), joy >= 0.5f ? 1.15f : 0.75f);
+        }
+
         void Update()
         {
             float target = Match.I != null && Match.I.InBout ? (Match.I.Phase == Match.Ph.Fight ? 0.4f : Match.I.Phase == Match.Ph.Result || Match.I.Phase == Match.Ph.OppDown ? 1f : 0.25f) : 0.1f;
             excitement = Mathf.MoveTowards(excitement, target, Time.unscaledDeltaTime * 0.8f);
             float t = Time.unscaledTime;
-            for (int i = 0; i < Groups; i++)
-            {
-                float beat = Mathf.Sin(t * (5f + i * 0.7f) + i * 1.9f);
-                // Up on their feet when somebody goes down, not all of them at once.
-                bool feet = excitement > 0.55f + i * 0.06f;
-                if (cheering[i].activeSelf != feet) { cheering[i].SetActive(feet); sitting[i].SetActive(!feet); }
-                (feet ? cheering[i] : sitting[i]).transform.localPosition = new Vector3(0f, Mathf.Abs(beat) * 0.1f * excitement, 0f);
-            }
+            if (people == null) return;
+            people.SetVector(HitA, new Vector4(t - last.x, last.y, last.z, last.w));
+            people.SetVector(HitB, new Vector4(t - before.x, before.y, before.z, before.w));
+            people.SetVector(Mood, new Vector4(excitement, Mathf.Repeat(t, 600f), 0f, 0f));
         }
     }
 }
