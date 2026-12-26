@@ -51,10 +51,25 @@ namespace ScrapJockey
             {
                 case AttackKind.Jab: return blocked ? Spot.Face : Head(side);           // caught: answer down the middle; slipped: over its arm
                 case AttackKind.Hook: return blocked ? Body(side) : Head(1 - side);      // the elbow's up; or it has swung itself round
-                case AttackKind.Upper: return blocked ? Head(side) : Spot.Chin;
-                default: return blocked ? Head(side) : Spot.Face;                         // a body blow leaves its hand at its hip
+                case AttackKind.Upper: return blocked ? Body(side) : Spot.Chin;          // the arm went up, and bares the ribs under it
+                default: return Spot.Face;                                               // a body blow leaves its hand at its hip
             }
         }
+
+        /// <summary>
+        /// The other way in after a block (RSB-T105). The arm that threw is still out there: a straight goes over it to the face, the cross
+        /// from the other shoulder best of all, and an uppercut goes under it to the ribs on that side. The hook on that side can't: the arm's in the way.
+        /// </summary>
+        public static Spot Beside(Spot first, int side) => first == Spot.Face ? Body(side) : Spot.Face;
+
+        /// <summary>Which side's arm is out, from a pair of gaps like that; -1 when there's no pair.</summary>
+        public static int ArmOut(Spot first, Spot beside)
+        {
+            if (beside == Spot.None) return -1;
+            return first == Spot.BodyLeft || beside == Spot.BodyLeft ? 0 : 1;
+        }
+
+        public const string InTheWay = "ITS ARM IS IN THE WAY";
 
         /// <summary>The gap the last punch opened. again counts how many times running the chin has been found.</summary>
         public static Spot Next(Spot hit, int side, int again)

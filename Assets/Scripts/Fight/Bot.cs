@@ -135,7 +135,7 @@ namespace ScrapJockey
                 }
                 if (punchCd > 0f || (op.Baiting && !hasty)) return p;
                 int hand = Random.Range(0, 2);
-                Spot want = greedy && op.AllInSpot != Spot.None ? op.AllInSpot : seen;
+                Spot want = greedy && op.AllInSpot != Spot.None ? op.AllInSpot : op.BesideSpot != Spot.None && Random.value < 0.4f ? op.BesideSpot : seen;
                 for (int i = 0; i < 6; i++)
                 {
                     int side = (hand + i) % 2;

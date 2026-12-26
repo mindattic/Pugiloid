@@ -122,7 +122,8 @@ namespace ScrapJockey
             }
             tapped = false;
             baitLeft = 0f;
-            allIn = Spot.None;
+            allIn = beside = Spot.None;
+            armOut = -1;
             open = s;
             openLeft = openLen = seconds;
             comboLeft = 0;
@@ -214,7 +215,7 @@ namespace ScrapJockey
             baitLeft = 0f;
             breaking = false;
             lastRoute = -1;
-            baited = tookBait = broke = allIns = lates = 0;
+            baited = tookBait = broke = allIns = lates = wentOver = wentUnder = hitArm = 0;
             rockedFor = steadyLeft = 0f;
             Charge.Fit(def.ChargeSize);
             Charge.Reset();
@@ -421,6 +422,12 @@ namespace ScrapJockey
             if (!rush) mind.Saw(side, type);
             if (Special != null && !Sparring) return PunchedInSpecial(side, type, power, rush);
             if (Baiting && !rush) return TookBait();
+            if (State == St.Opened && !rush && armOut >= 0)
+            {
+                if (type == PunchType.Hook && side == armOut) return ArmInTheWay(side);
+                if (Openings.Fits(beside, side, type)) open = beside;
+                if (Openings.Fits(open, side, type)) { if (type == PunchType.Straight) wentOver++; else wentUnder++; }
+            }
 
             // It sways off straights and uppercuts; a hook follows the sway.
             if (State == St.Idle && !rush && type != PunchType.Hook && Def.Slip > 0f && Random.value < Def.Slip)
@@ -849,7 +856,7 @@ namespace ScrapJockey
                     // In the middle of its own combination it keeps coming; the last punch of it is the one to answer.
                     if (comboLeft <= 0)
                     {
-                        LeaveGap(Openings.After(Current.Kind, Current.Side, true), Def.OpenTime * (PlayerRig.I.Perfect ? Openings.PerfectBonus : 1f));
+                        LeaveArm(Def.OpenTime * (PlayerRig.I.Perfect ? Openings.PerfectBonus : 1f));
                         return;
                     }
                     recoverLen = 0.4f;
@@ -1262,7 +1269,8 @@ namespace ScrapJockey
             {
                 // It stands the way the gap says: head thrown back, turned off a temple, or stretched off its ribs.
                 leanTarget = open == Spot.Chin ? 11f : open == Spot.Face ? 2f : Openings.IsHead(open) ? -10f : 3f;
-                twistTarget = open == Spot.HeadLeft || open == Spot.BodyLeft ? -24f : open == Spot.HeadRight || open == Spot.BodyRight ? 24f : 0f;
+                if (armOut >= 0) { leanTarget = -9f; twistTarget = Sx(armOut) * 30f; }     // the shoulder that threw is still round
+                else twistTarget = open == Spot.HeadLeft || open == Spot.BodyLeft ? -24f : open == Spot.HeadRight || open == Spot.BodyRight ? 24f : 0f;
             }
             else if (State == St.Victory) leanTarget = 6f + Mathf.Sin(t * 6f) * 3f;
             else if (State == St.Taunt) leanTarget = 10f;
@@ -1406,6 +1414,12 @@ namespace ScrapJockey
                 case St.Feint:
                     return rest;
                 case St.Opened:
+                    if (s == armOut && !Baiting)
+                    {
+                        // Caught, and still out on the end of it: over it or under it, but not through it.
+                        bool lowBlow = Current.Kind == AttackKind.Body;
+                        return torso + new Vector3(sx * f.ShoulderW * 0.8f, lowBlow ? -0.2f : f.ShoulderY - 0.04f, -0.72f);
+                    }
                     return Baiting ? Vector3.Lerp(OpenHand(s, high, torso), high, 0.55f) : OpenHand(s, high, torso);
                 case St.Stagger:
                     return rest + new Vector3(sx * 0.1f, -0.15f, 0.1f);

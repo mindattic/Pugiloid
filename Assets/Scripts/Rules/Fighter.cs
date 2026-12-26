@@ -71,7 +71,7 @@ namespace ScrapJockey
         public int LiveFrom = int.MaxValue;
 
         // Where it's open, and until when on the other fighter's clock.
-        public Spot Open;
+        public Spot Open, Beside;      // Beside: the other way in after a block, past the arm that threw (RSB-T105)
         public int OpenUntil, OpenLength, Chain, Chins;
         public int StunUntil, StaggerUntil, SteadyUntil, ColdUntil;
 
@@ -125,7 +125,7 @@ namespace ScrapJockey
         /// <summary>At the bell and after a count: nothing left over from before.</summary>
         public void StopEverything()
         {
-            Open = Spot.None;
+            Open = Beside = Spot.None;
             Chain = Chins = 0;
             StunUntil = StaggerUntil = SteadyUntil = ColdUntil = 0;
             busyUntil[0] = busyUntil[1] = nextPunchAt = 0;
@@ -269,10 +269,11 @@ namespace ScrapJockey
             return !was && RushReady;
         }
 
-        public void OpenUp(Spot s, float seconds, int seenFrom, bool fresh)
+        public void OpenUp(Spot s, float seconds, int seenFrom, bool fresh, Spot beside = Spot.None)
         {
             if (fresh) Chain = Chins = 0;
             Open = s;
+            Beside = beside;
             OpenLength = Ticks(seconds);
             OpenUntil = seenFrom + OpenLength;
             High0 = High1 = Low0 = Low1 = false;

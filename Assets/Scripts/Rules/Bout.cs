@@ -24,7 +24,7 @@ namespace ScrapJockey
         public PunchResult Result;
         public bool Perfect, Heavy, Broke;
         public float Damage;
-        public Spot Spot;
+        public Spot Spot, Beside;      // Open: the gap, and the other way in after a block
         public int Until, Chain;
         public string Text;            // the combination's name, how it was dodged, how it ended
         public BoutPhase Phase;
@@ -398,7 +398,18 @@ namespace ScrapJockey
                 Meter(at, e.Perfect ? Defence.RushPerfect : Defence.RushBlock);
                 at.Charge.Gain(e.Perfect ? Charge.Perfect : Charge.Blocked);
                 by.Charge.Drain(Charge.Foiled * 0.6f);
-                OpenUp(by, Openings.After(kind, from, true), OpenTime * (e.Perfect ? Openings.PerfectBonus : 1f), true);
+                Spot gap = Openings.After(kind, from, true);
+                OpenUp(by, gap, OpenTime * (e.Perfect ? Openings.PerfectBonus : 1f), true, Openings.Beside(gap, from));
+                return;
+            }
+
+            if (!w.Rush && w.Type == PunchType.Hook && at.Open != Spot.None && w.Side == Openings.ArmOut(at.Open, at.Beside))
+            {
+                // The arm that threw is still out on that side, and the hook hits it.
+                e.Result = PunchResult.Blocked;
+                e.Text = Openings.InTheWay;
+                Tell(e);
+                at.OpenUntil -= (int)(Openings.WrongPunch * at.OpenLength);
                 return;
             }
 
@@ -414,7 +425,7 @@ namespace ScrapJockey
             if (!w.Rush && at.Open == Spot.None) at.ColdUntil = at.Now + Fighter.Ticks(0.9f);
             Swing its = swings.Find(s => s.By == at.Seat && s.Arrives > at.Now);
             bool counter = its != null && !w.Rush && !flurry && at.Now - its.Pressed < its.Wind * 0.6f;
-            Spot spot = at.Open;
+            Spot spot = !w.Rush && at.Beside != Spot.None && Openings.Fits(at.Beside, w.Side, w.Type) ? at.Beside : at.Open;
             bool fits = !w.Rush && Openings.Fits(spot, w.Side, w.Type), finish = false;
             bool high = w.Type != PunchType.Upper || fits && spot == Spot.Chin;
             float worth;
@@ -481,11 +492,11 @@ namespace ScrapJockey
         /// <summary>
         /// Leaves a fighter open. It lasts as long on the other one's screen as it should: from when they'll have seen it.
         /// </summary>
-        void OpenUp(Fighter f, Spot s, float seconds, bool fresh)
+        void OpenUp(Fighter f, Spot s, float seconds, bool fresh, Spot beside = Spot.None)
         {
             CallOff(f);
-            f.OpenUp(s, seconds, Tick + Fighters[1 - f.Seat].View, fresh);
-            Tell(new BoutEvent { What = BoutNews.Open, By = f.Seat, Spot = s, Until = f.OpenUntil, Chain = f.Chain });
+            f.OpenUp(s, seconds, Tick + Fighters[1 - f.Seat].View, fresh, beside);
+            Tell(new BoutEvent { What = BoutNews.Open, By = f.Seat, Spot = s, Beside = beside, Until = f.OpenUntil, Chain = f.Chain });
         }
 
         /// <summary>A punch thrown in time to get into the gap is on its way, so the gap has to stay until it does.</summary>
@@ -493,7 +504,7 @@ namespace ScrapJockey
 
         void CoverUp(Fighter f)
         {
-            f.Open = Spot.None;
+            f.Open = f.Beside = Spot.None;
             f.Chain = f.Chins = 0;
             Tell(new BoutEvent { What = BoutNews.Cover, By = f.Seat });
         }

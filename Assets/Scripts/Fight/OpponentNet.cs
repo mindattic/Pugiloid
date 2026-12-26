@@ -9,7 +9,7 @@ namespace ScrapJockey
         public FighterView View;
         public NetPunch Punch;             // what it's throwing, or null
         public float Into, Wind;           // seconds into it, and how long until it lands from its start
-        public Spot Open;
+        public Spot Open, Beside;
         public float OpenLeft, OpenLong;
         public int Chain;
     }
@@ -132,6 +132,8 @@ namespace ScrapJockey
             if (net.Open != Spot.None)
             {
                 open = net.Open;
+                beside = net.Beside;
+                armOut = Openings.ArmOut(open, beside);
                 openLeft = net.OpenLeft;
                 openLen = Mathf.Max(net.OpenLong, 0.1f);
                 if (State != St.Opened) SetState(St.Opened);

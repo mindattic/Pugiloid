@@ -46,7 +46,7 @@ namespace ScrapJockey
         static float BaitFor = 0.6f, BreakTell = 0.46f, AllInWorth = Openings.AllInWorth, AllInFor = Openings.AllInFor, AllInAgain = 0.45f;
         float baitLeft;
         /// <summary>For the trials: baits put out and taken, times it swung out of a chain, all-ins landed and late.</summary>
-        public string Tricks => baited + " baits " + tookBait + " taken, " + broke + " breaks, " + allIns + " all-ins " + lates + " late";
+        public string Tricks => baited + " baits " + tookBait + " taken, " + broke + " breaks, " + allIns + " all-ins " + lates + " late, " + wentOver + " over the arm " + wentUnder + " under " + hitArm + " into it";
         int baited, tookBait, broke, allIns, lates;
         bool breaking;                 // it's swinging out of a chain: that punch can't be countered, and stopping it keeps the chain
         int route, lastRoute = -1;     // the first two punches of this chain, and of the one before
@@ -114,6 +114,36 @@ namespace ScrapJockey
             OpenUp(s, seconds, !still);
             if (still) Hud.Popup("STILL OPEN");
             else MaybeBait();
+        }
+
+        // ---------------------------------------------------------------- the arm that's still out (RSB-T105)
+
+        Spot beside;
+        int armOut = -1, wentOver, wentUnder, hitArm;
+
+        /// <summary>The other way in past the arm that threw, while it's there.</summary>
+        public Spot BesideSpot => State == St.Opened && !Baiting ? beside : Spot.None;
+
+        /// <summary>Its punch was blocked, and the arm is still out there with it.</summary>
+        void LeaveArm(float seconds)
+        {
+            int side = Current.Side;
+            Spot s = Openings.After(Current.Kind, side, true), other = Openings.Beside(s, side);
+            // Under a plate only the ribs are any good.
+            if (PlateOn) { s = Openings.IsHead(s) ? other : s; other = Spot.None; }
+            LeaveGap(s, seconds);
+            beside = other;
+            armOut = side;
+        }
+
+        PunchResult ArmInTheWay(int side)
+        {
+            hitArm++;
+            Hud.Popup(Openings.InTheWay);
+            Flash(Anchor.Fist0 + side, 1.4f);
+            Flash(Anchor.Fore0 + side, 1.4f);
+            openLeft -= Openings.WrongPunch * openLen;
+            return PunchResult.Blocked;
         }
 
         /// <summary>Went for the all-in after it had closed: it has seen it coming, and it's already swinging.</summary>

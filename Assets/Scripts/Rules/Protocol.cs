@@ -177,6 +177,7 @@ namespace ScrapJockey
                     break;
             }
             if (e.Spot != Spot.None) w.WriteString("o", e.Spot.ToString());
+            if (e.Beside != Spot.None) w.WriteString("o2", e.Beside.ToString());
             if (e.Until != 0) w.WriteNumber("u", e.Until);
             if (e.Chain != 0) w.WriteNumber("c", e.Chain);
             if (e.What == BoutNews.Phase || e.What == BoutNews.Count || e.What == BoutNews.Down || e.What == BoutNews.End) w.WriteNumber("v", e.Number);
@@ -192,7 +193,7 @@ namespace ScrapJockey
                 What = m.Name("n", BoutNews.Cover), By = m.Int("w", -1), Id = m.Int("i"), OnBy = k, OnOther = k, OnAll = k, Wind = Math.Max(0, m.Int("l", k) - k),
                 Side = m.Int("s"), Type = (PunchType)m.Int("p"), Rush = m.Yes("rush"), Result = m.Name("r", PunchResult.Ignored), Damage = m.Int("d") / 10f,
                 Perfect = m.Yes("perfect"), Heavy = m.Yes("heavy"), Broke = m.Yes("broke"), Phase = m.Name("phase", BoutPhase.Intro),
-                Spot = m.Name("o", Spot.None), Until = m.Int("u"), Chain = m.Int("c"), Number = m.Int("v"), Text = m.Text("say")
+                Spot = m.Name("o", Spot.None), Beside = m.Name("o2", Spot.None), Until = m.Int("u"), Chain = m.Int("c"), Number = m.Int("v"), Text = m.Text("say")
             };
         }
     }

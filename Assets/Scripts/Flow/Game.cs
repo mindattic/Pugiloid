@@ -747,6 +747,10 @@ namespace ScrapJockey
             yield return WaitFor(() => PlayerRig.I.Landed > landed, 15f);
             yield return Shot("07-punch-landed");
 
+            // The arm a block leaves out there, and the two ways past it (RSB-T105).
+            yield return WaitFor(() => Opponent.I.BesideSpot != Spot.None && Opponent.I.StateTime > 0.12f, 14f);
+            yield return Shot("07-arm-out");
+
             yield return WaitFor(() => Match.I.Phase == Match.Ph.OppDown || Match.I.Phase == Match.Ph.Result, 90f);
             yield return new WaitForSecondsRealtime(0.9f);
             yield return Shot("08-knockdown");

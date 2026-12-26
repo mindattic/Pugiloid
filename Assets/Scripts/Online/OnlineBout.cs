@@ -48,7 +48,7 @@ namespace ScrapJockey
         readonly List<Snap> snaps = new List<Snap>();
         readonly List<BoutEvent> due = new List<BoutEvent>();
         readonly List<NetPunch>[] punches = { new List<NetPunch>(), new List<NetPunch>() };
-        readonly Spot[] open = new Spot[2];
+        readonly Spot[] open = new Spot[2], beside = new Spot[2];
         readonly double[] openFrom = new double[2], openUntil = new double[2];
         readonly int[] chain = new int[2];
         double late = 6, now;
@@ -220,7 +220,7 @@ namespace ScrapJockey
                 {
                     At = World(Mathf.Lerp(a.X, b.X, u), Mathf.Lerp(a.Z, b.Z, u)), Other = other, View = b,
                     Punch = p, Into = p != null ? (float)((now - p.Start) / 60.0) : 0f, Wind = p != null ? (float)((p.Lands - p.Start) / 60.0) : 0f,
-                    Open = left > 0f ? open[s] : Spot.None, OpenLeft = left, OpenLong = (float)((openUntil[s] - openFrom[s]) / 60.0), Chain = chain[s]
+                    Open = left > 0f ? open[s] : Spot.None, Beside = left > 0f ? beside[s] : Spot.None, OpenLeft = left, OpenLong = (float)((openUntil[s] - openFrom[s]) / 60.0), Chain = chain[s]
                 });
             }
             if (Watching) PlayerRig.I.Look(rigs[0].transform.position, rigs[1].transform.position);
@@ -286,6 +286,7 @@ namespace ScrapJockey
                 case BoutNews.Open:
                     if (e.By < 0) break;
                     open[e.By] = e.Spot;
+                    beside[e.By] = e.Beside;
                     openFrom[e.By] = Math.Max(e.OnBy, now - 6);
                     openUntil[e.By] = e.Until;
                     chain[e.By] = e.Chain;

@@ -416,6 +416,13 @@ namespace ScrapJockey
                     GapLabel(at, allLeft, keys ? OpeningKeys.Of(all) : "", "ALL IN");
                 }
             }
+            // Past the arm it threw there are two ways in (RSB-T105).
+            Spot other = op.BesideSpot;
+            if (other != Spot.None && OnScreen(op.PosOf(other), out Vector2 q))
+            {
+                Brackets(q, 26f + 34f * op.OpenLeft, op.OpenLeft > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark);
+                if (keys) GapLabel(q, other == Spot.BodyLeft, OpeningKeys.Of(other), "OR " + Openings.NameOf(other));
+            }
             if (!OnScreen(op.PosOf(s), out Vector2 p)) return;
             Brackets(p, 30f + 46f * op.OpenLeft, op.OpenLeft > 0.3f || Blink(12f) ? Pal.Bright : Pal.Dark);
             if (keys) GapLabel(p, onLeft, OpeningKeys.Of(s), Openings.NameOf(s) + "  " + (op.Chain + 1) + "/" + op.ChainMax);

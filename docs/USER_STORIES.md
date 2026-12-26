@@ -117,3 +117,21 @@ _Nothing recorded yet._
 | RSB-T94 | 2026-12-26 | feature | closed | Owner 2026-12-26: the hand-built people are not good enough; every human in the story must be a free, ready-made human model, not one put together in code | 8b6e2b7 |
 | RSB-T95 | 2026-12-26 | feature | closed | ScrapJockey works as one: wire its stories together and prove the feature's acceptance end to end | e4bca3c |
 | RSB-T96 | 2026-12-26 | feature | closed | Professional boxing game works as one: wire its features together and prove the epic's acceptance end to end | e4bca3c |
+| RSB-T97 | 2026-12-26 | feature | open | Owner 2026-12-26: audio sliders for master, sound effects, music and voice, all at max to begin with; and ANNOUNCERS on the pause menu no longer throws the bout away | — |
+| RSB-T98 | 2026-12-26 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| RSB-T99 | 2026-12-26 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| RSB-T100 | 2026-12-26 | feature | open | Owner 2026-12-26: the punch-drunk pixelation only starts when the pilot is below 50% health | — |
+| RSB-T101 | 2026-12-26 | fix | open | Owner 2026-12-26: bosses wind their arms up at impossible angles; every Scrapper turns its hips and torso into its punches the way a boxer does, checked against real boxing | — |
+| RSB-T102 | 2026-12-26 | fix | open | Owner 2026-12-26: on guard the backs of the pilot's clenched fists face the pilot, and the fist and body twist into the punch, checked against real boxing | — |
+| RSB-T103 | 2026-12-26 | feature | open | Owner 2026-12-26: health comes back painfully slowly, to show that a Scrapper can shake off damage given enough time | — |
+| RSB-T104 | 2026-12-26 | feature | open | Owner 2026-12-26: Scrappers move and shift their weight at all times, back and forth between the feet, so the other fighter can't tell where the next punch is coming from | — |
+| RSB-T105 | 2026-12-26 | feature | open | Owner 2026-12-26: from real boxing, blocking a punch leaves that Scrapper open for a second to the punches its own arm isn't in the way of: block one from the left and the cross or the left uppercut is there, the left hook isn't; wrists turn over in every punch | — |
+| RSB-T106 | 2026-12-26 | feature | open | Owner 2026-12-26: how far the trigger is pressed sets how strong a block is and the sticks set its height; the deeper a hand is into defence the longer it takes to punch, each hand on its own, so a full block costs something; and a Scrapper slows slightly when its punch is blocked | — |
+| RSB-T107 | 2026-12-26 | feature | open | Owner 2026-12-26: the scanning effect that shows what is a danger is right, but in red it looks like damage; make it light blue | — |
+| RSB-T108 | 2026-12-26 | feature | open | A Scrapper shakes off damage, painfully slowly | — |
+| RSB-T109 | 2026-12-26 | feature | open | Scrappers shift from foot to foot all the time, so the next punch gives nothing away | — |
+| RSB-T110 | 2026-12-26 | feature | open | Wind-ups come from the hips and chest, inside what a shoulder can do | — |
+| RSB-T111 | 2026-12-26 | feature | open | The pilot's straights roll over palm down, and the fists wait turned | — |
+| RSB-T112 | 2026-12-26 | feature | open | Four sound sliders, all full to begin with, and ANNOUNCERS on the pause menu no longer ends the bout | — |
+| RSB-T113 | 2026-12-26 | feature | open | The punch-drunk pixels only start below half health | — |
+| RSB-T114 | 2026-12-26 | feature | open | A blocked arm stays out: over it or under it, but a hook on that side hits it | — |

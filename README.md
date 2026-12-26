@@ -51,10 +51,13 @@ the punch that fits beside them.
 
 | It throws | Block it and it leaves | Slip or duck it and it leaves |
 | --- | --- | --- |
-| Jab | its face: jab or cross | the temple on that side: hook over the arm |
-| Hook | the ribs on that side: uppercut | the far temple: hook |
-| Uppercut | the temple on that side: hook | its chin: either uppercut |
-| Body blow | the temple on that side: hook | its face: jab or cross |
+| Jab | its face: jab or cross; or the ribs on that side: uppercut | the temple on that side: hook over the arm |
+| Hook | the ribs on that side: uppercut; or its face: jab or cross | the far temple: hook |
+| Uppercut | the ribs on that side: uppercut; or its face: jab or cross | its chin: either uppercut |
+| Body blow | its face: jab or cross; or the ribs on that side: uppercut | its face: jab or cross |
+
+**The arm in the way.** A punch you block leaves the arm that threw it hanging out there for a second. Block one from the left and the
+cross goes over it, or the left uppercut goes under it. The left hook doesn't: that arm is in the way, and you lose half the gap finding out.
 
 Land the punch that fits and the robot moves, which opens the next gap:
 

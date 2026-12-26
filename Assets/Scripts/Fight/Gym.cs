@@ -59,6 +59,8 @@ namespace ScrapJockey
         {
             Spot s = Opponent.I.OpenSpot, all = Opponent.I.AllInSpot;
             if (all != Spot.None) return Openings.NameOf(s) + "   " + OpeningKeys.Of(s) + "      ALL IN   " + OpeningKeys.Of(all);
+            Spot other = Opponent.I.BesideSpot;
+            if (other != Spot.None) return Openings.NameOf(s) + "   " + OpeningKeys.Of(s) + "      OR   " + Openings.NameOf(other) + "   " + OpeningKeys.Of(other);
             return s == Spot.None ? "BLOCK OR SLIP, THEN ANSWER" : Openings.NameOf(s) + "   " + OpeningKeys.Of(s);
         }
 
@@ -84,7 +86,7 @@ namespace ScrapJockey
                     Score = r => r.Landed && r.Combination == "ONE-TWO-THREE-TWO" ? 1 : 0 },
                 new Lesson { Title = "DEFENCE", Goal = 4, Sparring = true, Defence = true, Body = "It swings back now. Read the fist as it winds up, then block that side or lean out of the way.",
                     Keys = GuardKeys, Score = r => 0 },
-                new Lesson { Title = "THE OPENING", Goal = 4, Sparring = true, Body = "Every punch it throws leaves a gap. Block or slip it, find the marker, and throw the punch it names.",
+                new Lesson { Title = "THE OPENING", Goal = 4, Sparring = true, Body = "Block it and its arm stays out: go over it with a straight, or under it. A hook on that side hits the arm.",
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening ? 1 : 0 },
                 new Lesson { Title = "THE DANCE", Goal = 2, Sparring = true, Body = "Hit the gap and it moves, and that opens the next. Follow it to the end twice. The chin hurts most.",
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening && Opponent.I.Chain >= Opponent.I.ChainMax ? 1 : 0 },

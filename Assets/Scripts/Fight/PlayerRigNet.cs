@@ -196,6 +196,7 @@ namespace ScrapJockey
                     AudioHub.I.Crowd(0.75f);
                     break;
                 case PunchResult.Blocked:
+                    if (e.Text == Openings.InTheWay) Hud.Popup(e.Text);
                     AudioHub.I.Play(Sfx.Block, 0.8f, 0.85f);
                     Juice.I.Shake(0.012f);
                     Effects.I.Burst(at, 5, 1.4f);
