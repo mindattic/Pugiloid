@@ -1,13 +1,30 @@
 # Scrap Jockey: the story bible
 
-The one source for names, facts and events (RSB-T47, rewritten in RSB-T83). The game's story follows it. The Prose universe `scrapfighter`
-was written to an earlier version and is out of date where the two differ.
+The one source for names, facts and events (RSB-T47, rewritten in RSB-T83). The game's story follows it. Everybody aboard, ship by ship and family by
+family, is in the Prose universe `scrapjockey`, written by `tools/flotilla/generate.py`; the ships, bridge crews, the hundred, the gangs and the riots are in
+[flotilla.md](flotilla.md). The older universe `scrapfighter` was written to an earlier version of the story and is out of date.
 
 ## The world
 
-**The *Long Patience* is a fleet of twelve ships** on its way to Tau Ceti. Each is called an **arc**. 11,300 people live aboard. There is no
+**The Tau Ceti Expedition is twelve ships** on its way to Tau Ceti. Everybody calls it **the Flotilla**, which means a small fleet, and older people call the
+whole of it the *Long Patience*, after its first ship. Each ship is an **arc** and has a name of its own. 11,300 people live aboard. There is no
 faster-than-light anything: the crossing takes **240 years**, and this is year 120. Everyone who set out is dead, and everyone alive now will be
-dead before it arrives. Five generations have been born, quarrelled and made rules in corridors, and the rules have set hard.
+dead before it arrives. Four generations have been born, quarrelled and made rules in corridors, and the rules have set hard.
+
+**Nobody sleeps through it.** There is no cold sleep and never was. Nobody can wait the crossing out, or wait each other out: a quarrel left alone lasts as
+long as the people do, in the same few corridors. That is why there was a War, why there is an Accord, and why there are Scrappers.
+
+**The generations.** People say it the way others would say where they're from.
+
+| | In year 120 | What they know of Earth |
+|---|---|---|
+| **Gen 0** | All dead. They boarded, 6,000 of them | They lived there |
+| **Gen 1** | Ninety and over, fewer than a hundred left | Were told it at bedtime by people who had |
+| **Gen 2** | Middle-aged and older: Bettany, the Clerk, Lisk, Vey, Thole | Had some of it from grandparents |
+| **Gen 3** | Coming of age, up to their forties: Nine, Ossian, Dov, Sharie, Wren | Most never met anyone who had stood on it |
+| **Gen 4** | Babies and schoolchildren | Have it from a book, and ask |
+
+**Nine is Gen 3**, and an anti-hero: paid by whoever asks first, on the wrong ship, for a crossing somebody else chose.
 
 **The War** ended 41 years ago. It started over a water tap and became a civil war between the ships: nineteen months, 2,112 dead. The
 corridors still have the **war doors**, solid plate welded in so the ships could shut each other out. Nobody has closed one since, and nobody has
@@ -21,14 +38,16 @@ people bring any quarrel at all: who eats in Concourse 7B, a thermostat, a cow. 
 have been built by as many people as like; one of them drives it.
 
 **A Scrap Jockey** is part gladiator, part mechanic, part pilot, and hired. They build the machine, mend it, drive it, and take the hits in it so the
-people with the quarrel don't. Half the fee before, half after. A jockey needn't like the client or think them right. Most arcs keep a jockey of
+people with the quarrel don't. Half the fee before, half after. The **purse** pays for repairs, and then for tuning the Scrapper as a boxer is trained: power,
+speed, toughness, stamina, agility, recovery. A jockey may bet on their own fists at **the slate**, by the side door of the Well, where the Clerk doesn't see it. A jockey needn't like the client or think them right. Most arcs keep a jockey of
 their own, and anyone may drive for themselves. Arc Nine keeps one for hire. A jockey who loses still shakes hands. That is law, too.
 
-**A scrap fighter** is the machine. The rule is *scrap only*: nothing the fleet still needs may go into one. So each is made from what people threw
+**A Scrapper** is the machine; older people say scrap fighter. The rule is *scrap only*: nothing the Flotilla still needs may go into one. So each is made from what people threw
 away, and everyone can read where it came from.
 
-**The Well** is where they fight: a drained water tank in Arc Nine, under its old emergency lamps, which are red. Nobody has ever changed them. A
-scrap fighter's eye is a salvaged hull sensor that sees only red. Hit it hard enough and the link starts to drop detail.
+**The Well** is where they fight: a drained water tank in Arc Nine, under its old emergency lamps, which are red. Nobody has ever changed them. How full
+the benches are depends on the matter: a few dozen for the soup, everybody for a ship's future. A
+Scrapper's eye is a salvaged hull sensor that sees only red. Hit it hard enough and the link starts to drop detail.
 
 **The matter** is read aloud first, both claims, in plain words. The card says what it is a **fight for**. Then the bell.
 
@@ -37,7 +56,7 @@ scrap fighter's eye is a salvaged hull sensor that sees only red. Hit it hard en
 Tau Ceti is 11.9 light years from the Sun.
 
 - The engines are **sublight** and burn all the way. The push is far too gentle to feel, under a thousandth of a gravity. Every ship turns for its weight.
-- **For the first half they speed up; at the halfway point the fleet turns round and spends the second half slowing down.** That day is **Turnover**.
+- **For the first half they speed up; at the halfway point the Flotilla turns round and spends the second half slowing down.** That day is **Turnover**.
 - A steady push for 120 years covers half the distance, so the average speed is 11.9 / 240, or 5% of the speed of light, and the most, at
   Turnover, is twice that: **9.9%**.
 - News from Earth is about six years old, and there has been less of it every year.
@@ -46,14 +65,14 @@ Tau Ceti is 11.9 light years from the Sun.
 The story is the **last seventy days before Turnover**. Twelve ships have to turn as one, close together, so the Council wants every quarrel settled by
 then. There are ten on the Clerk's docket.
 
-Rules for writing it: no aliens, no magic, no killer AI, nothing faster than light. Scrap fighters do not think; the people driving them do. Nobody is a
+Rules for writing it: no aliens, no magic, no killer AI, nothing faster than light. Scrappers do not think; the people driving them do. Nobody is a
 villain. Everyone in the ring has a reason you could agree with. Nobody dies in the ring, ever. A silly quarrel is played straight, by people to
 whom it matters. No person is ever a prize: when somebody's hand is fought for, they get a say, and here a jockey.
 
 ## Your corner
 
 - **You**, the Scrap Jockey of Arc Nine, for hire. Never named or described; people call you "Nine". Your machine is **ARC-9**.
-- **Bettany Roake**, 71, your trainer. Drove the first scrap fighter in the first duel. Dry, exact, unsentimental about everything except feet: "Stand
+- **Bettany Roake**, 71, your trainer. Drove the first Scrapper in the first duel. Dry, exact, unsentimental about everything except feet: "Stand
   right and the rest is arithmetic." Has not entered the Well by the front door in years.
 - **Ossian Pell**, 34, minds the workshop. Talks to parts. Keeps a list of where every piece of ARC-9 came from.
 - **Wren Adeyemi-Strand**, 12, carries your water bucket. Asks the questions adults have stopped asking.
@@ -61,7 +80,7 @@ whom it matters. No person is ever a prize: when somebody's hand is fought for, 
 
 ## The docket
 
-| # | Scrap fighter | Jockey | For | Your client | Fight for |
+| # | Scrapper | Jockey | For | Your client | Fight for |
 |---|---|---|---|---|---|
 | 1 | RIVET | Dov Kessany, 19, eager, friendly | Foundry apprentices | The salvage crews | The right to eat in Concourse 7B |
 | 2 | AUROCH | Marguerite Thole, 52, slow to anger | The Farms | The Fourth Corridor | The right of way of a cow |
@@ -101,6 +120,19 @@ trust the other eleven, and the people you've beaten have had some practice.
   Another Nine, and ARC-9. There will be a row about who gets which hill. Bring your gloves.
 
 **Losing** never ends the story. The matter is settled the other way for now, the Clerk enters an appeal, and you fight it again.
+
+## The announcers
+
+Twelve people from twelve ships who disagree out loud for a living. Six pairs share the booth at the Well, and each pair has a stake in somebody's fight.
+
+| Booth | From | How they are | Whose fights |
+| --- | --- | --- | --- |
+| Rufus Ferreira, 72, and Una Dubrovsky, 70 | Arc 9 and Arc 1 | He saw the first duel and says so; she'd like the stairs kept clear | VESPER, SOVEREIGN |
+| Vesna Lovelock, 32, and Tobias Petrosyan, 37 | Arc 2 and Arc 7 | A baker and a laundry hand; sister and brother (half) | FURNACE, STILETTO |
+| Darcy Polzin, 59, and Tirzah Escobar, 37 | Arc 10 and Arc 4 | One counts everything, one shouts | AUROCH, BULWARK |
+| Wanjiru Smallbone, 70, and Kwame Montague, 38 | Arc 12 and Arc 8 | A teacher who marks the rounds, a hull walker who'd rather not speak | RIVET |
+| Ignatius Nkemelu, 70, and Kit Brannigan, 23 | Arc 6 and Arc 3 | Precedent for everything, and excitement about everything | CADENCE, CYCLONE |
+| Hedda Langstaff, 44, and Absalom Eberhardt, 64 | Arc 5 and Arc 11 | A pilot who lands each round, a tailor who minds the seams | KESTREL |
 
 ## How it sounds
 
