@@ -122,6 +122,8 @@ namespace ScrapJockey
             public bool GuardHigh, GuardLow;
             public bool Outside;          // a hook off a roll under to its own side (RSB-T123)
             public float Aside;           // knocked aside: how much longer it takes to come home (RSB-T120)
+            public bool Phone;                    // the block is the quick one, glove to the ear (RSB-T130)
+            public float ToEar;                   // how far the glove has gone from the guard to there
             public float Asked, Deep, Level;      // its block: how deep is asked for, how deep it has got, and how high (RSB-T106)
             public float Flash, Out;       // Out: how far into its punch it is, 0..1
         }
@@ -513,13 +515,20 @@ namespace ScrapJockey
             f.GuardLow = can && !f.GuardHigh && inp.GuardLow(s);
             bool up = f.GuardHigh || f.GuardLow;
             f.GuardFor = up ? f.GuardFor + dt : 0f;
+            f.Phone = up && (s == 0 ? inp.Phone0 : inp.Phone1);
+            // Coming back from the ear it goes the way it went, so it only changes while a block is up.
+            if (up) f.ToEar = f.Deep < 0.05f ? (f.Phone ? 1f : 0f) : Mathf.MoveTowards(f.ToEar, f.Phone ? 1f : 0f, dt * 8f);
             f.Asked = up ? inp.Depth(s) : 0f;
             if (up) f.Level = Mathf.Lerp(f.Level, f.GuardLow ? Mathf.Min(inp.Block(s), -0.4f) : inp.Block(s), f.Deep < 0.05f ? 1f : 1f - Mathf.Exp(-dt * 16f));
             f.Deep = Defence.Deeper(f.Deep, f.Asked, dt * Stats.Speed);
         }
 
-        /// <summary>How strong the block is against that punch: an uppercut splits the hands, so the weaker one counts.</summary>
-        float Strength(Attack a) => a.Kind == AttackKind.Upper || a.Move != null ? Mathf.Min(fists[0].Asked, fists[1].Asked) : fists[a.Side].Asked;
+        /// <summary>
+        /// How strong the block is against that punch: an uppercut splits the hands, so the weaker one counts. Holding the phone is made
+        /// for hooks: one of those meets the whole forearm, however quickly the glove went up.
+        /// </summary>
+        float Strength(Attack a) => a.Kind == AttackKind.Upper || a.Move != null ? Mathf.Min(fists[0].Asked, fists[1].Asked)
+                                  : a.Kind == AttackKind.Hook && fists[a.Side].Phone ? 1f : fists[a.Side].Asked;
         /// <summary>How strong the last block was, 0..1.</summary>
         public float Blocked { get; private set; }
         /// <summary>That hand's punch is a hook from outside the other one's shoulder.</summary>
@@ -870,7 +879,14 @@ namespace ScrapJockey
             Vector3 high = PilotArms.Guard(s, true, false, cock, out Quaternion highRot), low = PilotArms.Guard(s, false, true, cock, out Quaternion lowRot);
             float down = Mathf.Clamp01(-f.Level), into = Mathf.Sqrt(f.Deep);
             Vector3 cover = Vector3.Lerp(high, low, down) + new Vector3(0f, Mathf.Max(0f, f.Level) * 0.07f, 0f);
-            rot = Quaternion.Slerp(rot, Quaternion.Slerp(highRot, lowRot, down), into);
+            Quaternion coverRot = Quaternion.Slerp(highRot, lowRot, down);
+            if (f.ToEar > 0f)
+            {
+                cover = Vector3.Lerp(cover, PilotArms.Phone(s, out Quaternion ear), f.ToEar);
+                coverRot = Quaternion.Slerp(coverRot, ear, f.ToEar);
+                into = Mathf.Lerp(into, Mathf.Clamp01(f.Deep / 0.6f), f.ToEar);     // all the way to the ear, or it isn't one
+            }
+            rot = Quaternion.Slerp(rot, coverRot, into);
             return Vector3.Lerp(at, cover, into);
         }
 

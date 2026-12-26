@@ -160,15 +160,16 @@ namespace ScrapJockey
             bool sticks = GameInput.I != null && GameInput.I.StickPunches;
             string[,] rows =
             {
-                { "LEFT / RIGHT", "KEYBOARD", "PAD: BUTTONS", "PAD: STICKS" },
-                { "JAB  /  CROSS", "W  /  I", "D-UP  /  TRIANGLE", "FLICK UP" },
-                { "HOOK", "R  /  U", "D-LEFT  /  CIRCLE", "FLICK SIDEWAYS" },
-                { "UPPERCUT TO BODY", "S  /  K", "D-DOWN  /  X", "FLICK DOWN" },
-                { "BLOCK (HOLD)", "A / L   (LOW  D / J)", "L2  /  R2,  STICK FOR HEIGHT", "L2  /  R2,  STICK FOR HEIGHT" },
-                { "LEAN  /  ROLL", "Q  /  E   (QUICK)", "L1  /  R1   (QUICK)", "L1  /  R1   (QUICK)" },
-                { "FOOTWORK", "ARROWS", "LEFT STICK", "D-PAD" },
-                { "CROUCH", "SPACE", "RIGHT STICK DOWN", "X" },
-                { "WEIGHT", "Z  /  X", "RIGHT STICK LEFT / RIGHT", "SQUARE  /  CIRCLE" },
+                { "LEFT / RIGHT HAND", "KEYBOARD", "PAD: BUTTONS", "PAD: STICKS, ONE A HAND" },
+                { "JAB  /  CROSS", K(Act.Jab) + "  /  " + K(Act.Cross), P(Act.Jab) + "  /  " + P(Act.Cross), "FLICK UP" },
+                { "HOOK", K(Act.LeftHook) + "  /  " + K(Act.RightHook), P(Act.LeftHook) + "  /  " + P(Act.RightHook), "FLICK OUTWARD" },
+                { "UPPERCUT TO BODY", K(Act.LeftUpper) + "  /  " + K(Act.RightUpper), P(Act.LeftUpper) + "  /  " + P(Act.RightUpper), "FLICK DOWN" },
+                { "HOLD THE PHONE", K(Act.LeftPhone) + "  /  " + K(Act.RightPhone), P(Act.LeftPhone) + "  /  " + P(Act.RightPhone), "FLICK INWARD: QUICK BLOCK" },
+                { "BLOCK (HOLD)", K(Act.Block) + " + THOSE KEYS", P(Act.BlockLeft) + "  /  " + P(Act.BlockRight) + ",  STICK FOR HEIGHT", "HOLD " + P(Act.Block) + ",  PUSH EITHER" },
+                { "DODGE  /  ROLL", keys + K(Act.LeftHook) + " / " + K(Act.LeftPhone), "", dodge + "FLICK LEFT / RIGHT" },
+                { "DUCK", keys + K(Act.LeftUpper), "", dodge + "HOLD DOWN" },
+                { "STEP BACK", keys + K(Act.Jab), "", dodge + "FLICK UP" },
+                { "WEIGHT", K(Act.LeadFoot) + "  /  " + K(Act.RearFoot), "", "" },
             };
             for (int i = 0; i < rows.GetLength(0); i++)
             {

@@ -26,14 +26,15 @@ The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pau
 
 | Left / right hand | Keyboard | Pad: buttons | Pad: sticks |
 | --- | --- | --- | --- |
-| Jab / cross | W / I | D-up / Triangle | flick the left / right stick up |
-| Hook | R / U | D-left / Circle | flick it sideways |
-| Uppercut to the body | S / K | D-down / Cross (X) | flick it down |
-| Block (hold) | A / L high, D / J low | L2 / R2, that side's stick for height | L2 / R2, that side's stick for height |
-| Lean (a quick slip); the other way from a lean rolls under | Q / E | L1 / R1 | L1 / R1 |
-| Footwork | arrows | left stick | D-pad |
-| Crouch | Space | right stick down (up stands tall) | Cross (Triangle stands tall) |
-| Weight onto the lead / rear foot | Z / X | right stick left / right | Square / Circle |
+| Jab / cross | W / up | D-up / Triangle | flick the left / right stick up |
+| Hook | A / right | D-left / Circle | flick it outward |
+| Uppercut to the body | S / down | D-down / Cross (X) | flick it down |
+| Block (hold) | hold left Ctrl with that hand's keys: up high, down low, deeper the longer. Ctrl alone covers up lightly with both | L2 / R2, that side's stick for height | hold L1 and push: up high, down low. L1 alone covers up lightly with both |
+| Hold the phone: a quick block, glove to the ear, that comes back by itself | D / left | D-right / Square | flick it inward |
+| Dodge; the other way from a dodge rolls under | hold Space, press left / right | | hold R1, flick left / right |
+| Duck | hold Space and down | | hold R1, hold a stick down |
+| Step back | hold Space, press up | | hold R1, flick up |
+| Weight onto the lead / rear foot | Z / X | | |
 
 The table uses PlayStation names. The game itself uses the names on the pad you have: on an Xbox pad the triggers are LT / RT, the shoulders LB / RB,
 Triangle is Y, Circle is B, Square is X and Cross is A.

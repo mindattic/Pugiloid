@@ -837,7 +837,9 @@ namespace ScrapJockey
             {
                 new PilotInput { GuardHigh0 = true, Depth0 = 1f, GuardHigh1 = true, Depth1 = 0.33f },
                 new PilotInput { GuardHigh0 = true, GuardHigh1 = true },
-                new PilotInput { GuardLow0 = true, Block0 = -1f, GuardHigh1 = true, Block1 = 1f }
+                new PilotInput { GuardLow0 = true, Block0 = -1f, GuardHigh1 = true, Block1 = 1f },
+                new PilotInput { GuardHigh0 = true, Block0 = 0.5f, Depth0 = 0.7f, Phone0 = true },
+                new PilotInput { GuardHigh1 = true, Block1 = 0.5f, Depth1 = 0.7f, Phone1 = true }
             };
             for (int i = 0; i < covers.Length; i++)
             {

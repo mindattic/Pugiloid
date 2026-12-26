@@ -110,6 +110,17 @@ namespace ScrapJockey
             return new Vector3(sx * (0.165f + cock * 0.03f), (s == 0 ? -0.15f : -0.165f) - cock * 0.015f, (s == 0 ? 0.64f : 0.5f) - cock * 0.06f);
         }
 
+        /// <summary>
+        /// Holding the phone (RSB-T130): the glove tight against the temple and the ear as if there were a receiver in it, the back of the
+        /// hand outward to the hook, and the forearm straight down to an elbow tucked on the ribs.
+        /// </summary>
+        public static Vector3 Phone(int s, out Quaternion rot)
+        {
+            float sx = Sx(s);
+            rot = Held(new Vector3(-sx * 0.1f, 1f, -0.12f), new Vector3(sx, 0.1f, 0.1f));
+            return new Vector3(sx * 0.19f, -0.02f, 0.27f);
+        }
+
         /// <summary>How the glove is turned as it lands on a point: a straight rolls over palm down and a little past it, thumb under, a hook comes across level, an uppercut comes up palm in.</summary>
         public static Quaternion Landing(int s, PunchType type, Vector3 at)
         {
