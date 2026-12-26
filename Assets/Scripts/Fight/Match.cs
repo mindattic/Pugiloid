@@ -175,6 +175,7 @@ namespace ScrapJockey
                     if (op.Hp <= 0f) OppDown();
                     else if (pl.Hp <= 0f) PlayerDown();
                     else if (TimeLeft <= 0f) EndRound();
+                    else { op.Mend(dt); pl.Mend(dt); }
                     break;
 
                 case Ph.OppDown:

@@ -277,6 +277,9 @@ namespace ScrapJockey
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
 
         public void KnockDown()
+        /// <summary>Damage wears off, painfully slowly (RSB-T103).</summary>
+        public void Mend(float dt) => Hp = Mathf.Min(MaxHp, Hp + MaxHp * Fighter.Mend * dt);
+
         {
             Down = true;
             rushLeft = 0;

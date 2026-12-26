@@ -30,6 +30,8 @@ namespace ScrapJockey
     {
         public const int Rate = 60;                      // steps a second
         const float Dt = 1f / Rate;
+        /// <summary>The share of its health a Scrapper shakes off each second of boxing (RSB-T103): over eight minutes from nothing to whole.</summary>
+        public const float Mend = 0.002f;
         public const float MaxHp = 100f, StepSpeed = 1.6f;
         const float QueueTime = 0.5f;
         /// <summary>How soon after one punch arrives the next can be drawn back.</summary>

@@ -107,7 +107,7 @@ namespace ScrapJockey
             InputSystem.QueueStateEvent(keys, new KeyboardState(t.Key));
             if (t.Letter != '\0') InputSystem.QueueTextEvent(keys, t.Letter);
             release = HeldFrames;
-            Debug.Log("[ScrapJockey] press " + t.Key + " at " + clock.ToString("0.00", CultureInfo.InvariantCulture) + "s, " + Game.I.State);
+            Debug.Log("[ScrapJockey] press " + t.Key + " at " + clock.ToString("0.00", CultureInfo.InvariantCulture) + "s, " + Game.I.State + (Game.I.State == Game.Mode.Bout ? " " + Match.I.Phase + " hp " + PlayerRig.I.Hp.ToString("0.00", CultureInfo.InvariantCulture) + " to " + Opponent.I.Hp.ToString("0.00", CultureInfo.InvariantCulture) : ""));
         }
     }
 }

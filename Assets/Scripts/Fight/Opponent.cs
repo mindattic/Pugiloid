@@ -368,6 +368,9 @@ namespace ScrapJockey
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
 
         /// <summary>
+        /// <summary>Damage wears off it at the same pace as the pilot (RSB-T103).</summary>
+        public void Mend(float dt) => Hp = Mathf.Min(MaxHp, Hp + MaxHp * Fighter.Mend * dt);
+
         /// The boxer gallery (RSB-T13) holds a pose for its picture: the state and its clock stop where they're put,
         /// and the rig still settles into the pose. Pose a strike after its wind-up, so the fist sets off from there.
         /// </summary>

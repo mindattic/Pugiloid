@@ -215,6 +215,8 @@ namespace ScrapJockey
                     if (!away[0] && !away[1]) clock--;
                     if (Fighters[0].Hp <= 0f || Fighters[1].Hp <= 0f) KnockDown();
                     else if (clock <= 0) EndRound();
+                    else if (!away[0] && !away[1])
+                        foreach (Fighter f in Fighters) f.Hp = Num.Min(Fighter.MaxHp, f.Hp + Fighter.MaxHp * Fighter.Mend / Fighter.Ticks(1f));
                     break;
                 case BoutPhase.Down:
                     CountOn();
