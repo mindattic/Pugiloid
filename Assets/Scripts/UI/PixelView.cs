@@ -56,6 +56,7 @@ namespace ScrapJockey
         {
             Game g = Game.I;
             bool fighting = g != null && (g.State == Game.Mode.Bout || g.State == Game.Mode.Online && OnlineMode.I.InRing) && PlayerRig.I != null;
+            Link(fighting);
             float want = fighting ? PlayerRig.I.Drunk : 0f;
             drunk = fighting ? Mathf.MoveTowards(drunk, want, Time.unscaledDeltaTime * 0.8f) : 0f;
             knock = fighting ? Mathf.MoveTowards(knock, 0f, Time.unscaledDeltaTime * 1.1f) : 0f;
@@ -93,10 +94,105 @@ namespace ScrapJockey
             rt = null;
         }
 
+        // ---------------------------------------------------------------- the link failing (RSB-T115)
+
+        /// <summary>The share of its health under which the picture itself starts to break.</summary>
+        public const float Critical = 0.15f;
+        const int Snow = 128, Blocks = 26;
+        Texture2D[] snow;
+        float weak, broken;
+
+        /// <summary>How much static there is (0 whole .. 1 nearly gone), and how badly the picture is breaking up.</summary>
+        public float Weak => weak;
+        public float Broken => broken;
+
+        /// <summary>The less health, the worse the line to the machine: static from the first damage, and under 15% the picture itself goes.</summary>
+        void Link(bool fighting)
+        {
+            float left = fighting && PlayerRig.I.MaxHp > 0f ? Mathf.Clamp01(PlayerRig.I.Hp / PlayerRig.I.MaxHp) : 1f;
+            float to = Mathf.Pow(1f - left, 1.6f), bad = left < Critical ? Mathf.Lerp(0.45f, 1f, 1f - left / Critical) : 0f;
+            weak = fighting ? Mathf.MoveTowards(weak, to, Time.unscaledDeltaTime * 0.8f) : 0f;
+            broken = fighting ? Mathf.MoveTowards(broken, bad, Time.unscaledDeltaTime * 1.5f) : 0f;
+        }
+
+        void MakeSnow()
+        {
+            // Four sheets, sparse to thick: specks one shade each, and short dashes, as a bad line has.
+            snow = new Texture2D[4];
+            var rng = new System.Random(7);
+            for (int n = 0; n < snow.Length; n++)
+            {
+                var px = new Color32[Snow * Snow];
+                int specks = (int)(Snow * Snow * (0.02f + 0.05f * n));
+                for (int i = 0; i < specks; i++)
+                {
+                    int x = rng.Next(Snow), y = rng.Next(Snow), run = rng.Next(5) == 0 ? 2 + rng.Next(7) : 1;
+                    byte r = (byte)(rng.Next(3) == 0 ? 0 : rng.Next(2) == 0 ? 170 : 255);
+                    for (int k = 0; k < run; k++) px[y * Snow + (x + k) % Snow] = new Color32(r, 0, 0, 255);
+                }
+                snow[n] = new Texture2D(Snow, Snow, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
+                snow[n].SetPixels32(px);
+                snow[n].Apply();
+            }
+        }
+
+        /// <summary>Blocks of the picture stuck in the wrong place, and lines of it smeared across, as a stream that has lost its data.</summary>
+        void DrawArtifacts()
+        {
+            if (broken < 0.02f) return;
+            // A few times a second, and never the whole picture at once: broken, not strobing.
+            int tick = Mathf.FloorToInt(Time.unscaledTime * 6f);
+            var rng = new System.Random(tick);
+            int n = Mathf.RoundToInt(Blocks * broken);
+            const float cols = 32f, rows = 18f;
+            float cw = Screen.width / cols, ch = Screen.height / rows;
+            for (int i = 0; i < n; i++)
+            {
+                int x = rng.Next((int)cols), y = rng.Next((int)rows), wide = 1 + rng.Next(5), tall = 1 + rng.Next(2);
+                float u = (x + rng.Next(-6, 7)) / cols, v = (y + rng.Next(-3, 4)) / rows;
+                bool smear = rng.Next(3) == 0;
+                // A smear is one column of the picture pulled out sideways.
+                GUI.DrawTextureWithTexCoords(new Rect(x * cw, y * ch, wide * cw * (smear ? 2f : 1f), tall * ch), rt,
+                    new Rect(u, 1f - v - tall / rows, smear ? 0.002f : wide / cols, tall / rows), false);
+            }
+        }
+
+        /// <summary>The static, over the picture and under the readouts.</summary>
+        void DrawStatic()
+        {
+            if (weak < 0.02f) return;
+            if (snow == null) MakeSnow();
+            int tick = Mathf.FloorToInt(Time.unscaledTime * 15f), k = Mathf.Max(2, Mathf.RoundToInt(Screen.height / Lines));
+            var rng = new System.Random(tick * 31);
+            Texture2D sheet = snow[Mathf.Clamp((int)(weak * snow.Length), 0, snow.Length - 1)];
+            float across = Screen.width / (float)(k * Snow), down = Screen.height / (float)(k * Snow);
+            Color old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.15f, 0.7f, weak));
+            GUI.DrawTextureWithTexCoords(new Rect(0, 0, Screen.width, Screen.height), sheet, new Rect(rng.Next(Snow) / (float)Snow, rng.Next(Snow) / (float)Snow, across, down));
+            // Bars of it, thicker, that come and go as the line gets worse.
+            int bars = weak < 0.3f ? 0 : 1 + (int)(weak * 3f);
+            for (int i = 0; i < bars; i++)
+            {
+                float y = (float)rng.NextDouble(), h = 0.01f + 0.035f * (float)rng.NextDouble() * weak;
+                GUI.DrawTextureWithTexCoords(new Rect(0, y * Screen.height, Screen.width, h * Screen.height), snow[3], new Rect((float)rng.NextDouble(), (float)rng.NextDouble(), across, down * h));
+            }
+            GUI.color = old;
+        }
+
         /// <summary>Called first in the HUD's OnGUI so the scene sits under everything else.</summary>
         public void Draw()
         {
-            if (!On || rt == null || Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint) return;
+            if (On && rt != null)
+            {
+                DrawPicture();
+                DrawArtifacts();
+            }
+            DrawStatic();
+        }
+
+        void DrawPicture()
+        {
             float bad = Mathf.Max(knock, drunk > 0.55f ? (drunk - 0.55f) * 0.5f : 0f);
             if (bad < 0.02f)
             {

@@ -789,6 +789,14 @@ namespace ScrapJockey
             yield return WaitFor(() => Match.I.Phase == Match.Ph.Fight, 15f);
             yield return new WaitForSecondsRealtime(3f);
             yield return Shot("15-sovereign");
+            // The line to the machine getting worse (RSB-T115).
+            foreach (int left in new[] { 70, 40, 20, 9 })
+            {
+                PlayerRig.I.ShowHealth(left / 100f);
+                yield return new WaitForSecondsRealtime(1.3f);
+                PlayerRig.I.ShowHealth(left / 100f);
+                yield return Shot("15-link-" + left);
+            }
 
             ToTitle();
             SetMode(Mode.Controls);

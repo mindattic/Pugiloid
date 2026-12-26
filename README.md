@@ -148,6 +148,9 @@ Under each fighter's armour is a **battery**, and both of you live by the same r
 
 ### Punch drunk
 
+**The line to your machine gets worse with its health.** Static comes in with the first damage and thickens all the way down. Under 15% the picture itself
+breaks up: blocks of it stick in the wrong place and lines smear across. The next good punch may cut you off.
+
 Each hit you take breaks up the reception for a moment. Below 50% health the armour starts to lose its outlines and
 clean shading, more with every hit, until the picture is coarse, dithered 16-bit pixels. It clears as the last hits wear off and between rounds.
 

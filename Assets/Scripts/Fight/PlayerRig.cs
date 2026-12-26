@@ -275,6 +275,8 @@ namespace ScrapJockey
             queueLeft = 0f;
         }
 
+        /// <summary>For the pictures: that much health left.</summary>
+        public void ShowHealth(float share) => Hp = MaxHp * share;
         public void HealBetweenRounds(float fraction) => Hp = Mathf.Min(MaxHp, Hp + (MaxHp - Hp) * fraction);
 
         /// <summary>Damage wears off, painfully slowly (RSB-T103).</summary>
