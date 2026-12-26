@@ -44,6 +44,11 @@ either stick. **Block:** hold L1 and push either stick, each for its own hand; h
 The table uses PlayStation names. The game itself uses the names on the pad you have: on an Xbox pad the triggers are LT / RT, the shoulders LB / RB,
 Triangle is Y, Circle is B, Square is X and Cross is A.
 
+**Every control can be changed**, for the keyboard and the pad: press Enter on the CONTROLS screen, or pick CONTROLS in a pause menu. Pick an action and press the new
+key or button; if it's taken, the two swap. Dodging left or right, ducking, stepping back and blocking with one hand can each have one button of their own, so nothing
+needs two at once. **BLOCK AND DODGE** can stay on from one press to the next instead of being held, and the sticks can be swapped. Esc and Start always pause and the
+menus keep their own keys. It's all remembered, and PUT THEM ALL BACK undoes it.
+
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
 V full-resolution view, F fullscreen. The pad rumbles with the hits.
 

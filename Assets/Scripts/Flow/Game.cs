@@ -522,7 +522,8 @@ namespace ScrapJockey
                     break;
                 case Mode.Controls:
                     if (gi.Left || gi.Right) { Prompts.Toggle(); AudioHub.I.Play(Sfx.Select); }
-                    if (gi.Confirm || gi.Back) { SetMode(Mode.Title); AudioHub.I.Play(Sfx.Back); }
+                    if (gi.Confirm) BindsPage.Open();
+                    else if (gi.Back) { SetMode(Mode.Title); AudioHub.I.Play(Sfx.Back); }
                     break;
                 case Mode.Ladder:
                     if (ModeTime > 0.3f && gi.Confirm) ToBout();
@@ -670,6 +671,7 @@ namespace ScrapJockey
                     else if (item.StartsWith("GAP")) { Prompts.Toggle(); BuildMenu(); }
                     else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
                     else if (item.StartsWith("SOUND")) SoundPage.Open();
+                    else if (item.StartsWith("CONTROLS")) BindsPage.Open();
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();
                     break;
@@ -818,6 +820,10 @@ namespace ScrapJockey
             SetMode(Mode.Controls);
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Shot("16-controls");
+            BindsPage.Open();
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot("16-rebind");
+            BindsPage.Close();
 
             Match.I.Stop();
             SetMode(Mode.Champion);

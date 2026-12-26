@@ -161,7 +161,9 @@ namespace ScrapJockey
             Ui.Fill(new Rect(0, 0, W, Ui.Height), new Color(0, 0, 0, 0.82f));
             Ui.Text(new Rect(0, 22f, W, 56f), "CONTROLS", 48, Pal.Bright);
             float x0 = W * 0.5f - 600f;
-            bool sticks = GameInput.I != null && GameInput.I.StickPunches;
+            string K(Act a) => Binds.KeyName(a);
+            string P(Act a) => Binds.PadName(a);
+            string dodge = "HOLD " + P(Act.Dodge) + ",  ", keys = K(Act.Dodge) + " + ";
             string[,] rows =
             {
                 { "LEFT / RIGHT HAND", "KEYBOARD", "PAD: BUTTONS", "PAD: STICKS, ONE A HAND" },
@@ -250,7 +252,7 @@ namespace ScrapJockey
                 e.Use();
             }
             var shop = new Rect(px, 640f, 600f, 34f);
-            Ui.Text(shop, "TAB / SELECT  WORKSHOP" + (Garage.HasNews ? "  (NEW PARTS)" : ""), 20, Garage.HasNews ? Pal.Bright : Pal.Mid);
+            Ui.Text(shop, Binds.Either(Act.Skip) + "  WORKSHOP" + (Garage.HasNews ? "  (NEW PARTS)" : ""), 20, Garage.HasNews ? Pal.Bright : Pal.Mid);
             if (e.type == EventType.MouseDown && shop.Contains(e.mousePosition)) { e.Use(); g.LadderWorkshop(); }
         }
 
@@ -488,7 +490,7 @@ namespace ScrapJockey
             Ui.Fill(new Rect(0, 0, W, 150f), new Color(0, 0, 0, 0.7f));
             Ui.Fill(new Rect(0, 150f, W, 2f), Pal.Dark);
             Ui.Text(new Rect(24f, 8f, 400f, 26f), gym.Header, 18, Pal.Mid, TextAnchor.MiddleLeft);
-            Ui.Text(new Rect(W - 524f, 8f, 500f, 26f), "TAB / SELECT  SKIP     ESC / START  PAUSE", 16, Pal.Mid, TextAnchor.MiddleRight);
+            Ui.Text(new Rect(W - 524f, 8f, 500f, 26f), Binds.Either(Act.Skip) + "  SKIP     ESC / START  PAUSE", 16, Pal.Mid, TextAnchor.MiddleRight);
             Ui.Text(new Rect(0, 26f, W, 44f), gym.Title, 36, gym.Passed && Blink(5f) ? Pal.Mid : Pal.Bright);
             Ui.Text(new Rect(0, 68f, W, 26f), gym.Body, 18, Pal.Mid);
             Ui.Text(new Rect(0, 92f, W, 28f), gym.Keys, 20, Pal.Bright);
@@ -589,7 +591,7 @@ namespace ScrapJockey
                 Ui.Text(new Rect(0, 462f, W, 26f), answer, 20, Pal.Bright);
             }
             if (prompt && m.PhaseTime > 1.6f)
-                Ui.Text(new Rect(0, m.Won ? 446f : 512f, W, 30f), "ENTER  CONTINUE" + (Game.I.CanRematch ? "          TAB / SELECT  REMATCH" : ""), 20, Blink() ? Pal.Bright : Pal.Dark);
+                Ui.Text(new Rect(0, m.Won ? 446f : 512f, W, 30f), "ENTER  CONTINUE" + (Game.I.CanRematch ? "          " + Binds.Either(Act.Skip) + "  REMATCH" : ""), 20, Blink() ? Pal.Bright : Pal.Dark);
         }
 
         void DrawPause(Game g)
