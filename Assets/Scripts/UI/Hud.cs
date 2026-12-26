@@ -355,6 +355,12 @@ namespace ScrapJockey
         /// <summary>Bottom right: the punches landed in a row and what they add at this balance.</summary>
         static void DrawCombo(PlayerRig pl)
         {
+            // The score so far, over the count: what the combinations have made the purse worth (RSB-T129).
+            if (pl.Pay.Count > 0)
+            {
+                Ui.Fill(new Rect(Ui.Width - 192f, Ui.Height - 160f, 176f, 32f), new Color(0, 0, 0, 0.88f));
+                Ui.Text(new Rect(Ui.Width - 324f, Ui.Height - 158f, 300f, 28f), "PURSE " + pl.Pay.Label, 22, Pal.Bright, TextAnchor.MiddleRight);
+            }
             if (pl.Combo < 2) return;
             float w = 260f, x = Ui.Width - 24f - w, y = Ui.Height - 116f;
             Ui.Fill(new Rect(x - 8f, y - 6f, w + 16f, 104f), new Color(0, 0, 0, 0.88f));

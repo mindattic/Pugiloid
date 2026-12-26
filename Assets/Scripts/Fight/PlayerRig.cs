@@ -44,6 +44,9 @@ namespace ScrapJockey
         public bool Controls { get; set; }
         public bool Autoplay { get; set; }
         public Bot Bot { get; } = new Bot();
+        /// <summary>What this bout's combinations have made the purse worth (RSB-T129).</summary>
+        public ComboPay Pay { get; } = new ComboPay();
+        readonly AutoFeet feet = new AutoFeet();
         public bool MashPressed { get; private set; }
         /// <summary>Punch damage multiplier; the self-test raises it to keep the run short.</summary>
         public float PowerScale { get; set; } = 1f;
@@ -247,6 +250,7 @@ namespace ScrapJockey
 
         public void ResetForBout()
         {
+            Pay.Reset();
             Hp = MaxHp;
             Rush = 0f;
             daze = 0f;

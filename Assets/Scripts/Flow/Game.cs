@@ -394,9 +394,11 @@ namespace ScrapJockey
         void SettleUp()
         {
             settledUp = true;
-            int purse = Condition.PurseFor(Place, Match.I.Won), bets = Slate.I.Settle();
+            ComboPay pay = PlayerRig.I.Pay;
+            int basic = Condition.PurseFor(Place, Match.I.Won), purse = pay.Of(basic), bets = Slate.I.Settle();
             Garage.Settle(purse, bets, PlayerRig.I.TakenHigh, PlayerRig.I.TakenLow, out int dents);
-            FeeLine = "PURSE " + purse + (Slate.I.AnyTaken ? "          SIDE BETS " + (bets >= 0 ? "+" : "-") + Math.Abs(bets) : "") + "          " + dents + " NEW DENTS          SCRAP " + Garage.Scrap;
+            FeeLine = "PURSE " + (pay.Count > 0 ? basic + " " + pay.Label + " COMBOS = " : "") + purse + (Slate.I.AnyTaken ? "          SIDE BETS " + (bets >= 0 ? "+" : "-") + Math.Abs(bets) : "") + "          " + dents + " NEW DENTS          SCRAP " + Garage.Scrap;
+            Debug.Log("[ScrapJockey] paid: " + FeeLine + " (" + pay.Count + " combinations)");
             if (Campaign.On) Campaign.Settled(purse, bets, dents);
         }
 

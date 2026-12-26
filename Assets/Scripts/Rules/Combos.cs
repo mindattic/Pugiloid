@@ -67,6 +67,43 @@ namespace ScrapJockey
         }
     }
 
+    /// <summary>
+    /// What a jockey's combinations are worth to the crowd (RSB-T129): a multiplier that starts at 1.00, goes up with every named
+    /// combination landed, and is worked into the purse. The longer the combination the more it adds, and less each time it's seen again,
+    /// so a jockey who knows several earns more than one who knows one.
+    /// </summary>
+    public sealed class ComboPay
+    {
+        const float Share = 0.1f, Most = 1.5f;
+        readonly Dictionary<string, int> seen = new Dictionary<string, int>();
+
+        public float Multiplier { get; private set; } = 1f;
+        /// <summary>How many named combinations have been landed.</summary>
+        public int Count { get; private set; }
+
+        public void Reset()
+        {
+            seen.Clear();
+            Multiplier = 1f;
+            Count = 0;
+        }
+
+        /// <summary>One more landed. The answer is what it added.</summary>
+        public float Landed(Combination c)
+        {
+            seen.TryGetValue(c.Name, out int before);
+            seen[c.Name] = before + 1;
+            Count++;
+            float was = Multiplier;
+            Multiplier = Num.Min(Most, Multiplier + c.Bonus * Share / (before + 1));
+            return Multiplier - was;
+        }
+
+        /// <summary>The purse with the combinations worked in. Any at all are worth at least one scrap.</summary>
+        public int Of(int purse) => (int)System.Math.Ceiling(purse * Multiplier - 0.001f);
+        public string Label => "X" + Multiplier.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     public sealed class Combination
     {
         public readonly string Name;
