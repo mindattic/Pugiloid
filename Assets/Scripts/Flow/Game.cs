@@ -891,6 +891,27 @@ namespace ScrapJockey
             Debug.Log("[ScrapJockey] left, under, right hook: from the outside " + PlayerRig.I.FromOutside(1));
             yield return new WaitForSecondsRealtime(0.09f);
             yield return Shot("18-outside-hook");
+            // Its hooks, caught on the phone and answered with the other hand's straight (RSB-T134).
+            Gym.I.GoTo("CATCH AND COUNTER");
+            for (int n = 0; n < 3; n++)
+            {
+                Opponent foe = Opponent.I;
+                int caught = PlayerRig.I.Catches, done = Gym.I.Progress;
+                yield return WaitFor(() => foe.State == Opponent.St.Strike, 8f);
+                int side = foe.Current.Side;
+                hands.Held = side == 0 ? new PilotInput { GuardHigh0 = true, Block0 = 0.5f, Depth0 = 0.7f, Phone0 = true } : new PilotInput { GuardHigh1 = true, Block1 = 0.5f, Depth1 = 0.7f, Phone1 = true };
+                yield return WaitFor(() => PlayerRig.I.Catches > caught, 1f);
+                if (n == 0) yield return Shot("18-catch");
+                var answer = new PilotInput();
+                answer.Press(1 - side, PunchType.Straight);
+                hands.Held = answer;
+                yield return null;
+                hands.Held = default(PilotInput);
+                yield return WaitFor(() => Gym.I.Progress > done, 0.6f);
+                if (n == 0) yield return Shot("18-counter");
+                Debug.Log("[ScrapJockey] catch " + (PlayerRig.I.Catches - caught) + " and counter " + (Gym.I.Progress - done) + ", purse " + PlayerRig.I.Pay.Label);
+                yield return new WaitForSecondsRealtime(0.8f);
+            }
             hands.Held = null;
             PlayerRig.I.Autoplay = false;
 

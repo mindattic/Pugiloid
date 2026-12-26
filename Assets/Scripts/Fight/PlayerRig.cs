@@ -120,6 +120,7 @@ namespace ScrapJockey
             public Vector3 Pos;
             public Quaternion Rot;
             public bool GuardHigh, GuardLow;
+            public bool Caught;           // the answer to a hook caught on the phone (RSB-T134)
             public bool Outside;          // a hook off a roll under to its own side (RSB-T123)
             public float Aside;           // knocked aside: how much longer it takes to come home (RSB-T120)
             public bool Phone;                    // the block is the quick one, glove to the ear (RSB-T130)
@@ -412,6 +413,13 @@ namespace ScrapJockey
             if (a.Kind == AttackKind.Upper) fists[1 - a.Side].Flash = 1.5f;
             if (Effects.I != null) Effects.I.Burst(fists[a.Side].T.position + Cam.transform.forward * 0.1f, 10, 2f);
             kickZVel -= 0.6f;
+            // Its arm is still round your glove: the punch thrown now is the one it can't stop (RSB-T134).
+            if (a.Move == null && a.Kind == AttackKind.Hook && fists[a.Side].Phone)
+            {
+                caughtAt = Time.time;
+                Catches++;
+                Hud.Popup("CAUGHT!  COUNTER");
+            }
             // Catch and shoot: the free hand is cocked to answer.
             body.Caught(a.Side);
             return DefenseResult.Blocked;
@@ -607,6 +615,12 @@ namespace ScrapJockey
             }
         }
 
+        /// <summary>How long after catching a hook on the phone a punch still counts as the answer to it, and what it's worth.</summary>
+        const float CatchFor = 0.9f, CatchWorth = 1.5f;
+        float caughtAt = -9f;
+        /// <summary>Hooks caught on the phone.</summary>
+        public int Catches { get; private set; }
+
         void Throw(int s, PunchType t)
         {
             if (RushReady) StartRush(t, s);
@@ -619,6 +633,8 @@ namespace ScrapJockey
             f.T0 = 0f;
             f.Type = t;
             f.Outside = t == PunchType.Hook && body.Outside(s);
+            f.Caught = Time.time - caughtAt < CatchFor;
+            caughtAt = -9f;
             f.Load = body.LoadFor(s, t, DuckAmount, Lean);
             f.Resolved = false;
             body.Recoil(s, t);
@@ -657,7 +673,7 @@ namespace ScrapJockey
             f.T0 = 0f;
             f.Type = rushType;
             f.Load = 1f;
-            f.Outside = false;
+            f.Outside = f.Caught = false;
             f.Resolved = false;
             Thrown++;
             rushLeft--;
@@ -803,7 +819,7 @@ namespace ScrapJockey
             int code = Combos.Code(s, f.Type);
             Combination combination = rush || f.Balance < Feet.GoodBalance || f.Behind < 1f ? null : run.Finishing(code);
             float finish = combination != null ? 1f + combination.Bonus * f.Balance : 1f;
-            float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish) * PowerScale * Stats.Power;
+            float power = (rush ? 2.6f : baseDmg * f.Load * rangeMul * f.Combo * finish * (f.Caught ? CatchWorth : 1f)) * PowerScale * Stats.Power;
             bool big = combination != null && combination.Punches.Length >= 3;
             bool loaded = !rush && f.Behind >= 1f && (big || (f.Load >= 1.25f && f.Balance >= 0.5f));
             PunchResult r;
@@ -842,7 +858,16 @@ namespace ScrapJockey
                     Juice.I.Shake(heavy ? 0.05f : 0.025f);
                     if (Effects.I != null) Effects.I.Burst(at, heavy ? 26 : 12, heavy ? 4f : 2.6f);
                     if (counter) Hud.Popup("COUNTER!");
-                    if (combination != null) Hud.Popup(combination.Name + (big ? "!" : ""));
+                    if (f.Caught && !rush)
+                    {
+                        float more = Pay.Landed(Combos.CatchAndCounter);
+                        Hud.Popup("CATCH AND COUNTER!" + (more >= 0.005f ? "  +" + more.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : ""));
+                    }
+                    if (combination != null)
+                    {
+                        float more = Pay.Landed(combination);
+                        Hud.Popup(combination.Name + (big ? "!" : "") + (more >= 0.005f ? "  +" + more.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : ""));
+                    }
                     else if (loaded && !counter && !opening) Hud.Popup("POWER " + Punches.NameOf(s, f.Type) + "!");
                     if (!rush) AddRush(counter ? 0.12f : opening ? 0.045f * Prompts.Worth(op.Prompt) * Prompts.Worth(op.Prompt) : loaded ? 0.06f : 0.03f);
                     if (Match.I != null) Match.I.Note(landed: true);
@@ -866,7 +891,7 @@ namespace ScrapJockey
                     run.End();
                     break;
             }
-            if (!rush) Punched?.Invoke(new PunchReport { Side = s, Type = f.Type, Result = r, Balance = f.Balance, Combination = combination?.Name });
+            if (!rush) Punched?.Invoke(new PunchReport { Side = s, Type = f.Type, Result = r, Balance = f.Balance, Caught = f.Caught, Combination = combination?.Name });
         }
 
         Vector3 RestPose(int s, Fist f, out Quaternion rot)

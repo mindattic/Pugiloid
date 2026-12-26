@@ -11,6 +11,8 @@ namespace ScrapJockey
     {
         /// <summary>The gym turns these on for its lesson about them.</summary>
         public bool TeachAllIn { get; set; }
+        /// <summary>It throws nothing but hooks, for catching (RSB-T134).</summary>
+        public bool TeachHooks { get; set; }
 
         Spot allIn;
 

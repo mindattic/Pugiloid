@@ -9,6 +9,7 @@ namespace ScrapJockey
         public PunchType Type;
         public PunchResult Result;
         public float Balance;
+        public bool Caught;             // the answer to a hook caught on the phone
         public string Combination;      // the named combination it finished, or null
         public bool Landed => Result == PunchResult.Hit || Result == PunchResult.Counter || Result == PunchResult.Opening;
     }
@@ -129,6 +130,9 @@ namespace ScrapJockey
         const int Jab = 0, LeftHook = 1, LeftUpper = 2, Cross = 3, RightHook = 4, RightUpper = 5;
         /// <summary>Not a punch: ducking or rolling under, where a combination asks for it (RSB-T30).</summary>
         public const int Under = 6;
+
+        /// <summary>A hook caught on the phone and answered at once (RSB-T134). It isn't a run of punches, so it's not in the list.</summary>
+        public static readonly Combination CatchAndCounter = new Combination("CATCH AND COUNTER", 0.25f);
 
         // Longest first: the first match is the one that counts.
         public static readonly Combination[] All =

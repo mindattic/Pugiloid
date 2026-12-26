@@ -354,6 +354,16 @@ for each place further up. Before the bell there's **the slate**, with three sid
 landed inside a minute. Take any, or none. They cost 5, 8 and 12 if they lose, which comes out of the purse, so a bout never costs you more than it pays. The ones
 you took are under your battery during the bout.
 
+**Hold the phone.** Flick a stick inward and that glove goes tight to your temple and ear, elbow on the ribs, as if there were a receiver in it, then comes back
+by itself. It stops a hook on that side like a full block. A straight only meets a partial one, and an uppercut comes up between the hands.
+
+**Catch and counter.** Catch a hook on the phone and its arm is round your glove for a moment. A punch thrown in the next 0.9 seconds hits half as hard again
+and counts as a combination for the purse. The free hand's straight is the one that fits. The gym has a drill for it.
+
+**Combinations pay.** Every named combination you land raises a multiplier, shown at the bottom right as it grows, and the purse is multiplied by it at the end:
+a purse of 100 at X1.04 pays 104. A one-two adds 0.01, a jab, cross, left hook 0.025 and the fundamentals 0.08. The same one again adds half, then a third, so it
+pays to know several. It stops at X1.50.
+
 **Repairs.** The more you're hit, the more dents, 5 to 27 a bout, on whatever was hit: head, body, and always some on the arms. A dent costs 1 scrap to repair. A part
 can take 25 dents, and does less of its job with each; a Scrapper dented all over is 12% down. Repair one part by choosing the one that's fitted, or everything
 with **REPAIR ALL**. Dents stay with the slot if you change the part.

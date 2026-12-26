@@ -210,7 +210,7 @@ namespace ScrapJockey
             Driven = false;
             Def = def;
             Posed = false;
-            Dummy = Sparring = TeachAllIn = false;
+            Dummy = Sparring = TeachAllIn = TeachHooks = false;
             Found = allIn = Spot.None;
             baitLeft = 0f;
             breaking = false;
@@ -728,6 +728,7 @@ namespace ScrapJockey
         void StartAttack(Attack a, float windupOverride, int combo)
         {
             if (windupOverride > 0f) a.Windup = windupOverride;
+            if (TeachHooks) { a = Make(AttackKind.Hook, a.Side, 1.2f); combo = 0; }
             breaking = false;
             Current = a;
             comboLeft = combo;

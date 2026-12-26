@@ -24,6 +24,8 @@ namespace ScrapJockey
             public bool Defence;
             /// <summary>The robot offers the all-in gap (RSB-T67).</summary>
             public bool AllIn;
+            /// <summary>The robot throws only hooks (RSB-T134).</summary>
+            public bool Hooks;
         }
 
         /// <summary>The lesson it opens on (-gym N on the command line).</summary>
@@ -53,7 +55,15 @@ namespace ScrapJockey
         static string Both(PunchType t) => K(0, t) + "   AND   " + K(1, t);
         static string OneTwo => K(0, PunchType.Straight) + ",   " + K(1, PunchType.Straight);
 
-        static string GuardKeys() => UnityEngine.InputSystem.Gamepad.current != null ? GameInput.Pad("BLOCK  L2 / R2, HEIGHT ON THE STICK     LEAN  L1 / R1") : "BLOCK  A / L     LEAN  Q / E";
+        static string GuardKeys() => UnityEngine.InputSystem.Gamepad.current != null
+            ? "BLOCK  " + Binds.PadName(Act.BlockLeft) + " / " + Binds.PadName(Act.BlockRight) + ", OR HOLD " + Binds.PadName(Act.Block) + " AND PUSH A STICK     DODGE  HOLD " + Binds.PadName(Act.Dodge) + " AND FLICK"
+            : "BLOCK  HOLD " + Binds.KeyName(Act.Block) + " WITH A HAND'S KEYS     DODGE  HOLD " + Binds.KeyName(Act.Dodge) + " WITH " + Binds.KeyName(Act.LeftHook) + " / " + Binds.KeyName(Act.LeftPhone);
+
+        static string CatchKeys()
+        {
+            bool pad = UnityEngine.InputSystem.Gamepad.current != null;
+            return pad ? "FLICK THAT STICK INWARD,   THEN FLICK THE OTHER ONE UP" : Binds.KeyName(Act.LeftPhone) + ", THEN " + K(1, PunchType.Straight) + "     OR     " + Binds.KeyName(Act.RightPhone) + ", THEN " + K(0, PunchType.Straight);
+        }
 
         static string OpenKeys()
         {
@@ -88,6 +98,8 @@ namespace ScrapJockey
                     Keys = GuardKeys, Score = r => 0 },
                 new Lesson { Title = "THE OPENING", Goal = 4, Sparring = true, Body = "Block it and its arm stays out: go over it with a straight, or under it. A hook on that side hits the arm.",
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening ? 1 : 0 },
+                new Lesson { Title = "CATCH AND COUNTER", Goal = 3, Sparring = true, Hooks = true, Body = "Only hooks now. Hold the phone on the side it comes from, glove to your ear, then punch straight back.",
+                    Keys = CatchKeys, Score = r => r.Landed && r.Caught ? 1 : 0 },
                 new Lesson { Title = "THE DANCE", Goal = 2, Sparring = true, Body = "Hit the gap and it moves, and that opens the next. Follow it to the end twice. The chin hurts most.",
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening && Opponent.I.Chain >= Opponent.I.ChainMax ? 1 : 0 },
                 new Lesson { Title = "ALL IN", Goal = 2, Sparring = true, AllIn = true, Body = "A second gap, in a diamond, hurts far more but ends the chain. Miss it and you're hit back.",
@@ -142,7 +154,7 @@ namespace ScrapJockey
             PlayerRig.I.Controls = false;
             PlayerRig.I.NoRush = false;
             Opponent.I.SetGym(false, false);
-            Opponent.I.TeachAllIn = false;
+            Opponent.I.TeachAllIn = Opponent.I.TeachHooks = false;
             Opponent.I.Active = false;
         }
 
@@ -158,6 +170,7 @@ namespace ScrapJockey
             bool spar = !Done && lessons[i].Sparring;
             Opponent.I.SetGym(!spar, spar);
             Opponent.I.TeachAllIn = !Done && lessons[i].AllIn;
+            Opponent.I.TeachHooks = !Done && lessons[i].Hooks;
             defenceFrom = PlayerRig.I.Blocks + PlayerRig.I.Evades;
             PlayerRig.I.NoRush = !Done;
         }
