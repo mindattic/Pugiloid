@@ -19,7 +19,8 @@ namespace ScrapJockey
         AudioSource[] voices, room;
         AudioSource tune, sting;
         int nextVoice, roomNow;
-        float roomWant, tuneWant;
+        float roomWant, tuneWant, tuneLevel;
+        readonly float[] roomLevel = new float[2];     // before the sliders (RSB-T97)
 
         void Awake()
         {
@@ -45,11 +46,13 @@ namespace ScrapJockey
             float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < 2; i++)
             {
-                room[i].volume = Mathf.MoveTowards(room[i].volume, i == roomNow ? roomWant : 0f, dt * 0.3f);
-                if (room[i].volume <= 0f && room[i].isPlaying && (i != roomNow || roomWant <= 0f)) room[i].Stop();
+                roomLevel[i] = Mathf.MoveTowards(roomLevel[i], i == roomNow ? roomWant : 0f, dt * 0.3f);
+                room[i].volume = roomLevel[i] * Mixer.Gain(Mixer.Of.Effects);
+                if (roomLevel[i] <= 0f && room[i].isPlaying && (i != roomNow || roomWant <= 0f)) room[i].Stop();
             }
-            tune.volume = Mathf.MoveTowards(tune.volume, tuneWant, dt * 0.12f);
-            if (tune.volume <= 0f && tuneWant <= 0f && tune.isPlaying) tune.Stop();
+            tuneLevel = Mathf.MoveTowards(tuneLevel, tuneWant, dt * 0.12f);
+            tune.volume = tuneLevel * Mixer.Gain(Mixer.Of.Music);
+            if (tuneLevel <= 0f && tuneWant <= 0f && tune.isPlaying) tune.Stop();
         }
 
         /// <summary>The sound of a place, crossed over from the last one.</summary>
@@ -112,7 +115,7 @@ namespace ScrapJockey
             v.clip = tick;
             // The letter nudges the pitch, so a line has a tune to it that's the same every time.
             v.pitch = Pitch(who) * (1f + ((letter * 7) % 5 - 2) * 0.022f);
-            v.volume = 0.16f;
+            v.volume = 0.16f * Mixer.Gain(Mixer.Of.Voice);
             v.Play();
         }
 
@@ -121,7 +124,7 @@ namespace ScrapJockey
             if (s == Sting.Bell) { AudioHub.I.Play(Sfx.Bell, 0.9f, 0.9f); return; }
             if (!stings.TryGetValue(s, out AudioClip c)) stings[s] = c = Clip("story " + s, Make(s));
             sting.clip = c;
-            sting.volume = 0.5f;
+            sting.volume = 0.5f * Mixer.Gain(Mixer.Of.Effects);
             sting.pitch = 1f;
             sting.Play();
         }

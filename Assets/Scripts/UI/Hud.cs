@@ -58,6 +58,8 @@ namespace ScrapJockey
             Ui.Begin();
             Game g = Game.I;
             if (g == null) return;
+            // The sliders are over everything, so they get the mouse first (RSB-T97).
+            if (SoundPage.IsOpen && Event.current.type != EventType.Repaint) { SoundPage.Draw(); Ui.Reset(); return; }
 
             switch (g.State)
             {
@@ -105,6 +107,8 @@ namespace ScrapJockey
                     break;
             }
 
+            if (SoundPage.IsOpen) SoundPage.Draw();
+
             float flash = Juice.I != null ? Juice.I.FlashAlpha : 0f;
             if (flash > 0.01f) Ui.Fill(new Rect(0, 0, Ui.Width, Ui.Height), new Color(1f, 0f, 0f, flash * 0.35f));
             Ui.Reset();
@@ -123,15 +127,15 @@ namespace ScrapJockey
             Ui.Text(new Rect(0, 222f, W, 40f), "BUILT FROM SCRAP.  NOBODY BLEEDS.", 28, Pal.Mid);
             int n = g.MenuItems.Length;      // room for one more line than there is now
             Ui.Fill(new Rect(W * 0.5f - 300f, 292f, 600f, Ui.Height - 292f), new Color(0, 0, 0, 0.72f));   // or the robot behind shines through the words
-            DrawMenu(g, n > 8 ? 272f : 312f, n > 9 ? 20 : n > 8 ? 22 : n > 7 ? 24 : 28);
+            DrawMenu(g, n > 8 ? 272f : 312f, n > 10 ? 18 : n > 9 ? 20 : n > 8 ? 22 : n > 7 ? 24 : 28, n > 10 ? 12f : 16f);
             Ui.Text(new Rect(0, Ui.Height - 74f, W, 30f), "RECORD  " + g.Wins + " W  -  " + g.Losses + " L", 20, Pal.Mid);
             Ui.Text(new Rect(0, Ui.Height - 44f, W, 30f), "M SOUND   C SCANLINES   V PIXELS   F FULLSCREEN", 18, Pal.Mid);
         }
 
-        void DrawMenu(Game g, float top, int size)
+        void DrawMenu(Game g, float top, int size, float gap = 16f)
         {
             float W = Ui.Width;
-            float rowH = size + 16f;
+            float rowH = size + gap;
             for (int i = 0; i < g.MenuItems.Length; i++)
             {
                 bool sel = i == g.Menu;

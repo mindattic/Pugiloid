@@ -121,11 +121,15 @@ namespace ScrapJockey
         {
             if (State == Mode.Story && m != Mode.Story) StoryMode.I.Close();
             if (State == Mode.Online && m != Mode.Online) OnlineMode.I.Close();
+            SoundPage.Close();
             State = m;
             ModeTime = 0f;
             Menu = 0;
             BuildMenu();
         }
+
+        /// <summary>The menu says how the sound is, and that may have changed.</summary>
+        public void Relabel() => BuildMenu();
 
         void BuildMenu()
         {
@@ -140,19 +144,20 @@ namespace ScrapJockey
                     items.Add("GYM");
                     items.Add("CONTROLS");
                     items.Add(PadItem);
-                    items.Add("SOUND  " + (AudioHub.I.Muted ? "OFF" : "ON"));
+                    items.Add(SoundItem);
                     items.Add(TalkItem);
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
                     break;
                 case Mode.Champion: MenuItems = new[] { "DEFEND THE TITLE", "TITLE" }; break;
                 case Mode.Retry: MenuItems = Defending ? new[] { "NEW RUN", "TITLE" } : exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
-                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, Prompts.Item, TalkItem, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, Prompts.Item, TalkItem, "RETIRE TO TITLE" }; break;
-                case Mode.Gym: MenuItems = Gym.I.Story ? new[] { "RESUME", PadItem, "SKIP THE PRACTICE", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, "LEAVE THE GYM" }; break;
+                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", PadItem, Prompts.Item, TalkItem, SoundItem, "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, Prompts.Item, TalkItem, SoundItem, "RETIRE TO TITLE" }; break;
+                case Mode.Gym: MenuItems = Gym.I.Story ? new[] { "RESUME", PadItem, SoundItem, "SKIP THE PRACTICE", "RETIRE TO TITLE" } : new[] { "RESUME", PadItem, SoundItem, "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
             }
         }
 
+        static string SoundItem => AudioHub.I.Muted ? "SOUND  (OFF)" : "SOUND";
         static string TalkItem => "ANNOUNCERS  " + (Ringside.Off ? "OFF" : "ON");
         static string PadItem => "PAD PUNCHES  " + (GameInput.I != null && GameInput.I.StickPunches ? "STICKS" : "BUTTONS");
 
@@ -501,6 +506,7 @@ namespace ScrapJockey
             if (gi.TogglePixel) { PixelView.I.Toggle(); AudioHub.I.Play(Sfx.Select); }
             if (gi.ToggleFullscreen) { Screen.fullScreen = !Screen.fullScreen; AudioHub.I.Play(Sfx.Select); }
             if (SelfTest || galleryDir != null) return;
+            if (SoundPage.IsOpen && State != Mode.Online) { SoundPage.Tick(gi); return; }     // online the bout goes on behind it
 
             switch (State)
             {
@@ -648,7 +654,7 @@ namespace ScrapJockey
                     else if (item.StartsWith("GYM")) ToGym();
                     else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
                     else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
-                    else if (item.StartsWith("SOUND")) { AudioHub.I.ToggleMute(); BuildMenu(); }
+                    else if (item.StartsWith("SOUND")) SoundPage.Open();
                     else if (item.StartsWith("QUIT")) Application.Quit();
                     break;
                 case Mode.Bout:
@@ -657,6 +663,8 @@ namespace ScrapJockey
                     else if (item.StartsWith("SKIP")) ToStory(StoryMode.I.Sparred);
                     else if (item.StartsWith("GAP")) { Prompts.Toggle(); BuildMenu(); }
                     else if (item.StartsWith("PAD")) { GameInput.I.TogglePadPunches(); BuildMenu(); }
+                    else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
+                    else if (item.StartsWith("SOUND")) SoundPage.Open();
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();
                     break;

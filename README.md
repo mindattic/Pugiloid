@@ -38,6 +38,9 @@ The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pau
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
 V full-resolution view, F fullscreen. The pad rumbles with the hits.
 
+**SOUND** on the title, the pause menu, a story scene's menu and an online bout's menu has four sliders: master, sound effects (the crowd too), music, and
+voices (the announcers, and the ticks of the story's speakers). Up and down picks one, left and right moves it, or drag it. All start at 100% and are remembered.
+
 New to it? **GYM** on the title teaches each punch, balance, combinations and defence in twelve short lessons.
 
 ### The dance: defend, read the gap, answer

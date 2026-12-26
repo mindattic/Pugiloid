@@ -23,7 +23,8 @@ namespace ScrapJockey
         AudioSource[] voices;
         AudioSource musicSource, crowdSource;
         int next;
-        float crowdTarget;
+        float crowdTarget, crowdLevel;
+        const float MusicVolume = 0.32f;
 
         public bool Muted { get; private set; }
 
@@ -38,7 +39,7 @@ namespace ScrapJockey
             }
             musicSource = gameObject.AddComponent<AudioSource>();
             musicSource.loop = true;
-            musicSource.volume = 0.32f;
+            musicSource.volume = MusicVolume * Mixer.Gain(Mixer.Of.Music);
             crowdSource = gameObject.AddComponent<AudioSource>();
             crowdSource.loop = true;
             crowdSource.volume = 0f;
@@ -46,18 +47,28 @@ namespace ScrapJockey
             crowdSource.clip = BuildCrowd();
             crowdSource.Play();
             Muted = PlayerPrefs.GetInt(MuteKey, 0) == 1;
-            AudioListener.volume = Muted ? 0f : 1f;
+            ApplyMaster();
         }
 
         void Update()
         {
-            crowdSource.volume = Mathf.MoveTowards(crowdSource.volume, crowdTarget, Time.unscaledDeltaTime * 0.6f);
+            crowdLevel = Mathf.MoveTowards(crowdLevel, crowdTarget, Time.unscaledDeltaTime * 0.6f);
+            crowdSource.volume = crowdLevel * Mixer.Gain(Mixer.Of.Effects);
+            musicSource.volume = MusicVolume * Mixer.Gain(Mixer.Of.Music);
         }
+
+        /// <summary>The master slider, or nothing while it's muted (RSB-T97).</summary>
+        public void ApplyMaster() => AudioListener.volume = Muted ? 0f : Mixer.Gain(Mixer.Of.Master);
+
+        /// <summary>The sliders and what they come to, for the log.</summary>
+        public string Levels => "master " + Mixer.Get(Mixer.Of.Master) + " effects " + Mixer.Get(Mixer.Of.Effects) + " music " + Mixer.Get(Mixer.Of.Music) +
+            " voices " + Mixer.Get(Mixer.Of.Voice) + "; playing at " + AudioListener.volume.ToString("0.00") + ", crowd " + crowdSource.volume.ToString("0.000") + " of " +
+            crowdLevel.ToString("0.000") + ", music " + musicSource.volume.ToString("0.000") + ", announcers " + Ringside.I.Volume.ToString("0.000") + (Muted ? ", muted" : "");
 
         public void ToggleMute()
         {
             Muted = !Muted;
-            AudioListener.volume = Muted ? 0f : 1f;
+            ApplyMaster();
             PlayerPrefs.SetInt(MuteKey, Muted ? 1 : 0);
         }
 
@@ -75,7 +86,7 @@ namespace ScrapJockey
             AudioSource v = voices[next];
             next = (next + 1) % voices.Length;
             v.clip = c;
-            v.volume = volume;
+            v.volume = volume * Mixer.Gain(Mixer.Of.Effects);
             v.pitch = pitch * Random.Range(0.97f, 1.03f);
             v.Play();
         }

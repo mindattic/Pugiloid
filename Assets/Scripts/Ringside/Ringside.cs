@@ -32,7 +32,9 @@ namespace ScrapJockey
 
         Booth[] booths = new Booth[0];
         Booth booth;
-        AudioSource source;
+        AudioSource source, sample;
+        const float Loud = 0.95f;
+        public float Volume => source.volume;
         readonly Queue<Line> next = new Queue<Line>();
         readonly Dictionary<string, List<int>> decks = new Dictionary<string, List<int>>();
         int rank;               // how much what's being said matters: only something bigger cuts in
@@ -50,7 +52,8 @@ namespace ScrapJockey
             if (t == null) Debug.LogError("[ScrapJockey] the announcers' lines are missing");
             else booths = JsonUtility.FromJson<File>(t.text).booths;
             source = gameObject.AddComponent<AudioSource>();
-            source.volume = 0.95f;
+            sample = gameObject.AddComponent<AudioSource>();
+            source.volume = sample.volume = Loud * Mixer.Gain(Mixer.Of.Voice);
         }
 
         /// <summary>A bout is starting: a booth that knows this fighter, or whoever is on tonight.</summary>
@@ -74,6 +77,14 @@ namespace ScrapJockey
             Saying = null;
             rank = 0;
             if (source != null) source.Stop();
+        }
+
+        /// <summary>A line for the voices' slider to be heard by (RSB-T97), apart from anything the booth is in the middle of.</summary>
+        public void Sample()
+        {
+            if (sample.isPlaying || booths.Length == 0) return;
+            sample.clip = Resources.Load<AudioClip>("Ringside/" + booths[0].calls[0].lines[0].clip);
+            if (sample.clip != null) sample.Play();
         }
 
         void OnDestroy() { if (heard != null) heard.Punched -= Punch; }
@@ -131,6 +142,7 @@ namespace ScrapJockey
 
         void Update()
         {
+            source.volume = sample.volume = Loud * Mixer.Gain(Mixer.Of.Voice);
             Match m = Match.I;
             if (!on || m == null) return;
             // Paused, they wait; anywhere but a bout, they've gone.

@@ -280,7 +280,7 @@ namespace ScrapJockey
         {
             get
             {
-                if (menuOpen) return new[] { "RESUME", "WHAT WAS SAID", "SKIP THIS SCENE", "LEAVE TO TITLE" };
+                if (menuOpen) return new[] { "RESUME", "WHAT WAS SAID", "SKIP THIS SCENE", "SOUND", "LEAVE TO TITLE" };
                 if (page == Page.Front) return sure ? new[] { "KEEP MY STORY", "START AGAIN" } : new[] { "CONTINUE", "NEW STORY", "BACK" };
                 if (page != Page.Season) return new string[0];
                 if (state.Step == Step.Done) return new[] { "WORKSHOP", "THE FLOTILLA", "TITLE" };
@@ -298,6 +298,7 @@ namespace ScrapJockey
             if (item == "RESUME") menuOpen = false;
             else if (item == "WHAT WAS SAID") { menuOpen = false; OpenLog(); }
             else if (item == "SKIP THIS SCENE") { menuOpen = false; SkipScene(); }
+            else if (item == "SOUND") SoundPage.Open();
             else if (item == "CONTINUE") Resume();
             else if (item == "NEW STORY") { sure = true; menu = 0; }
             else if (item == "KEEP MY STORY") { sure = false; menu = 0; }

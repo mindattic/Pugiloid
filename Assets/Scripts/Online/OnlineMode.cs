@@ -154,7 +154,7 @@ namespace ScrapJockey
 
         void Go(Page p)
         {
-            if (page != p) pick = 0;
+            if (page != p) { pick = 0; SoundPage.Close(); }
             page = p;
             clicked = -1;
             since = 0f;
