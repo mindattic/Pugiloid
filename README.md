@@ -145,8 +145,10 @@ Under each fighter's armour is a **battery**, and both of you live by the same r
 
 ### Punch drunk
 
-Each hit you take breaks up the reception. The more punishment you carry, the more the armour loses its outlines and
-clean shading, until the picture is coarse, dithered 16-bit pixels. It clears as the last hits wear off and between rounds.
+Each hit you take breaks up the reception for a moment. Below 50% health the armour starts to lose its outlines and
+clean shading, more with every hit, until the picture is coarse, dithered 16-bit pixels. It clears as the last hits wear off and between rounds.
+
+Damage wears off by itself while the round runs, painfully slowly: about 12% of a full bar in a minute, for both Scrappers.
 
 ### Power is stance
 

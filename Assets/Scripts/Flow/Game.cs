@@ -707,7 +707,7 @@ namespace ScrapJockey
             File.WriteAllBytes(Path.Combine(shotsDir, name + ".png"), tex.EncodeToPNG());
             Debug.Log("[ScrapJockey] shot " + name + " " + tex.width + "x" + tex.height + " mean red " + mean.ToString("0.0") +
                       " mode=" + State + " phase=" + Match.I.Phase + " opp=" + Opponent.I.State + " oppHp=" + Opponent.I.Hp.ToString("0") +
-                      " hp=" + PlayerRig.I.Hp.ToString("0") + (mean < 2.0 ? "  SCREEN IS BLACK" : "  ok"));
+                      " hp=" + PlayerRig.I.Hp.ToString("0") + " lines=" + (PixelView.I.Texture != null ? PixelView.I.Texture.height : Screen.height) + (mean < 2.0 ? "  SCREEN IS BLACK" : "  ok"));
             Destroy(tex);
         }
 

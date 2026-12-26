@@ -66,8 +66,9 @@ namespace ScrapJockey
         public RobotStats Stats { get; private set; } = RobotStats.Even;
         public Feet Feet { get; } = new Feet();
         public Charge Charge { get; } = new Charge();
-        /// <summary>How punch drunk the pilot is, 0..1 (RSB-T40): the wear so far, and the last few hits still ringing.</summary>
-        public float Drunk => Mathf.Clamp01(0.85f * Mathf.Pow(1f - Hp / MaxHp, 0.9f) + daze);
+        /// <summary>How punch drunk the pilot is, 0..1 (RSB-T40): the wear so far, and the last few hits still ringing.
+        /// Not at all with half the health or more left (RSB-T100).</summary>
+        public float Drunk => Hp >= MaxHp * 0.5f ? 0f : Mathf.Clamp01(0.85f * Mathf.Pow(1f - 2f * Hp / MaxHp, 0.9f) + daze);
         float daze;
         public float Balance => Feet.Balance;
         /// <summary>Punches landed in a row, each within reach of the last.</summary>
