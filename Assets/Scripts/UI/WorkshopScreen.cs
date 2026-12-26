@@ -17,7 +17,7 @@ namespace ScrapJockey
     {
         public static WorkshopScreen I { get; private set; }
 
-        enum Act { None, Random, Stock, Rename, Sides, Leave, New, Fight, Mend }
+        enum Act { None, Random, Stock, Rename, Sides, Leave, New, Fight, Mend, Tune }
         /// <summary>The pilot's robot; the opponents; who a new one starts from; and one opponent being changed.</summary>
         enum Page { Mine, List, Start, Edit }
 
@@ -27,6 +27,7 @@ namespace ScrapJockey
             public string Label;
             public Act Act;
             public Trait Trait;
+            public int Stat;          // which one a Tune row works on (RSB-T85)
             public bool Role;         // the job the jockey's own robot is given
             public RobotFile File;    // an opponent in the list
             public string Fighter;    // someone to start from; "" is a random one
@@ -230,6 +231,8 @@ namespace ScrapJockey
                 rows.Add(new Row { Label = "KEEPING IT" });
                 rows.Add(new Row { Role = true, Label = "ROLE" });
                 rows.Add(new Row { Act = Act.Mend, Label = "REPAIR ALL" });
+                rows.Add(new Row { Label = "TUNING IT" });
+                for (int i = 0; i < Tuning.Count; i++) rows.Add(new Row { Act = Act.Tune, Stat = i, Label = Tuning.NameOf(i) });
             }
             foreach (var g in Slots.Groups)
             {
@@ -243,7 +246,7 @@ namespace ScrapJockey
                         foreach (string s in new[] { "1", "0" }) rows.Add(new Row { Slot = stem + s, Label = Workshop.LabelOf(stem + s).ToUpperInvariant() });
                 }
             }
-            rows.Add(new Row { Label = "WHOLE ROBOT" });
+            rows.Add(new Row { Label = foes ? "WHOLE ROBOT" : "WHOLE SCRAPPER" });
             rows.Add(new Row { Act = Act.Sides, Label = "BOTH SIDES AT ONCE  " + (pairs ? "ON" : "OFF") });
             rows.Add(new Row { Act = Act.Random, Label = foes ? "RANDOM PARTS" : "RANDOMISE" });
             rows.Add(new Row { Act = Act.Stock, Label = foes ? "BACK TO " + session.Plan.@base + "'S PARTS" : "PUT BACK STOCK" });
@@ -318,10 +321,10 @@ namespace ScrapJockey
                 return;
             }
             RobotPlan plan = Plan;
-            if (page == Page.Mine && (Now.Role || Now.Act == Act.Mend || Repairable))
+            if (page == Page.Mine && (Now.Role || Now.Act == Act.Mend || Now.Act == Act.Tune || Repairable))
             {
                 now = Garage.Stats;
-                next = Now.Role ? Garage.StatsOf(plan, Candidate) : Repairable ? Garage.StatsWithout(Now.Slot) : Garage.StatsOf(plan, Garage.Role, true);
+                next = Now.Act == Act.Tune ? Garage.StatsTuned(Now.Stat) : Now.Role ? Garage.StatsOf(plan, Candidate) : Repairable ? Garage.StatsWithout(Now.Slot) : Garage.StatsOf(plan, Garage.Role, true);
                 if (Now.Slot != null) Garage.Seen(Now.Slot, Candidate);
                 Show(plan);
                 return;
@@ -354,6 +357,16 @@ namespace ScrapJockey
             int due = slot == null ? Garage.RepairCost : Garage.DentsOn(slot), cost = Garage.Repair(slot);
             AudioHub.I.Play(cost > 0 ? Sfx.Clink : Sfx.Back);
             Say(due == 0 ? "NOTHING TO REPAIR" : cost == 0 ? "NO SCRAP. ANY BOUT PAYS" : cost < due ? "REPAIRED AS FAR AS THE SCRAP WENT" : "GOOD AS NEW");
+            Look();
+        }
+
+        /// <summary>Buys the next level of the stat the list is on (RSB-T85).</summary>
+        void TuneIt()
+        {
+            int cost = Garage.TuneCost(Now.Stat);
+            bool done = Garage.Tune(Now.Stat);
+            AudioHub.I.Play(done ? Sfx.Ready : Sfx.Back, 0.7f);
+            Say(done ? "TUNED" : cost == 0 ? "AS GOOD AS IT GETS" : (cost - Garage.Scrap) + " SCRAP SHORT");
             Look();
         }
 
@@ -493,6 +506,7 @@ namespace ScrapJockey
         void Do(Act act)
         {
             if (act == Act.Mend) { Mend(null); return; }
+            if (act == Act.Tune) { TuneIt(); return; }
             AudioHub.I.Play(act == Act.Random || act == Act.Stock ? Sfx.Clink : Sfx.Select);
             switch (act)
             {
@@ -846,7 +860,7 @@ namespace ScrapJockey
                 bool on = Designing == (i == 1);
                 Ui.Fill(r, on ? new Color(0.33f, 0f, 0f, 0.8f) : Pal.Black);
                 Ui.Frame(r, on ? Pal.Bright : Pal.Dark, on ? 2f : 1f);
-                Ui.Text(r, i == 0 ? "MY ROBOT" : "OPPONENTS", 17, on ? Pal.Bright : Pal.Mid);
+                Ui.Text(r, i == 0 ? "MY SCRAPPER" : "OPPONENTS", 17, on ? Pal.Bright : Pal.Mid);
                 if (on || !click || !r.Contains(e.mousePosition)) continue;
                 e.Use();
                 SwitchTo(i == 1);
@@ -916,6 +930,13 @@ namespace ScrapJockey
                     int cost = Garage.RepairCost;
                     Ui.Text(inside, cost == 0 ? "GOOD AS NEW" : cost + " SCRAP", 14, sel || cost > 0 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 }
+                else if (w.Act == Act.Tune)
+                {
+                    // A pip for each level.
+                    int level = Garage.LevelOf(w.Stat), cost = Garage.TuneCost(w.Stat);
+                    Ui.Segments(new Rect(inside.x + 118f, inside.y + 5f, 74f, 11f), level / (float)Tuning.MostLevel, Tuning.MostLevel, sel ? Pal.Bright : Pal.Mid, Pal.Dark);
+                    Ui.Text(inside, cost == 0 ? "DONE" : cost + " SCRAP", 14, sel || cost > 0 && cost <= Garage.Scrap ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
+                }
                 else if (w.Value != null) Ui.Text(inside, w.Value, 14, sel ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 if (click && r.Contains(e.mousePosition)) hit = i;
             }
@@ -929,9 +950,10 @@ namespace ScrapJockey
             if (hit < 0) return;
             e.Use();
             Act act = rows[hit].Act;
-            if (act == Act.None) AudioHub.I.Play(Sfx.Select, 0.5f);
+            bool again = hit == row;        // a first click on a stat only looks at it: tuning costs scrap
+            if (act == Act.None || act == Act.Tune && !again) AudioHub.I.Play(Sfx.Select, 0.5f);
             Pick(hit);
-            if (act != Act.None) Do(act);
+            if (act != Act.None && (act != Act.Tune || again)) Do(act);
         }
 
         static bool HasNews(string slot)
@@ -1075,13 +1097,17 @@ namespace ScrapJockey
                 case Act.Leave when page == Page.Start: says = new[] { "BACK", "Nothing has been made yet.", "" }; break;
                 case Act.Leave when page == Page.List: says = new[] { "DONE", "Your opponents stay in the list.", "" }; break;
                 case Act.Leave when page == Page.Edit: says = new[] { "DONE", "Back to the list. It's saved as you", "change it." }; break;
-                case Act.Mend: says = new[] { "REPAIR ALL", Garage.RepairCost == 0 ? "There isn't a dent on it." : Garage.RepairCost + " scrap, and you have " + Garage.Scrap + ".", "Every bout pays more than it breaks." }; break;
-                case Act.Random: says = new[] { "RANDOMISE", "A robot thrown together from the", "parts you own." }; break;
+                case Act.Mend: says = new[] { "REPAIR ALL", Garage.RepairCost == 0 ? "There isn't a dent on it." : Garage.RepairCost + " scrap, and you have " + Garage.Scrap + ".", "Every purse is more than it breaks." }; break;
+                case Act.Tune:
+                    int due = Garage.TuneCost(Now.Stat);
+                    says = new[] { Now.Label, Tuning.LineOf(Now.Stat), "Level " + Garage.LevelOf(Now.Stat) + " of " + Tuning.MostLevel + ".", due == 0 ? "As good as it gets." : "The next costs " + due + ". You have " + Garage.Scrap + ".", due == 0 ? "" : "ENTER  TUNE IT. It's kept for good." };
+                    break;
+                case Act.Random: says = new[] { "RANDOMISE", "A Scrapper thrown together from the", "parts you own." }; break;
                 case Act.Stock: says = new[] { "STOCK", "Every slot back to " + Garage.Stock + "'s part.", "The parts you've won are kept." }; break;
                 case Act.Rename: says = Naming ? new[] { "RENAME", "Type it, or up and down for a letter", "and left and right to move along." }
-                                               : new[] { "RENAME", "What the announcer calls your robot.", "Up to " + Garage.NameLength + " letters." }; break;
+                                               : new[] { "RENAME", "What the announcer calls your Scrapper.", "Up to " + Garage.NameLength + " letters." }; break;
                 case Act.Sides: says = new[] { "BOTH SIDES", pairs ? "Each part goes on left and right" : "Left and right are chosen", pairs ? "together." : "one at a time." }; break;
-                default: says = new[] { "DONE", "Your robot is saved as you build it.", "" }; break;
+                default: says = new[] { "DONE", "Your Scrapper is saved as you build it.", "" }; break;
             }
             Ui.Text(new Rect(x, Top - 8f, RightW, 34f), says[0], 28, Pal.Bright, TextAnchor.MiddleLeft);
             for (int i = 1; i < says.Length; i++) Ui.Text(new Rect(x, Top + 10f + i * 24f, RightW, 24f), says[i], 17, Pal.Mid, TextAnchor.MiddleLeft);
@@ -1126,7 +1152,7 @@ namespace ScrapJockey
                 return;
             }
             float c = (next.Clear - now.Clear) * 100f;
-            Ui.Text(new Rect(x, Bottom - 22f, RightW, 22f), "HEAD CLEARS AT " + Mathf.RoundToInt(next.Clear * 100f) + "%" + (Mathf.Abs(c) >= 0.05f ? "   " + Signed(c) : ""), 14, Pal.Mid, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(x, Bottom - 22f, RightW, 22f), "RECOVERY " + Mathf.RoundToInt(next.Clear * 100f) + "%" + (Mathf.Abs(c) >= 0.05f ? "   " + Signed(c) : ""), 14, Pal.Mid, TextAnchor.MiddleLeft);
         }
 
         static string Signed(float v) => (v > 0f ? "+" : "-") + Mathf.Abs(v).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
@@ -1136,7 +1162,7 @@ namespace ScrapJockey
             bool pad = Gamepad.current != null;
             string s = Naming ? (pad ? "UP / DOWN  LETTER    X  KEEP    CIRCLE  CANCEL    SQUARE  RUB OUT" : "TYPE    ENTER  KEEP    ESC  CANCEL")
                      : page == Page.List || page == Page.Start
-                         ? (pad ? "D-PAD  CHOOSE    X  DO IT    CIRCLE  BACK    RIGHT STICK  TURN    L2 / R2  MY ROBOT / OPPONENTS"
+                         ? (pad ? "D-PAD  CHOOSE    X  DO IT    CIRCLE  BACK    RIGHT STICK  TURN    L2 / R2  MINE / OPPONENTS"
                                 : "UP / DOWN  WHO    LEFT / RIGHT  WHAT    ENTER  DO IT    ESC  BACK    Q / E OR DRAG  TURN    1 / 2  SIDE")
                      : page == Page.Edit
                          ? (pad ? "D-PAD  SLOT    L1 / R1  PART    X  FIT    CIRCLE  BACK    TRIANGLE / L3  UNDO / REDO    RIGHT STICK  TURN    SELECT  SIDES"

@@ -9,8 +9,10 @@ namespace ScrapJockey
         public float Power, Speed, Armour, Charge, Balance;
         /// <summary>How fast the head clears of punch-drunkenness. Only the head, neck and face plate count.</summary>
         public float Clear;
+        /// <summary>How much faster than its hands its feet are, from tuning (RSB-T85); 0 for a robot that has only its parts.</summary>
+        public float Steps;
 
-        public static readonly string[] Names = { "POWER", "SPEED", "ARMOUR", "CHARGE", "BALANCE" };
+        public static readonly string[] Names = { "POWER", "SPEED", "TOUGHNESS", "STAMINA", "AGILITY" };
         public static RobotStats Even => new RobotStats { Power = 1f, Speed = 1f, Armour = 1f, Charge = 1f, Balance = 1f, Clear = 1f };
 
         public float this[int i] => i == 0 ? Power : i == 1 ? Speed : i == 2 ? Armour : i == 3 ? Charge : Balance;
@@ -143,18 +145,18 @@ namespace ScrapJockey
         {
             switch (stem)
             {
-                case "Head": return "Armour, and how fast you clear";
-                case "Neck": return "Armour, and how fast you clear";
-                case Plate: return "Extra armour";
-                case "Torso": return "The battery, and armour";
-                case "Waist": return "Charge, armour and balance";
-                case "Pelvis": return "Charge, balance and armour";
-                case "Shoulder": return "Power, armour and speed";
+                case "Head": return "Toughness, and recovery";
+                case "Neck": return "Toughness, and recovery";
+                case Plate: return "Extra toughness";
+                case "Torso": return "The battery: stamina. And toughness";
+                case "Waist": return "Stamina, toughness and agility";
+                case "Pelvis": return "Stamina, agility and toughness";
+                case "Shoulder": return "Power, toughness and speed";
                 case "Fist": return "Power, then speed";
                 case "Bicep": return "Power and speed";
                 case "Tricep": return "Speed and power";
                 case "Fore": return "Speed and power";
-                default: return "Balance and footwork";
+                default: return "Agility: balance and footwork";
             }
         }
 

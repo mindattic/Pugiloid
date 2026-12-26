@@ -51,6 +51,8 @@ namespace ScrapJockey
         public int Thrown { get; private set; }
         public int Landed { get; private set; }
         public int Blocks { get; private set; }
+        /// <summary>Blocks caught at the last moment (RSB-T86).</summary>
+        public int Perfects { get; private set; }
         public int Evades { get; private set; }
         public int TakenHits { get; private set; }
         /// <summary>What has got through this bout, for the corner after a loss (RSB-T71).</summary>
@@ -250,7 +252,7 @@ namespace ScrapJockey
             rushLeft = 0;
             rushOn = false;
             stun = 0f;
-            Thrown = Landed = Blocks = Evades = TakenHits = BestCombo = balanceCount = 0;
+            Thrown = Landed = Blocks = Perfects = Evades = TakenHits = BestCombo = balanceCount = 0;
             balanceSum = 0f;
             TakenHigh = TakenLow = 0f;
             NoRush = false;
@@ -378,6 +380,7 @@ namespace ScrapJockey
         {
             Blocks++;
             Perfect = fists[a.Side].GuardFor < Defence.PerfectWindow;
+            if (Perfect) Perfects++;
             if (!Perfect) Hp = Mathf.Max(1f, Hp - a.Damage * Defence.ChipThrough / Stats.Armour);
             AddRush(Perfect ? Defence.RushPerfect : Defence.RushBlock);
             Charge.Gain(Perfect ? Charge.Perfect : Charge.Blocked);
@@ -505,7 +508,7 @@ namespace ScrapJockey
             Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
             if (m.sqrMagnitude < 0.0025f || rushOn) return;
             Vector3 f = Facing(), right = new Vector3(f.z, 0f, -f.x);
-            float speed = Fighter.StepSpeed * Stats.Speed * (OffBalance ? 0.6f : 1f) * (Ducking ? 0.5f : 1f);
+            float speed = Fighter.StepSpeed * Stats.Speed * (1f + Stats.Steps) * (OffBalance ? 0.6f : 1f) * (Ducking ? 0.5f : 1f);
             stance += (right * m.x + f * m.y) * speed * dt;
             stance.x = Mathf.Clamp(stance.x, -2.6f, 2.6f);
             stance.z = Mathf.Clamp(stance.z, -3.3f, 2.4f);

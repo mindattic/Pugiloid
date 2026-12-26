@@ -12,8 +12,8 @@ namespace ScrapJockey
     }
 
     /// <summary>
-    /// What bouts do to a robot and what putting it right costs (RSB-T84). A dent is one scrap to beat out. A bout's fee is always
-    /// more than the most dents it can leave, win or lose, so a jockey can always afford to repair. Wear stays with the slot when
+    /// What bouts do to a robot and what putting it right costs (RSB-T84). A dent is one scrap to beat out. A bout's purse is always
+    /// more than the most dents it can leave, win or lose, so a jockey who lays off the slate can always afford to repair. Wear stays with the slot when
     /// another part goes in. Like the role, it's the jockey's: never in a robot's file or on the wire.
     /// </summary>
     public static class Condition
@@ -23,6 +23,10 @@ namespace ScrapJockey
         const float Worst = 0.12f;
         const int LeastBout = 5, HardBout = 15;     // dents from a clean win, and more for each whole bar of health lost
         const float MostHurt = 1.5f;
+        const int WinRise = 8, LossRise = 2;        // for each place up the docket (RSB-T86)
+
+        /// <summary>What a bout pays: place is how far up the docket or the ladder it is, from 0.</summary>
+        public static int PurseFor(int place, bool won) => won ? WinFee + WinRise * Math.Max(0, place) : LossFee + LossRise * Math.Max(0, place);
 
         /// <summary>The most dents one bout can leave.</summary>
         public static int MostABout => DentsFor(MostHurt);

@@ -27,6 +27,7 @@ namespace ScrapJockey
             public string role = Roles.AllRounder;
             public int scrap;
             public List<WornPart> worn = new List<WornPart>();
+            public int[] tune = new int[Tuning.Count];      // RSB-T85
         }
 
         static Kept kept = Fresh();
@@ -62,11 +63,13 @@ namespace ScrapJockey
         /// Reads what's saved. The first time, every fighter an older save says was beaten (wasBeaten, by its place on the
         /// old ladder) hands over its first-win parts, once. With save off nothing is written this session.
         /// </summary>
-        public static void Open(bool save, bool unlocked, Func<int, bool> wasBeaten)
+        /// <param name="fresh">Starts from nothing whatever is saved, for a campaign played through by itself (RSB-T89).</param>
+        public static void Open(bool save, bool unlocked, Func<int, bool> wasBeaten, bool fresh = false)
         {
             saves = save;
             Unlocked = unlocked;
             news.Clear();
+            if (fresh) { saves = false; kept = Fresh(); return; }
             try
             {
                 string json = PlayerPrefs.GetString(Key, "");
@@ -97,6 +100,7 @@ namespace ScrapJockey
             kept.scrap = Mathf.Max(0, kept.scrap);
             if (kept.worn == null) kept.worn = new List<WornPart>();
             Condition.Tidy(kept.worn);
+            kept.tune = Tuning.Tidy(kept.tune);
             kept.robot.@base = Stock;
             kept.robot.name = CleanName(kept.robot.name);
             if (kept.robot.parts == null) kept.robot.parts = new List<SlotChoice>();
@@ -182,13 +186,36 @@ namespace ScrapJockey
 
         /// <summary>What a plan would come to in a role, in the state the robot is in, or as it would be repaired.</summary>
         public static RobotStats StatsOf(RobotPlan plan, string role, bool repaired = false) =>
-            Condition.On(repaired ? asNew : kept.worn, Roles.On(role, PartStats.Of(plan)));
+            Condition.On(repaired ? asNew : kept.worn, Tuning.On(kept.tune, Roles.On(role, PartStats.Of(plan))));
 
         /// <summary>The same with only one slot put right.</summary>
         public static RobotStats StatsWithout(string slot)
         {
             string stem = PartStats.StemOf(slot);
-            return Condition.On(kept.worn.FindAll(w => w.slot != stem), Roles.On(Role, PartStats.Of(Robot)));
+            return Condition.On(kept.worn.FindAll(w => w.slot != stem), Tuning.On(kept.tune, Roles.On(Role, PartStats.Of(Robot))));
+        }
+
+        // Tuning (RSB-T85).
+        public static int LevelOf(int stat) => kept.tune[stat];
+        /// <summary>The scrap the next level of a stat costs; 0 when it's as good as it gets.</summary>
+        public static int TuneCost(int stat) => Tuning.CostOf(kept.tune[stat]);
+
+        /// <summary>What the robot would come to with one more level.</summary>
+        public static RobotStats StatsTuned(int stat)
+        {
+            var t = (int[])kept.tune.Clone();
+            t[stat] = Math.Min(Tuning.MostLevel, t[stat] + 1);
+            return Condition.On(kept.worn, Tuning.On(t, Roles.On(Role, PartStats.Of(Robot))));
+        }
+
+        public static bool Tune(int stat)
+        {
+            int cost = TuneCost(stat);
+            if (cost == 0 || cost > kept.scrap) return false;
+            kept.scrap -= cost;
+            kept.tune[stat]++;
+            Write();
+            return true;
         }
 
         public static void Assign(string role)
@@ -206,11 +233,10 @@ namespace ScrapJockey
             return cost;
         }
 
-        /// <summary>A bout for a fee: what it paid, and the dents it left.</summary>
-        public static void Settle(bool won, float high, float low, out int fee, out int dents)
+        /// <summary>A bout is paid for: the purse, what the slate came to on top (RSB-T86), and the dents it left.</summary>
+        public static void Settle(int purse, int bets, float high, float low, out int dents)
         {
-            fee = won ? Condition.WinFee : Condition.LossFee;
-            kept.scrap += fee;
+            kept.scrap = Math.Max(0, kept.scrap + purse + bets);
             dents = Condition.Wear(kept.worn, high, low, Slots.On(Robot, Workshop.Plate) != "", n => UnityEngine.Random.Range(0, n));
             Write();
         }
