@@ -1,20 +1,22 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ScrapJockey
 {
     /// <summary>
-    /// The wireframe ring (RSB-T2): a gridded canvas, three ropes on posts, a lighting truss overhead and tiers of
-    /// crowd silhouettes behind. It's all real 3D, so dodging and ducking move the near ropes against the far crowd -
-    /// the parallax does the work a stereo display would. The crowd rows bounce harder as the bout heats up.
+    /// The wireframe ring (RSB-T2): a gridded canvas, three ropes on posts, a lighting truss overhead and, round
+    /// it, the Well: the drained tank every matter is fought in (RSB-T92), as full as the matter is important. It's all real 3D, so dodging and ducking move the near ropes against the far crowd -
+    /// the parallax does the work a stereo display would. The crowd gets to its feet for a knockdown.
     /// </summary>
     public sealed class Arena : MonoBehaviour
     {
         const float HalfW = 3.2f, Near = -3.6f, Far = 2.9f;
-        Transform[] crowdRows;
+        public static Arena I { get; private set; }
         float excitement;
 
         void Awake()
         {
+            I = this;
             var floor = new ShapeBuilder();
             for (float x = -HalfW; x <= HalfW + 0.01f; x += 0.8f) floor.Line(new Vector3(x, 0f, Near), new Vector3(x, 0f, Far), 1);
             for (float z = Near; z <= Far + 0.01f; z += 0.8f) floor.Line(new Vector3(-HalfW, 0f, z), new Vector3(HalfW, 0f, z), 1);
@@ -73,44 +75,174 @@ namespace ScrapJockey
             truss.Line(new Vector3(-2.6f, ty + 0.3f, 2.4f), new Vector3(2.6f, ty + 0.3f, 2.4f), 1);
             truss.Make("Truss", transform);
 
-            // Crowd: tiers of heads and shoulders, further rows higher, wrapping round the sides.
-            crowdRows = new Transform[6];
-            for (int row = 0; row < crowdRows.Length; row++)
+            Tank();
+            Fill(0.4f, 1);
+        }
+
+        // ------------------------------------------------------------------ the Well (RSB-T92)
+
+        const int Sides = 16, Tiers = 7;
+        const float FirstRow = 6.4f, RowDeep = 1.15f, RowHigh = 0.62f, Pit = -0.6f, Wall = FirstRow + Tiers * RowDeep + 0.5f, Rim = 7.6f;
+
+        static float RowRadius(int t) => FirstRow + t * RowDeep;
+        static float RowHeight(int t) => Pit + 0.35f + t * RowHigh;
+        static Vector3 Round(float angle, float radius, float y) => new Vector3(Mathf.Sin(angle) * radius, y, Mathf.Cos(angle) * radius);
+
+        static void Hoop(ShapeBuilder sb, float radius, float y, int shade)
+        {
+            for (int i = 0; i < Sides; i++) sb.Line(Round(i * Mathf.PI * 2f / Sides, radius, y), Round((i + 1) * Mathf.PI * 2f / Sides, radius, y), shade);
+        }
+
+        /// <summary>
+        /// A drained water tank: benches in rings up the inside, the riveted wall with its old water lines, the inlet nobody has shut
+        /// properly, a ladder, the emergency lamps round the rim. It's all in the darkest red, so the ring stands in front of it.
+        /// </summary>
+        void Tank()
+        {
+            var sb = new ShapeBuilder();
+            Hoop(sb, FirstRow - 0.7f, Pit, 1);
+            for (int t = 0; t < Tiers; t++)
             {
-                var sb = new ShapeBuilder();
-                float z = 5f + row * 1.6f, y = -0.2f + row * 0.8f;
-                float half = 5.5f + row * 1.1f;
-                int shade = row < 2 ? 2 : 1;
-                var rng = new System.Random(40 + row);
-                for (float x = -half; x <= half; x += 0.62f + (float)rng.NextDouble() * 0.2f)
+                Hoop(sb, RowRadius(t) - 0.35f, RowHeight(t), 1);
+                if (t % 2 == 0) Hoop(sb, RowRadius(t) + 0.3f, RowHeight(t), 1);
+            }
+            // Gangways up through the benches, and the wall's plates above them.
+            for (int i = 0; i < Sides; i++)
+            {
+                float a = i * Mathf.PI * 2f / Sides;
+                if (i % 4 == 2)
+                    for (int s = -1; s <= 1; s += 2)
+                        sb.Line(Round(a + s * 0.06f, RowRadius(0) - 0.35f, RowHeight(0)), Round(a + s * 0.045f, RowRadius(Tiers - 1) + 0.3f, RowHeight(Tiers - 1)), 1);
+                sb.Line(Round(a, Wall, RowHeight(Tiers - 1)), Round(a, Wall, Rim), 1);
+            }
+            Hoop(sb, Wall, RowHeight(Tiers - 1) + 0.9f, 1);
+            Hoop(sb, Wall, Rim, 1);
+            Hoop(sb, Wall - 0.5f, Rim + 0.7f, 1);
+            // The inlet, straight ahead and high up: a pipe's mouth and its valve wheel.
+            Vector3 mouth = Round(0f, Wall - 0.1f, 5.9f);
+            sb.Circle(mouth, Vector3.right, Vector3.up, 0.95f, 14, 1);
+            sb.Circle(mouth, Vector3.right, Vector3.up, 0.7f, 14, 1);
+            Vector3 valve = Round(0.2f, Wall - 0.1f, 5.9f);
+            sb.Circle(valve, Vector3.right, Vector3.up, 0.45f, 10, 1);
+            for (int k = 0; k < 3; k++)
+            {
+                Vector3 d = new Vector3(Mathf.Cos(k * Mathf.PI / 3f), Mathf.Sin(k * Mathf.PI / 3f), 0f) * 0.45f;
+                sb.Line(valve - d, valve + d, 1);
+            }
+            // The ladder they used to come down to clean it.
+            for (int s = -1; s <= 1; s += 2) sb.Line(Round(-0.45f + s * 0.02f, Wall - 0.15f, RowHeight(Tiers - 1)), Round(-0.45f + s * 0.02f, Wall - 0.15f, Rim), 1);
+            for (float y = RowHeight(Tiers - 1) + 0.2f; y < Rim; y += 0.35f) sb.Line(Round(-0.47f, Wall - 0.15f, y), Round(-0.43f, Wall - 0.15f, y), 1);
+            // The lamps: the only thing up there that's any brighter.
+            for (int i = 0; i < Sides; i++) sb.Prism(Round((i + 0.5f) * Mathf.PI * 2f / Sides, Wall - 0.3f, Rim + 0.2f), 0.13f, 0.24f, 6, 1, 2, 0.7f);
+            sb.Make("Tank", transform);
+        }
+
+        const int Groups = 6;
+        readonly GameObject[] sitting = new GameObject[Groups], cheering = new GameObject[Groups];
+        float house = -1f;
+        int seated;
+
+        /// <summary>
+        /// Lets the house in: how full the benches are, 0 to 1. The front rows go first, and people sit in knots, not evenly.
+        /// They are cut-out stills (tools/portraits/crowd.py), and nobody in the crowd is ever as bright as anything in the ring.
+        /// </summary>
+        public void Fill(float full, int seed)
+        {
+            full = Mathf.Clamp01(full);
+            if (Mathf.Approximately(full, house) && seed == seated) return;
+            house = full;
+            seated = seed;
+            var rng = new System.Random(900 + seed);
+            var sit = new Row[Groups];
+            var up = new Row[Groups];
+            for (int g = 0; g < Groups; g++) { sit[g] = new Row(); up[g] = new Row(); }
+            for (int t = 0; t < Tiers; t++)
+            {
+                float r = RowRadius(t), y = RowHeight(t), odds = Mathf.Clamp01(full * 1.5f - t / (float)Tiers * 0.6f * (1f - full * 0.75f));
+                int seats = Mathf.FloorToInt(Mathf.PI * 2f * r / 0.74f);
+                float knot = (float)rng.NextDouble() * 6f;
+                for (int i = 0; i < seats; i++)
                 {
-                    float jitter = (float)rng.NextDouble() * 0.15f;
-                    Vector3 hp = new Vector3(x, y + 0.55f + jitter, z);
-                    sb.Circle(hp, Vector3.right, Vector3.up, 0.17f, 8, shade);
-                    sb.Line(hp + new Vector3(-0.3f, -0.3f, 0), hp + new Vector3(-0.12f, -0.18f, 0), shade);
-                    sb.Line(hp + new Vector3(0.3f, -0.3f, 0), hp + new Vector3(0.12f, -0.18f, 0), shade);
+                    float a = i * Mathf.PI * 2f / seats;
+                    float near = 0.6f + 0.55f * Mathf.Sin(a * 5f + knot);
+                    double roll = rng.NextDouble(), size = rng.NextDouble();
+                    int g = rng.Next(Groups), who = rng.Next(People), wild = rng.Next(People);
+                    float aisle = Mathf.Abs(Mathf.Repeat(a / (Mathf.PI * 0.5f), 1f) - 0.5f);    // 0 on a gangway
+                    if (aisle < 0.045f || roll > odds * Mathf.Lerp(near, 1f, full)) continue;
+                    // The further up, the further from the lamps over the ring.
+                    float tall = 0.9f + 0.2f * (float)size, light = 1f - t * 0.09f;
+                    sit[g].Add(a, r, y - 0.3f, 1.2f * tall, who, 0, light);
+                    if (roll < odds * 0.6f) up[g].Add(a, r, y - 0.3f, 1.85f * tall, wild, 1, light);
+                    else up[g].Add(a, r, y - 0.3f, 1.2f * tall, who, 0, light);
                 }
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    for (float zz = -2.5f; zz < z - 0.5f; zz += 0.7f + (float)rng.NextDouble() * 0.2f)
-                    {
-                        Vector3 hp = new Vector3(s * (HalfW + 2.2f + row * 1.3f), y + 0.55f, zz);
-                        sb.Circle(hp, Vector3.forward, Vector3.up, 0.17f, 8, 1);
-                    }
-                }
-                crowdRows[row] = sb.Make("Crowd" + row, transform).transform;
+            }
+            for (int g = 0; g < Groups; g++)
+            {
+                Swap(ref sitting[g], sit[g], "Sitting" + g);
+                Swap(ref cheering[g], up[g], "Cheering" + g);
+                cheering[g].SetActive(false);
             }
         }
 
+        void Swap(ref GameObject old, Row row, string called)
+        {
+            if (old != null)
+            {
+                Destroy(old.GetComponent<MeshFilter>().sharedMesh);
+                Destroy(old);
+            }
+            if (people == null)
+                people = new Material(Resources.Load<Shader>("ScrapJockeyCrowd")) { mainTexture = Resources.Load<Texture2D>("People/Crowd") };
+            old = new GameObject(called);
+            old.transform.SetParent(transform, false);
+            old.AddComponent<MeshFilter>().sharedMesh = row.Mesh(called);
+            old.AddComponent<MeshRenderer>().sharedMaterial = people;
+        }
+
+        const int People = 16;      // of each kind on the sheet
+        Material people;
+
+        /// <summary>Some of the crowd as one mesh: an upright card each, turned to the ring.</summary>
+        sealed class Row
+        {
+            readonly List<Vector3> at = new List<Vector3>();
+            readonly List<Vector2> uv = new List<Vector2>();
+            readonly List<Color> shade = new List<Color>();
+            readonly List<int> tris = new List<int>();
+
+            public void Add(float a, float r, float y, float tall, int who, int kind, float light)
+            {
+                Vector3 right = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)) * (tall / 3f), up = Vector3.up * tall, foot = Round(a, r, y);
+                int n = at.Count;
+                at.Add(foot - right); at.Add(foot + right); at.Add(foot + right + up); at.Add(foot - right + up);
+                float u0 = who / (float)People, u1 = (who + 1) / (float)People, v0 = kind == 0 ? 0.5f : 0f;
+                uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u1, v0)); uv.Add(new Vector2(u1, v0 + 0.5f)); uv.Add(new Vector2(u0, v0 + 0.5f));
+                for (int i = 0; i < 4; i++) shade.Add(new Color(light, 0f, 0f));
+                tris.Add(n); tris.Add(n + 2); tris.Add(n + 1); tris.Add(n); tris.Add(n + 3); tris.Add(n + 2);
+            }
+
+            public Mesh Mesh(string called)
+            {
+                var m = new Mesh { name = called, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                m.SetVertices(at);
+                m.SetUVs(0, uv);
+                m.SetColors(shade);
+                m.SetTriangles(tris, 0);
+                return m;
+            }
+        }
         void Update()
         {
             float target = Match.I != null && Match.I.InBout ? (Match.I.Phase == Match.Ph.Fight ? 0.4f : Match.I.Phase == Match.Ph.Result || Match.I.Phase == Match.Ph.OppDown ? 1f : 0.25f) : 0.1f;
             excitement = Mathf.MoveTowards(excitement, target, Time.unscaledDeltaTime * 0.8f);
             float t = Time.unscaledTime;
-            for (int i = 0; i < crowdRows.Length; i++)
+            for (int i = 0; i < Groups; i++)
             {
-                float hop = Mathf.Abs(Mathf.Sin(t * (5f + i * 0.7f) + i * 1.9f)) * 0.12f * excitement;
-                crowdRows[i].localPosition = new Vector3(0f, hop, 0f);
+                float beat = Mathf.Sin(t * (5f + i * 0.7f) + i * 1.9f);
+                // Up on their feet when somebody goes down, not all of them at once.
+                bool feet = excitement > 0.55f + i * 0.06f;
+                if (cheering[i].activeSelf != feet) { cheering[i].SetActive(feet); sitting[i].SetActive(!feet); }
+                (feet ? cheering[i] : sitting[i]).transform.localPosition = new Vector3(0f, Mathf.Abs(beat) * 0.1f * excitement, 0f);
             }
         }
     }
