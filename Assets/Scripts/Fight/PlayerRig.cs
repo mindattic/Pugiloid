@@ -336,6 +336,8 @@ namespace ScrapJockey
                 case DefenseResult.Evaded: return Evade(how);
                 case DefenseResult.Blocked: return Block(a);
             }
+            // A lean that was only mistimed says so (RSB-T121). A hook follows one whenever it's made.
+            if (a.Kind != AttackKind.Hook && sway.Since < 0.8f) Hud.Popup(sway.Since < 0.06f ? "LEANED TOO LATE" : "LEANED TOO EARLY");
             TakeHit(a.Damage * mult, a);
             return DefenseResult.Hit;
         }

@@ -127,6 +127,16 @@ namespace ScrapJockey
     public sealed class Sway
     {
         const float RollTime = 0.3f;
+        /// <summary>
+        /// A lean is a quick slip and comes back by itself, held or not (RSB-T121): the head is off the line for about a quarter of a second,
+        /// so it has to be timed to the punch. The hands stay where they are, and can throw all the way through it.
+        /// </summary>
+        const float SlipTime = 0.26f, SlipOut = 10f, SlipBack = 7f, SlipRest = 0.16f;
+        /// <summary>How long ago the last lean set off, in seconds.</summary>
+        public float Since { get; private set; } = 9f;
+        float rest, lastDir;
+        /// <summary>How long after a lean the other button still goes under from it.</summary>
+        const float UnderWithin = 0.5f;
 
         public float Lean { get; private set; }
         public float Tall { get; private set; }
@@ -139,7 +149,7 @@ namespace ScrapJockey
         float RollDip => rollT > 0f ? Num.Sin((1f - rollT / RollTime) * Num.PI) : 0f;
         float duck, leanDir, leanMin, rollT, rollDir;
 
-        public void Reset() => Lean = leanDir = leanMin = rollT = duck = Tall = 0f;
+        public void Reset() => Lean = leanDir = leanMin = rollT = duck = Tall = rest = 0f;
 
         /// <summary>Knocked down: whatever it was in the middle of is over.</summary>
         public void LetGo() => rollT = leanDir = 0f;
@@ -148,10 +158,14 @@ namespace ScrapJockey
         public Swayed Tick(SwayInput inp, bool rushing, Stance stance, Feet feet, float dt)
         {
             Swayed did = Swayed.No;
-            if (!rushing && (inp.LeanLeft || inp.LeanRight))
+            Since += dt;
+            if (leanDir == 0f && Num.Abs(Lean) < 0.05f) rest = Num.Max(0f, rest - dt);
+            float d = inp.LeanLeft ? -1f : 1f;
+            bool under = Lean * d < -0.4f || lastDir * d < 0f && Since < UnderWithin;
+            // Not again to the same side until it's back up: hammering the button is no way to dodge.
+            if (!rushing && (inp.LeanLeft || inp.LeanRight) && rollT <= 0f && (rest <= 0f || under))
             {
-                float d = inp.LeanLeft ? -1f : 1f;
-                if (Lean * d < -0.4f)
+                if (under)
                 {
                     // Already leaned the other way: swing under to this side.
                     rollT = RollTime;
@@ -159,15 +173,16 @@ namespace ScrapJockey
                     did |= Swayed.Rolled;
                 }
                 else did |= Swayed.Leaned;
-                leanDir = d;
-                leanMin = 0.34f;
+                leanDir = lastDir = d;
+                leanMin = rollT > 0f ? RollTime + 0.1f : SlipTime;
+                rest = SlipRest;
+                Since = 0f;
                 feet.Slip(d, rollT > 0f);
                 if (rollT > 0f) did |= Swayed.WentUnder;
             }
             if (leanMin > 0f) leanMin -= dt;
-            bool held = leanDir < 0f ? inp.LeanLeftHeld : leanDir > 0f && inp.LeanRightHeld;
-            if (leanDir != 0f && leanMin <= 0f && !held) leanDir = 0f;
-            Lean = Num.MoveTowards(Lean, leanDir, dt * (rollT > 0f ? 7.5f : 7f) * (feet.OffBalance ? 0.6f : 1f));
+            if (leanDir != 0f && leanMin <= 0f) leanDir = 0f;
+            Lean = Num.MoveTowards(Lean, leanDir, dt * (rollT > 0f ? 7.5f : leanDir != 0f ? SlipOut : SlipBack) * (feet.OffBalance ? 0.6f : 1f));
             if (rollT > 0f)
             {
                 rollT -= dt;

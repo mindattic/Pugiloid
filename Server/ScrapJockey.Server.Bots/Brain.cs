@@ -80,7 +80,10 @@ public sealed class Brain(Habits habits, int seed)
             h = e.Type == PunchType.Upper ? mine ? Held.Low0 : Held.Low1 : mine ? Held.High0 : Held.High1;
         }
         tried[e.Id] = dodge;
-        plan.Add((seen + Math.Max(9, Bell(habits.Reaction, habits.Spread)), h, lands + 5));
+        double at = seen + Math.Max(9, Bell(habits.Reaction, habits.Spread));
+        // A lean is only off the line for a quarter of a second (RSB-T121), so it waits for the punch.
+        if ((h & (Held.LeanLeft | Held.LeanRight)) != 0) at = Math.Max(at, lands - 12);
+        plan.Add((at, h, lands + 5));
     }
 
     void Mark(BoutEvent e, double now)

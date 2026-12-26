@@ -39,7 +39,7 @@ namespace ScrapJockey
     /// as the two hands of a remote pilot.
     ///   Keyboard  left hand  W jab   R hook   S uppercut   A guard high   D guard low (hold)
     ///             right hand I cross U hook   K uppercut   L guard high   J guard low (hold)
-    ///             Q / E lean (hold; the other way from a lean rolls under), arrows footwork, Space crouch,
+    ///             Q / E lean (a quick slip; the other way from a lean rolls under), arrows footwork, Space crouch,
     ///             Z / X weight onto the lead / rear foot
     ///   Pad, BUTTONS   D-up jab, D-left hook, D-down uppercut; Triangle cross, Circle hook, Cross uppercut;
     ///                  left stick footwork; right stick up/down height, left/right weight; right stick down blocks low

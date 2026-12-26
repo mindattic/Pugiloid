@@ -29,8 +29,8 @@ The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pau
 | Jab / cross | W / I | D-up / Triangle | flick the left / right stick up |
 | Hook | R / U | D-left / Circle | flick it sideways |
 | Uppercut to the body | S / K | D-down / Cross (X) | flick it down |
-| Block (hold) | A / L high, D / J low | L2 / R2 (crouched: low) | L2 / R2 (crouched: low) |
-| Lean (hold); the other way from a lean rolls under | Q / E | L1 / R1 | L1 / R1 |
+| Block (hold) | A / L high, D / J low | L2 / R2, that side's stick for height | L2 / R2, that side's stick for height |
+| Lean (a quick slip); the other way from a lean rolls under | Q / E | L1 / R1 | L1 / R1 |
 | Footwork | arrows | left stick | D-pad |
 | Crouch | Space | right stick down (up stands tall) | Cross (Triangle stands tall) |
 | Weight onto the lead / rear foot | Z / X | right stick left / right | Square / Circle |
