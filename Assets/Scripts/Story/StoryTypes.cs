@@ -68,6 +68,7 @@ namespace ScrapJockey
         public Who Jockey;              // who drives it, alone
         public string JockeyName, For;  // as the docket lists them: the jockey, and whose side that is
         public string Client;           // who has hired Nine
+        public float House = 0.5f;      // how full the Well is for it: a quarrel over soup is a few dozen people, a ship's future is everybody (RSB-T92)
         public string Matter;           // what it's for, as it reads after "fight for:"
         public string Settled;          // what a win settles
         public Scene[] Before, After;

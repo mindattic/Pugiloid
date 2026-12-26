@@ -14,7 +14,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "RIVET", Jockey = Who.Dov, JockeyName = "DOV KESSANY", For = "FOUNDRY APPRENTICES", Client = "THE SALVAGE CREWS",
-                Matter = "The right to eat in Concourse 7B", Settled = "Anybody may eat in Concourse 7B.",
+                House = 0.12f, Matter = "The right to eat in Concourse 7B", Settled = "Anybody may eat in Concourse 7B.",
                 Joins = People(Who.Dov), Role = "brings offcuts, by the side door",
                 Before = new[]
                 {
@@ -71,7 +71,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "AUROCH", Jockey = Who.Thole, JockeyName = "MARGUERITE THOLE", For = "THE FARMS", Client = "THE FOURTH CORRIDOR",
-                Matter = "The right of way of a cow", Settled = "The cow has right of way. The Farms bring a mop.",
+                House = 0.3f, Matter = "The right of way of a cow", Settled = "The cow has right of way. The Farms bring a mop.",
                 Joins = People(Who.Thole), Role = "feeds your corner",
                 Before = new[]
                 {
@@ -136,7 +136,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "FURNACE", Jockey = Who.Dray, JockeyName = "ANSELM DRAY", For = "THE FOUNDRY", Client = "THE DECK 12 NURSERY",
-                Matter = "Two degrees on the Deck 12 thermostat", Settled = "Twenty-one by day. The Foundry gets a door.",
+                House = 0.25f, Matter = "Two degrees on the Deck 12 thermostat", Settled = "Twenty-one by day. The Foundry gets a door.",
                 Joins = People(Who.Dray), Role = "sleeps now, and builds better for it",
                 Before = new[]
                 {
@@ -199,7 +199,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "KESTREL", Jockey = Who.Vantongeren, JockeyName = "PILAR VANTONGEREN", For = "THE PREWITT-SUNG FAMILY", Client = "THE BRIDE",
-                Matter = "Sharie B. Antoine-Desseray's hand in marriage", Settled = "Her hand is her own.",
+                House = 0.9f, Matter = "Sharie B. Antoine-Desseray's hand in marriage", Settled = "Her hand is her own.",
                 Joins = People(Who.Vantongeren, Who.Sharie), Role = "would like it known she fell beautifully",
                 Before = new[]
                 {
@@ -264,7 +264,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "STILETTO", Jockey = Who.Mostyn, JockeyName = "DR. IFAN MOSTYN", For = "THE CLINIC", Client = "THE ARC TWO BRASS BAND",
-                Matter = "A band room next to a hospital ward", Settled = "Thursdays, at four. The ward picks the tunes.",
+                House = 0.4f, Matter = "A band room next to a hospital ward", Settled = "Thursdays, at four. The ward picks the tunes.",
                 Joins = People(Who.Mostyn), Role = "looks in on Bettany",
                 Before = new[]
                 {
@@ -282,7 +282,7 @@ namespace ScrapJockey
                     Ring("5-well", "STILETTO", People(Who.Wren, Who.Bettany, Who.Clerk, Who.Mostyn),
                         Where("FIGHT FOR: THE BAND ROOM NEXT TO WARD TWO"),
                         Nine(Who.Clerk, "The matter is this."),
-                        Say(Who.Clerk, "The Arc Two Brass Band has met in the same room since the fleet left Earth. Its instruments came aboard with the first crew."),
+                        Say(Who.Clerk, "The Arc Two Brass Band has met in the same room since the Flotilla left Earth. Its instruments came aboard with the first crew."),
                         Say(Who.Clerk, "Since the War, the room next door has been Ward Two. The Clinic says the sick are to have quiet."),
                         Nine(Who.Mostyn, "I have thirty-one people in there. Some of them will not leave it. I would like the last thing they hear not to be Gerald."),
                         Say(Who.Wren, "Did you ask them?"),
@@ -327,7 +327,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "CADENCE", Jockey = Who.Lisk, JockeyName = "TEODORA LISK", For = "THE ARCHIVE", Client = "THE ORR FAMILY",
-                Matter = "One letter in a dead man's name", Settled = "Both spellings, on the one card.",
+                House = 0.2f, Matter = "One letter in a dead man's name", Settled = "Both spellings, on the one card.",
                 Joins = People(Who.Lisk), Role = "has all the names, in order",
                 Before = new[]
                 {
@@ -392,7 +392,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "CYCLONE", Jockey = Who.Jory, JockeyName = "JORY ESCOTT", For = "HIMSELF", Client = "BRAM ESCOTT",
-                Matter = "Being four minutes older", Settled = "Bram, by four minutes. He is to stop mentioning it.",
+                House = 0.65f, Matter = "Being four minutes older", Settled = "Bram, by four minutes. He is to stop mentioning it.",
                 Joins = People(Who.Jory, Who.Bram), Role = "is the younger, and knows it",
                 Before = new[]
                 {
@@ -459,7 +459,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "BULWARK", Jockey = Who.Vey, JockeyName = "HALLORAN VEY", For = "STORES", Client = "ARC TWELVE'S SCHOOL",
-                Matter = "The last eleven tins of peaches", Settled = "Opened at Turnover. One slice each, for the children.",
+                House = 0.55f, Matter = "The last eleven tins of peaches", Settled = "Opened at Turnover. One slice each, for the children.",
                 Joins = People(Who.Vey), Role = "counts everything, out loud",
                 Before = new[]
                 {
@@ -528,7 +528,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "VESPER", Jockey = Who.Sunniva, JockeyName = "NAME WITHHELD", For = "THE WATCH", Client = "THE ARCHIVE",
-                Matter = "A sealed file, forty-one years old", Settled = "The file is Nine's, to open or not.",
+                House = 0.8f, Matter = "A sealed file, forty-one years old", Settled = "The file is Nine's, to open or not.",
                 Joins = People(Who.Sunniva), Role = "walks her mother home",
                 Before = new[]
                 {
@@ -551,7 +551,7 @@ namespace ScrapJockey
                         Say(Who.Bettany, "Sunniva."),
                         Say(Who.Sunniva, "After. Read it, please."),
                         Nine(Who.Clerk, "The matter is this."),
-                        Say(Who.Clerk, "The Watch holds a sealed file on the first duel. It says the file should stay sealed, for the peace of the fleet."),
+                        Say(Who.Clerk, "The Watch holds a sealed file on the first duel. It says the file should stay sealed, for the peace of the Flotilla."),
                         Say(Who.Clerk, "The Archive says people should be allowed to know what their peace is made of. If its jockey wins, its jockey will have the file."),
                         Nine(Who.Sunniva, "I joined the Watch to find out why my mother stopped coming home. It took me nineteen years. It's eleven pages."),
                         Nine(Who.Sunniva, "I could lose this and you'd never be sure. I won't. There's been enough of that."),
@@ -593,7 +593,7 @@ namespace ScrapJockey
             new Settlement
             {
                 Fighter = "SOVEREIGN", Jockey = Who.Abara, JockeyName = "CORIN ABARA", For = "THE COUNCIL", Client = "ARC NINE",
-                Matter = "Arc Nine, which the Council would leave behind", Settled = "No ship is left behind. The war doors are.",
+                House = 1f, Matter = "Arc Nine, which the Council would leave behind", Settled = "No ship is left behind. The war doors are.",
                 Joins = People(Who.Abara), Role = "turned all twelve of them",
                 Before = new[]
                 {

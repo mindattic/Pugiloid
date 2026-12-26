@@ -4,235 +4,181 @@ using UnityEngine;
 namespace ScrapJockey
 {
     /// <summary>
-    /// Puts a Tableau in front of a camera (RSB-T49): the set, the robots and the people as meshes in the game's own armour
-    /// shading, drawn to a wide picture at the same chunky pixel as the ring. It stands well away from the ring, and the
-    /// pilot's camera rests while it's open.
+    /// The picture in a story scene (RSB-T94): a still of the place, and of whoever is speaking, drifting slowly and fading one into
+    /// the next, at the same chunky pixel and in the same reds as the ring. The stills are in Resources/People, made by
+    /// tools/portraits. The pilot's camera rests while it's open. Everything eases; nothing here can flash.
     /// </summary>
-    [DefaultExecutionOrder(50)]     // after PixelView, which blurs the pilot's eye but not these
+    [DefaultExecutionOrder(50)]
     public sealed class StoryStage : MonoBehaviour
     {
         public static StoryStage I { get; private set; }
         public const float Top = 40f, Tall = 512f;     // on the 720-high canvas
+        const float Fade = 0.45f;
+        const float Look = 2.2f;
+        const Who Elsewhere = (Who)(-1);       // showing neither the place nor anyone in it
 
-        static readonly Vector3 Site = new Vector3(0f, 0f, -400f);
-        static readonly int DrunkId = Shader.PropertyToID("_Drunk");
-
-        sealed class Body
+        /// <summary>One still, and how it's framed: a middle, a closeness, and which way it drifts.</summary>
+        struct Shot
         {
-            public Actor Actor;
-            public Transform Root, Head, Jaw, Eyes;
-            public readonly Transform[] Arm = new Transform[2];
-            public readonly List<MetalPart> Parts = new List<MetalPart>();
+            public Texture2D Still;
+            public Vector2 At, Drift;
+            public float Close, Time;
+            public bool Place;
         }
 
-        public readonly Tableau Tableau = new Tableau();
         public bool Open { get; private set; }
 
-        readonly Dictionary<Place, (GameObject go, List<(SetPiece piece, Transform at, MetalPart part)> pieces)> sets =
-            new Dictionary<Place, (GameObject, List<(SetPiece, Transform, MetalPart)>)>();
-        readonly List<Body> bodies = new List<Body>();
-        readonly List<MetalPart> robots = new List<MetalPart>();
-        GameObject root, people;
-        Camera cam;
+        readonly Dictionary<string, Texture2D> stills = new Dictionary<string, Texture2D>();
+        Scene scene;
+        Shot from, to;
+        Who shown, waiting;
+        float since;
+        float mix = 1f, light, wantLight = 1f, door;
+        bool opening;
+        int cuts;
+        Material mat;
         RenderTexture rt;
 
         void Awake() => I = this;
         void OnDestroy() => Close();
 
-        public void Show(Scene scene, IList<Who> friends, float star)
+        public void Show(Scene s)
         {
-            if (root == null) Build();
-            root.SetActive(true);
+            if (mat == null) mat = new Material(Resources.Load<Shader>("ScrapJockeyStill"));
             Open = true;
             if (PlayerRig.I != null) PlayerRig.I.Cam.enabled = false;
-            Tableau.Star = star;
-            Tableau.Begin(scene, friends);
-            foreach (var s in sets.Values) s.go.SetActive(false);
-            SetOf(scene.Place).go.SetActive(true);
-            Fill(scene);
-            Follow();
+            scene = s;
+            light = door = 0f;
+            wantLight = 1f;
+            opening = false;
+            cuts = 0;
+            shown = waiting = Who.None;
+            since = 0f;
+            to = Of(PlaceName, true);
+            from = to;
+            mix = 1f;
         }
 
         public void Close()
         {
             if (!Open) return;
             Open = false;
-            if (root != null) root.SetActive(false);
             if (PlayerRig.I != null && PlayerRig.I.Cam != null) PlayerRig.I.Cam.enabled = true;
-            Release();
+            if (rt == null) return;
+            rt.Release();
+            Destroy(rt);
+            rt = null;
         }
 
-        void Build()
+        string PlaceName => "Place" + (scene.Place == Place.Well && scene.Empty ? "WellEmpty" : scene.Place.ToString());
+
+        Texture2D Still(string name)
         {
-            root = new GameObject("Story");
-            root.transform.SetParent(transform, false);
-            root.transform.position = Site;
-            var go = new GameObject("StoryCamera");
-            go.transform.SetParent(root.transform, false);
-            cam = go.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Color.black;
-            cam.nearClipPlane = 0.1f;
-            cam.farClipPlane = 80f;
-            cam.allowHDR = false;
-            cam.allowMSAA = false;
-            cam.depth = -20;
-            cam.enabled = false;      // until it has somewhere to draw
+            if (stills.TryGetValue(name, out Texture2D t)) return t;
+            t = Resources.Load<Texture2D>("People/" + name);
+            if (t == null) Debug.LogError("[ScrapJockey] no still of " + name);
+            else t.wrapMode = TextureWrapMode.Clamp;
+            return stills[name] = t;
         }
 
-        static Transform Piece(Transform under, MetalBuilder shape, out MetalPart part, string name)
+        Shot Of(string name, bool place)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(under, false);
-            part = MetalPart.Add(go, shape);
-            return go.transform;
+            cuts++;
+            float way = cuts % 2 == 0 ? 1f : -1f;
+            if (place) return new Shot { Place = true, Still = Still(name), At = new Vector2(0.5f - way * 0.02f, 0.5f), Drift = new Vector2(way * 0.02f, 0f), Close = 1.08f };
+            // A face, nearer on every third cut to it.
+            bool near = cuts % 3 == 0;
+            return new Shot { Still = Still(name), At = new Vector2(0.5f, near ? 0.56f : 0.52f), Drift = new Vector2(way * 0.008f, 0f), Close = near ? 1.28f : 1.05f };
         }
 
-        (GameObject go, List<(SetPiece piece, Transform at, MetalPart part)> pieces) SetOf(Place p)
+        void Cut(string name, bool place)
         {
-            if (sets.TryGetValue(p, out var s)) return s;
-            s = (new GameObject(p.ToString()), new List<(SetPiece, Transform, MetalPart)>());
-            s.go.transform.SetParent(root.transform, false);
-            foreach (SetPiece piece in Sets.Of(p))
+            from = to;
+            to = Of(name, place);
+            mix = 0f;
+        }
+
+        void Person(Who w)
+        {
+            if (w == Who.None) { Wide(); return; }
+            // The place comes first, long enough to see where this is.
+            if (since < Look && cuts == 1) { waiting = w; return; }
+            if (shown == w) return;
+            shown = w;
+            Cut(w.ToString(), false);
+        }
+
+        void Wide()
+        {
+            waiting = Who.None;
+            if (shown == Who.None) return;
+            shown = Who.None;
+            Cut(PlaceName, true);
+        }
+
+        /// <summary>What a beat does to the picture.</summary>
+        public void Apply(Beat b)
+        {
+            switch (b.Kind)
             {
-                Transform t = Piece(s.go.transform, piece.Shape, out MetalPart part, piece.Kind.ToString());
-                t.localPosition = piece.At;
-                s.pieces.Add((piece, t, part));
-            }
-            sets[p] = s;
-            return s;
-        }
-
-        void Fill(Scene scene)
-        {
-            if (people != null) Destroy(people);
-            people = new GameObject("People");
-            people.transform.SetParent(root.transform, false);
-            bodies.Clear();
-            robots.Clear();
-            if (Sets.Robot(scene.Place, true, out Vector3 at, out float yaw)) Robot(Workshop.Make(Garage.Robot), at, yaw);
-            if (scene.Fighter != null && Sets.Robot(scene.Place, false, out at, out yaw)) Robot(Workshop.Fighter(scene.Fighter), at, yaw);
-            foreach (Actor a in Tableau.Actors)
-            {
-                var b = new Body { Actor = a, Root = new GameObject(a.Who.ToString()).transform };
-                b.Root.SetParent(people.transform, false);
-                Figure f = a.Figure;
-                MetalPart part;
-                Vector3 s = Vector3.one * f.Scale;
-                Piece(b.Root, f.Body, out part, "Body").localScale = s;
-                b.Parts.Add(part);
-                for (int i = 0; i < 2; i++)
-                {
-                    b.Arm[i] = Piece(b.Root, f.Arm[i], out part, "Arm");
-                    b.Arm[i].localPosition = f.Shoulder[i] * f.Scale;
-                    b.Arm[i].localScale = s;
-                    b.Parts.Add(part);
-                }
-                b.Head = Piece(b.Root, f.Head, out part, "Head");
-                b.Head.localScale = s * f.HeadScale;
-                b.Parts.Add(part);
-                b.Jaw = Piece(b.Head, f.Jaw, out part, "Jaw");
-                b.Jaw.localPosition = Figure.JawPivot;
-                b.Parts.Add(part);
-                b.Eyes = Piece(b.Head, f.Eyes, out part, "Eyes");
-                b.Eyes.localPosition = Figure.EyePivot;
-                b.Parts.Add(part);
-                bodies.Add(b);
+                case BeatKind.Say:
+                case BeatKind.Do:
+                case BeatKind.Choose:
+                    if (b.Who != Who.None || b.Kind == BeatKind.Say) Person(b.Who);
+                    break;
+                case BeatKind.Enter: Person(b.Who); break;
+                case BeatKind.Leave:
+                case BeatKind.Wide:
+                case BeatKind.Caption: Wide(); break;
+                case BeatKind.Light: wantLight = b.Level; break;
+                case BeatKind.Open: opening = true; Wide(); break;
+                case BeatKind.Burn: waiting = Who.None; shown = Elsewhere; Cut("PlaceBurn", true); break;
             }
         }
 
-        void Robot(RobotDef d, Vector3 at, float yaw)
-        {
-            if (d == null) return;
-            var turn = new GameObject(d.Name).transform;
-            turn.SetParent(people.transform, false);
-            turn.localPosition = at;
-            turn.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            Pose q = Rigging.Stand(d, false);
-            foreach (PartSpec p in d.Parts)
-            {
-                int a = (int)p.Anchor;
-                Transform t = Piece(turn, p.Shape, out MetalPart part, p.Anchor.ToString());
-                t.localPosition = q.Pos[a];
-                t.localRotation = q.Rot[a];
-                t.localScale = q.ScaleOf(p);
-                robots.Add(part);
-            }
-        }
-
-        public void Step(float dt, float mouth)
+        public void Step(float dt)
         {
             if (!Open) return;
-            Tableau.Step(dt, mouth);
-            Follow();
+            since += dt;
+            if (waiting != Who.None && since >= Look) { Who w = waiting; waiting = Who.None; Person(w); }
+            from.Time += dt;
+            to.Time += dt;
+            mix = Mathf.MoveTowards(mix, 1f, dt / Fade);
+            light = Mathf.MoveTowards(light, wantLight, dt * 0.8f);
+            if (opening) door = Mathf.MoveTowards(door, 1f, dt / 4.5f);
         }
 
-        void Follow()
+        static Vector4 Frame(Shot s, float aspect)
         {
-            Tableau t = Tableau;
-            foreach (var (piece, at, part) in SetOf(t.Scene.Place).pieces)
-            {
-                part.Tint = t.TintOf(piece);
-                if (piece.Kind == PieceKind.Still || piece.Kind == PieceKind.Lamp) continue;
-                at.localPosition = t.MoveOf(piece);
-                Vector3 size = t.SizeOf(piece);
-                bool there = size.x > 0.01f;
-                if (at.gameObject.activeSelf != there) at.gameObject.SetActive(there);
-                if (there) at.localScale = size;
-            }
-            foreach (MetalPart r in robots) r.Tint = t.Light * t.Back;
-            foreach (Body b in bodies)
-            {
-                Actor a = b.Actor;
-                if (b.Root.gameObject.activeSelf != a.Visible) b.Root.gameObject.SetActive(a.Visible);
-                if (!a.Visible) continue;
-                Figure f = a.Figure;
-                b.Root.localPosition = a.Pos;
-                b.Root.localRotation = Quaternion.Euler(0f, a.Yaw, a.Sway);
-                for (int i = 0; i < 2; i++)
-                {
-                    b.Arm[i].localPosition = f.Shoulder[i] * f.Scale + Vector3.up * a.Breath;
-                    b.Arm[i].localRotation = Quaternion.Euler((i == 1 ? a.Reach * 34f : 0f) + a.Gesture * (i == 1 ? 1f : 0.4f), 0f, 0f);
-                }
-                Quaternion hq = Quaternion.Euler(a.HeadPitch, a.HeadYaw, 0f);
-                b.Head.localRotation = hq;
-                b.Head.localPosition = f.Neck * f.Scale + hq * new Vector3(0f, f.EyeLift * f.Scale * f.HeadScale, 0f) + Vector3.up * a.Breath;
-                b.Jaw.localRotation = Quaternion.Euler(-a.Jaw, 0f, 0f);
-                b.Eyes.localScale = new Vector3(1f, 1f - a.Blink * 0.9f, 1f);
-                foreach (MetalPart p in b.Parts) p.Tint = a.Tint * t.Light;
-            }
-            cam.transform.localPosition = t.CamPos;
-            cam.transform.localRotation = Quaternion.LookRotation(t.CamLook - t.CamPos, Vector3.up);
+            float run = 12f * (1f - Mathf.Exp(-s.Time / 12f)) / 12f;       // slows as it goes, and never quite stops
+            float close = s.Close * (1f + 0.05f * run), h = 1f / close, w = h;
+            float own = s.Still != null ? (float)s.Still.width / s.Still.height : 2.5f;
+            if (aspect < own) w *= aspect / own; else h *= own / aspect;
+            Vector2 c = s.At + s.Drift * run;
+            return new Vector4(Mathf.Clamp(c.x - w * 0.5f, 0f, 1f - w), Mathf.Clamp(c.y - h * 0.5f, 0f, 1f - h), w, h);
         }
 
         void LateUpdate()
         {
             if (!Open) return;
-            Shader.SetGlobalFloat(DrunkId, 0f);     // the pilot's eye may be failing; these are people's
             float line = Screen.height / Ui.RefHeight;
             bool chunky = PixelView.I == null || PixelView.I.On;
             int k = chunky ? Mathf.Max(1, Mathf.RoundToInt(Screen.height / PixelView.Lines)) : 1;
             int w = Mathf.Max(64, Screen.width / k), h = Mathf.Max(32, Mathf.RoundToInt(Tall * line / k));
             if (rt == null || rt.width != w || rt.height != h)
             {
-                Release();
-                rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point, antiAliasing = 1, name = "Story" };
-                rt.Create();
-                cam.targetTexture = rt;
-                cam.enabled = true;
+                if (rt != null) { rt.Release(); Destroy(rt); }
+                rt = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point, name = "Story" };
             }
-            // The shots are laid out for a picture two and a half times as wide as tall; a squarer window sees more height.
-            float half = Mathf.Tan(Tableau.Fov * 0.5f * Mathf.Deg2Rad) * Mathf.Clamp(2.5f * h / w, 1f, 1.4f);
-            cam.fieldOfView = 2f * Mathf.Atan(half) * Mathf.Rad2Deg;
-        }
-
-        void Release()
-        {
-            if (cam != null) { cam.targetTexture = null; cam.enabled = false; }
-            if (rt == null) return;
-            rt.Release();
-            Destroy(rt);
-            rt = null;
+            // The hatch is a crack of light until it opens.
+            float lit = light * (0.96f + 0.04f * Mathf.Sin(Time.time * 0.9f)) * (scene.Place == Place.Hatch ? 0.3f + 0.7f * Mathf.SmoothStep(0f, 1f, door) : 1f);
+            mat.SetTexture("_To", to.Still);
+            mat.SetVector("_FromAt", Frame(from, (float)w / h));
+            mat.SetVector("_ToAt", Frame(to, (float)w / h));
+            mat.SetFloat("_Mix", Mathf.SmoothStep(0f, 1f, mix));
+            mat.SetFloat("_FromLight", from.Place ? lit : light);
+            mat.SetFloat("_ToLight", to.Place ? lit : light);
+            Graphics.Blit(from.Still, rt, mat);
         }
 
         /// <summary>The picture between its two black bars, over whatever was on the screen.</summary>

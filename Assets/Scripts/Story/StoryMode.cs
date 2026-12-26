@@ -22,7 +22,7 @@ namespace ScrapJockey
         public static bool Pictures { get; private set; }
         public static bool Auto { get; private set; }
 
-        enum Page { Front, Scene, Season, Credits }
+        enum Page { Front, Scene, Season, Credits, Board }
 
         struct Said { public string Who, Text; }
 
@@ -35,7 +35,7 @@ namespace ScrapJockey
         int beat;
         Beat now;
         string[] lines = new string[0];     // now's words, broken to fit
-        float letters, waited, fade, mouth, still, caption;
+        float letters, waited, fade, still, caption;
         int length, ticked;
         string captionText = "";
         bool fading, menuOpen, logOpen, sure;
@@ -53,6 +53,8 @@ namespace ScrapJockey
         {
             I = this;
             Pictures = Auto = false;
+            Campaign.Read();
+            if (Campaign.On) { Auto = true; startAt = 0; }
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++)
             {
@@ -75,19 +77,14 @@ namespace ScrapJockey
         /// <summary>The settlement being fought or coming next.</summary>
         Settlement Matter => StoryScript.Season[Mathf.Clamp(state.at, 0, StoryScript.Season.Length - 1)];
 
+        /// <summary>How full the Well is for it (RSB-T92).</summary>
+        public float House => Matter.House;
+
+        /// <summary>How many matters are settled.</summary>
+        public int Settled => state == null ? 0 : state.at;
+
         /// <summary>Whose robot is in the other corner, by its place on the roster.</summary>
         public int Fighter => Mathf.Max(0, Roster.IndexOf(Matter.Fighter));
-
-        /// <summary>Everyone who stands with Nine once so many matters are settled.</summary>
-        static List<Who> Friends(int settled)
-        {
-            var list = new List<Who> { Who.Ossian };
-            for (int i = 0; i < settled && i < StoryScript.Season.Length; i++) list.AddRange(StoryScript.Season[i].Joins);
-            return list;
-        }
-
-        /// <summary>Tau Ceti. Seventy days are nothing to a crossing of 240 years, so it stays the size it is.</summary>
-        const float Star = 0.62f;
 
         /// <summary>From the title: carries straight on into the opening if there's no story yet.</summary>
         public void Open()
@@ -202,7 +199,7 @@ namespace ScrapJockey
                 case Step.Reading: Play(Bout, state.losses > 0 ? Matter.Appeal : Matter.Before[Matter.Before.Length - 1]); break;
                 case Step.Appeal: Season(); break;
                 case Step.Lost: Play(() => { At(Step.Appeal); Season(); }, Matter.Lost); break;
-                case Step.After: Play(Settled, Matter.After); break;
+                case Step.After: Play(Settle, Matter.After); break;
                 case Step.Season: Season(); break;
                 case Step.Ending:
                     Play(() => { At(Step.Done); Credits(); }, state.file == StoryScript.Opened ? StoryScript.EndOpened : StoryScript.EndKept, StoryScript.Last);
@@ -246,7 +243,7 @@ namespace ScrapJockey
             else Resume();
         }
 
-        void Settled()
+        void Settle()
         {
             state.at++;
             state.losses = 0;
@@ -270,7 +267,7 @@ namespace ScrapJockey
             still = 0f;
             fading = false;
             fade = 1f;
-            StoryStage.I.Show(Backdrop, null, Star);
+            StoryStage.I.Show(Backdrop);
             StoryAudio.I.Room(Place.Window);
             StoryAudio.I.Tune(true);
         }
@@ -286,8 +283,8 @@ namespace ScrapJockey
                 if (menuOpen) return new[] { "RESUME", "WHAT WAS SAID", "SKIP THIS SCENE", "LEAVE TO TITLE" };
                 if (page == Page.Front) return sure ? new[] { "KEEP MY STORY", "START AGAIN" } : new[] { "CONTINUE", "NEW STORY", "BACK" };
                 if (page != Page.Season) return new string[0];
-                if (state.Step == Step.Done) return new[] { "WORKSHOP", "TITLE" };
-                return new[] { state.Step == Step.Appeal ? "APPEAL" : "NEXT FIGHT", Garage.HasNews ? "WORKSHOP (NEW PARTS)" : "WORKSHOP", "TITLE" };
+                if (state.Step == Step.Done) return new[] { "WORKSHOP", "THE FLOTILLA", "TITLE" };
+                return new[] { state.Step == Step.Appeal ? "APPEAL" : "NEXT FIGHT", Garage.HasNews ? "WORKSHOP (NEW PARTS)" : "WORKSHOP", "THE FLOTILLA", "TITLE" };
             }
         }
 
@@ -307,6 +304,7 @@ namespace ScrapJockey
             else if (item == "START AGAIN") Begin(New());
             else if (item == "APPEAL") { At(Step.Reading); Resume(); }
             else if (item == "NEXT FIGHT") { At(Step.Before); Resume(); }
+            else if (item == "THE FLOTILLA") OpenBoard();
             else if (item.StartsWith("WORKSHOP")) ask = Ask.Workshop;
             else ask = Ask.Title;
         }
@@ -344,7 +342,7 @@ namespace ScrapJockey
             fade = 1f;
             caption = 0f;
             captionText = "";
-            StoryStage.I.Show(s, Friends(state.at), s.Id == "last" ? 1.6f : Star);
+            StoryStage.I.Show(s);
             StoryAudio.I.Room(s.Place);
             StoryAudio.I.Tune(s.Id == "opening" || s.Id == "6-names" || s.Id == "9-truth" || s.Id == "10-shop" || s.Id.StartsWith("end-") || s.Id == "last");
             NextBeat();
@@ -364,7 +362,7 @@ namespace ScrapJockey
                 now = b;
                 waited = letters = 0f;
                 ticked = 0;
-                StoryStage.I.Tableau.Apply(b);
+                StoryStage.I.Apply(b);
                 switch (b.Kind)
                 {
                     case BeatKind.Say:
@@ -475,7 +473,7 @@ namespace ScrapJockey
             if (!menuOpen && !logOpen)
             {
                 Speak(dt);
-                StoryStage.I.Step(dt, mouth);
+                StoryStage.I.Step(dt);
                 caption += dt;
                 fade = Mathf.MoveTowards(fade, fading ? 1f : 0f, dt / FadeTime);
                 if (fading && fade >= 1f && page == Page.Scene) NextScene();
@@ -489,7 +487,7 @@ namespace ScrapJockey
         {
             waited += dt;
             if (gi.Pause || gi.Back) { menuOpen = true; menu = 0; AudioHub.I.Play(Sfx.Select, 0.6f); return; }
-            if (gi.Skip) { SkipScene(); return; }
+            if (gi.Skip || Campaign.Quick && !(now != null && now.Kind == BeatKind.Choose)) { SkipScene(); return; }
             if (now != null && now.Kind == BeatKind.Choose)
             {
                 if (gi.Left || gi.Up) Turn(0);
@@ -517,9 +515,11 @@ namespace ScrapJockey
         {
             if (page == Page.Credits)
             {
+                if (Campaign.On && still > 5f) { Campaign.Done(); still = 0f; }
                 if (still > 2.5f && (gi.Confirm || gi.Back)) ask = Ask.Title;
                 return;
             }
+            if (page == Page.Board) { TickBoard(gi); return; }
             Navigate(gi, page == Page.Season);
             if (gi.Back)
             {
@@ -528,7 +528,7 @@ namespace ScrapJockey
                 else ask = Ask.Title;
             }
             else if (gi.Confirm && still > 0.35f) Pick(menu);
-            else if (Auto && page == Page.Season && state.Step != Step.Done && still > 6f) Pick(0);
+            else if (Auto && page == Page.Season && state.Step != Step.Done && still > (Campaign.Quick ? 0.2f : 6f)) Pick(0);
         }
 
         void TickMenu(GameInput gi)
@@ -557,10 +557,9 @@ namespace ScrapJockey
             if (!logOpen) { logUp = 0; AudioHub.I.Play(Sfx.Back, 0.6f); }
         }
 
-        /// <summary>Lets the words out, with a breath at each stop, and moves the speaker's mouth to them.</summary>
+        /// <summary>Lets the words out, with a breath at each stop.</summary>
         void Speak(float dt)
         {
-            float want = 0f;
             if (Typing)
             {
                 int at = Mathf.Clamp((int)letters, 0, length - 1);
@@ -568,17 +567,12 @@ namespace ScrapJockey
                 bool stop = c == '.' || c == '?' || c == '!' || c == ':';
                 float rate = stop && at < length - 1 ? LettersPerSecond * 0.12f : c == ',' ? LettersPerSecond * 0.25f : LettersPerSecond;
                 letters = Mathf.Min(length, letters + dt * rate);
-                if (char.IsLetterOrDigit(c))
+                if (char.IsLetterOrDigit(c) && at >= ticked)
                 {
-                    want = "aeiouAEIOU".IndexOf(c) >= 0 ? 1f : 0.35f;
-                    if (at >= ticked)
-                    {
-                        StoryAudio.I.Tick(now.Who, c);
-                        ticked = at + 3;
-                    }
+                    StoryAudio.I.Tick(now.Who, c);
+                    ticked = at + 3;
                 }
             }
-            mouth = Mathf.MoveTowards(mouth, want, dt * 14f);
         }
 
         // ---------------------------------------------------------------- your corner, between rounds
@@ -622,7 +616,7 @@ namespace ScrapJockey
                 beat = -1;
                 fade = 1f;
                 fading = false;
-                StoryStage.I.Show(scene, Friends(state.at), Star);
+                StoryStage.I.Show(scene);
                 NextBeat();
             }
             if (g.Paused) return;
@@ -630,7 +624,7 @@ namespace ScrapJockey
             waited += dt;
             fade = Mathf.MoveTowards(fade, 0f, dt / 0.3f);
             Speak(dt);
-            StoryStage.I.Step(dt, mouth);
+            StoryStage.I.Step(dt);
             if (GameInput.I == null || !GameInput.I.Confirm || waited < 0.4f) return;
             if (Typing) letters = length;
             else restOver = true;

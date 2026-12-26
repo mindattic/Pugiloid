@@ -22,6 +22,7 @@ namespace ScrapJockey
                 case Page.Front: DrawFront(); break;
                 case Page.Season: DrawSeason(); break;
                 case Page.Credits: DrawCredits(); break;
+                case Page.Board: DrawBoard(); break;
             }
             if (page == Page.Scene && !menuOpen && !logOpen && Clicked(new Rect(0f, 0f, Ui.Width, Ui.Height)))
             {
@@ -117,7 +118,7 @@ namespace ScrapJockey
         void DrawItems(float top, int size, bool across)
         {
             string[] items = Items;
-            float W = Ui.Width, w = across ? 320f : 420f, h = size + 20f;
+            float W = Ui.Width, w = across ? (items.Length > 3 ? Mathf.Min(320f, (W - 60f) / items.Length - 12f) : 320f) : 420f, h = size + 20f;
             for (int i = 0; i < items.Length; i++)
             {
                 int which = i;
@@ -177,7 +178,7 @@ namespace ScrapJockey
 
         /// <summary>
         /// Tau Ceti is 11.9 light years off, and the engines never make light speed. They burn all the way: 120 years speeding up, then
-        /// the fleet turns round and spends 120 slowing down. A steady push covers half the road by half time, so the average is 11.9 / 240
+        /// the Flotilla turns round and spends 120 slowing down. A steady push covers half the road by half time, so the average is 11.9 / 240
         /// and the most, at Turnover, is twice that: 9.9% of the speed of light. The docket is fought in the last seventy days before it.
         /// </summary>
         const float Crossing = 240f, LightYears = 11.9f, TopSpeed = 2f * LightYears / Crossing;
@@ -230,7 +231,7 @@ namespace ScrapJockey
             y += 33f;
         }
 
-        /// <summary>The whole crossing, as a line from the Sun to Tau Ceti: half of it done, and where the fleet turns round.</summary>
+        /// <summary>The whole crossing, as a line from the Sun to Tau Ceti: half of it done, and where the Flotilla turns round.</summary>
         void DrawVoyage(float x, float wide)
         {
             bool turned = state.Step == Step.Done;
@@ -248,7 +249,7 @@ namespace ScrapJockey
             Ui.Text(new Rect(to + 24f, Y - 12f, 110f, 24f), "TAU CETI", 14, Pal.Bright, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(ship - 90f, Y - 32f, 180f, 20f), turned ? "TURNED ROUND" : "TURNOVER", 13, Pal.Mid);
             var plain = System.Globalization.CultureInfo.InvariantCulture;
-            string say = "THE LONG PATIENCE          YEAR " + Mathf.RoundToInt(Crossing * 0.5f) + " OF " + Mathf.RoundToInt(Crossing) + "          " +
+            string say = "THE TAU CETI EXPEDITION          YEAR " + Mathf.RoundToInt(Crossing * 0.5f) + " OF " + Mathf.RoundToInt(Crossing) + "          " +
                 (TopSpeed * 100f).ToString("0.0", plain) + "% OF THE SPEED OF LIGHT          " +
                 (turned ? "SLOWING DOWN, ALL TWELVE SHIPS" : DaysToTurnover + " DAYS TO TURNOVER");
             Ui.Text(new Rect(x, 584f, wide, 24f), say, 16, Pal.Mid);
