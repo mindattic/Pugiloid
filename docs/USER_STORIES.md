@@ -135,3 +135,8 @@ _Nothing recorded yet._
 | RSB-T112 | 2026-12-26 | feature | open | Four sound sliders, all full to begin with, and ANNOUNCERS on the pause menu no longer ends the bout | — |
 | RSB-T113 | 2026-12-26 | feature | open | The punch-drunk pixels only start below half health | — |
 | RSB-T114 | 2026-12-26 | feature | open | A blocked arm stays out: over it or under it, but a hook on that side hits it | — |
+| RSB-T115 | 2026-12-26 | feature | open | Owner 2026-12-26: more screen static the lower your health gets, to show that disconnection is imminent, and video artifacts when critically low, under 15% | — |
+| RSB-T116 | 2026-12-26 | feature | open | The pilot guards like a boxer: forearms out from the ribs, knuckles at the other one, thumbs in | — |
+| RSB-T117 | 2026-12-26 | feature | open | A fist that is coming is light blue; red flashes are only damage | — |
+| RSB-T118 | 2026-12-26 | feature | open | Static thickens as health falls, and under 15% the picture breaks up | — |
+| RSB-T119 | 2026-12-26 | feature | open | A block is as strong as it is deep, and a deep one is slow to punch out of | — |

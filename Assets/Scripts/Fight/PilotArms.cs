@@ -88,24 +88,26 @@ namespace ScrapJockey
         // ---------------------------------------------------------------- the hands
 
         /// <summary>
-        /// Where a glove waits and how it's held. On guard the forearms stand up in front of the chin with the knuckles to the sky, the
-        /// backs of the fists to the pilot's own face (RSB-T102) and the elbows down over the ribs. The lead is a little ahead; a loaded hand is drawn back.
+        /// Where a glove waits and how it's held, as a boxer stands (RSB-T102). The elbows are in over the ribs and the forearms slope up and
+        /// out from them, so the knuckles point up at the other one's chin. The fists are half turned: the back of each is up, outward and to
+        /// the pilot's own face, thumb side in, and a straight only has to roll it the rest of the way over. The lead hand is held well out,
+        /// the rear one by the chin; a loaded hand is drawn back.
         /// </summary>
         public static Vector3 Guard(int s, bool high, bool low, float cock, out Quaternion rot)
         {
             float sx = Sx(s);
             if (high)
             {
-                rot = Held(new Vector3(-sx * 0.2f, 1f, 0.12f), new Vector3(sx * 0.3f, 0.1f, -1f));
+                rot = Held(new Vector3(-sx * 0.2f, 0.95f, 0.3f), new Vector3(sx * 0.8f, 0.3f, -0.55f));
                 return new Vector3(sx * 0.125f, -0.075f, 0.44f);
             }
             if (low)
             {
-                rot = Held(new Vector3(-sx * 0.45f, 0.75f, 0.45f), new Vector3(sx * 0.3f, 0.5f, -1f));
+                rot = Held(new Vector3(-sx * 0.5f, 0.35f, 0.8f), new Vector3(sx * 0.6f, 0.75f, -0.1f));
                 return new Vector3(sx * 0.15f, -0.27f, 0.46f);
             }
-            rot = Held(new Vector3(-sx * 0.28f, 0.95f, 0.42f - cock * 0.15f), new Vector3(sx * 0.35f, 0.3f, -1f));
-            return new Vector3(sx * (0.2f + cock * 0.03f), (s == 0 ? -0.17f : -0.18f) - cock * 0.015f, (s == 0 ? 0.56f : 0.48f) - cock * 0.06f);
+            rot = Held(new Vector3(-sx * 0.22f, 0.62f + cock * 0.1f, 0.75f - cock * 0.1f), new Vector3(sx * 0.7f, 0.7f, -0.42f));
+            return new Vector3(sx * (0.165f + cock * 0.03f), (s == 0 ? -0.15f : -0.165f) - cock * 0.015f, (s == 0 ? 0.64f : 0.5f) - cock * 0.06f);
         }
 
         /// <summary>How the glove is turned as it lands on a point: a straight rolls over palm down and a little past it, thumb under, a hook comes across level, an uppercut comes up palm in.</summary>
