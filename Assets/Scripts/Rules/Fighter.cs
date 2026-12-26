@@ -113,7 +113,8 @@ namespace ScrapJockey
         public Posture Posture => Helpless ? new Posture { OffBalance = Feet.OffBalance } : new Posture
         {
             High0 = High0, High1 = High1, Low0 = Low0, Low1 = Low1,
-            Slipped = Sway.Evading, Ducked = Sway.Ducking, Rolling = Sway.Rolling, OffBalance = Feet.OffBalance
+            Slipped = Sway.Evading, Ducked = Sway.Ducking, Rolling = Sway.Rolling, OffBalance = Feet.OffBalance,
+            Home0 = Now >= busyUntil[0] && Now >= StunUntil, Home1 = Now >= busyUntil[1] && Now >= StunUntil
         };
 
         public void Place(float x, float z)

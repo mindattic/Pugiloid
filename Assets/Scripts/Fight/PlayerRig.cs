@@ -329,7 +329,8 @@ namespace ScrapJockey
             var p = new Posture
             {
                 High0 = GuardHigh(0), High1 = GuardHigh(1), Low0 = GuardLow(0), Low1 = GuardLow(1),
-                Slipped = Evading, Ducked = Ducking, Rolling = sway.Rolling, OffBalance = OffBalance
+                Slipped = Evading, Ducked = Ducking, Rolling = sway.Rolling, OffBalance = OffBalance,
+                Home0 = fists[0].S == FS.Idle && stun <= 0f, Home1 = fists[1].S == FS.Idle && stun <= 0f
             };
             switch (Defence.Judge(a.Kind, a.Side, p, Range, Punches.Reach(a.Kind), Flat(stance - aimedAt).magnitude, out float mult, out string how))
             {

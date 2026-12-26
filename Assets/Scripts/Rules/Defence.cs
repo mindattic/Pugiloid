@@ -5,8 +5,10 @@ namespace ScrapJockey
     {
         public bool High0, High1, Low0, Low1;      // 0 = the hand on the left of its own view
         public bool Slipped, Ducked, Rolling, OffBalance;
+        public bool Home0, Home1;                  // that fist is in its ready position by the face, not out on a punch (RSB-T122)
 
         public bool High(int side) => side == 0 ? High0 : High1;
+        public bool Home(int side) => side == 0 ? Home0 : Home1;
         public bool Low(int side) => side == 0 ? Low0 : Low1;
     }
 
@@ -34,6 +36,12 @@ namespace ScrapJockey
         /// <summary>How long a hit rocks whoever takes it.</summary>
         public const float Rocked = 0.35f;
 
+        /// <summary>
+        /// The passive block (RSB-T122): a fist in its ready position is in front of the face and takes some of what comes at it, for nothing.
+        /// One that's out on a punch or down over the ribs isn't there. The active block is the trigger, and has to be pressed in time.
+        /// </summary>
+        static float Passive(Posture p, int side) => p.Home(side) && !p.Low(side) ? 0.8f : 1.12f;
+
         /// <param name="side">The side of the defender's own view the fist comes from.</param>
         /// <param name="off">How far the defender has moved from where the punch was aimed.</param>
         /// <param name="mult">How much harder it lands, if it does.</param>
@@ -49,6 +57,7 @@ namespace ScrapJockey
                 case AttackKind.Jab:
                     if (p.Slipped || p.Ducked) return DefenseResult.Evaded;
                     if (p.High(side)) return DefenseResult.Blocked;
+                    mult *= Passive(p, side);
                     break;
                 case AttackKind.Hook:
                     if (p.Ducked)
@@ -57,6 +66,7 @@ namespace ScrapJockey
                         return DefenseResult.Evaded;
                     }
                     if (p.High(side)) return DefenseResult.Blocked;
+                    mult *= Passive(p, side);
                     if (p.Slipped) mult *= 1.2f;   // a hook follows a slip
                     break;
                 case AttackKind.Upper:
