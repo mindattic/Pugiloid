@@ -1502,6 +1502,8 @@ namespace ScrapJockey
         {
             SpecialMove telling = State == St.Windup ? Current.Move : null;
             float flicker = State == St.Windup && telling == null && Mathf.Repeat(Time.time * 14f, 1f) < 0.5f ? 1.6f : 0f;
+            // The fist that's coming, from its first twitch until it has landed; both, for a blow with both or while they're bait.
+            bool coming = State == St.Strike || State == St.Windup && !(telling != null && telling.Tell.Dark), pair = Current.Move != null && Current.Move.Both;
             foreach (Part p in parts)
             {
                 if (!p.Go.activeSelf) continue;
@@ -1559,6 +1561,9 @@ namespace ScrapJockey
                     if (lit) tint += 0.25f + 0.25f * Mathf.Sin(Time.time * 22f);
                 }
                 p.M.Tint = tint;
+                Anchor on = p.Spec.Anchor;
+                bool fist = on == Anchor.Fist0 || on == Anchor.Fist1;
+                p.M.Danger = fist && (Baiting || coming && (pair || on == Anchor.Fist0 + Current.Side));
             }
         }
 

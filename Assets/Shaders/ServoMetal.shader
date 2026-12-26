@@ -2,12 +2,14 @@
 // the front, a tight highlight and a rim from behind on the right, in twelve steps of red. Vertex colour is the
 // material: r = how light the paint is, g = glows, b = how polished. The second pass draws each solid's back faces
 // pushed out along its smoothed normal (uv1) in black, so every plate stands clear of the one behind it. The arena
-// and the HUD keep the game's four shades. _Tint above 1 is a hit flash.
+// and the HUD keep the game's four shades. _Tint above 1 is a hit flash;
+// _Danger 1 turns it light blue, the one other colour in the game: a fist that is coming.
 Shader "ScrapJockey/Metal"
 {
     Properties
     {
         _Tint ("Tint", Color) = (1, 1, 1, 1)
+        _Danger ("Danger", Float) = 0
     }
     SubShader
     {
@@ -18,6 +20,7 @@ Shader "ScrapJockey/Metal"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
+            float _Danger;
         CBUFFER_END
         float _Drunk;   // 0 clear-headed .. 1 out on its feet (RSB-T40, PixelView)
 
@@ -81,7 +84,8 @@ Shader "ScrapJockey/Metal"
                 float spread = lerp(0.5, (bayer[at.y * 4 + at.x] + 0.5) / 16.0, saturate(_Drunk * 2.0));
                 float steps = round(lerp(11.0, 4.0, saturate(_Drunk * 1.4)));
                 light = floor(light * steps + spread) / steps;
-                return half4(light, 0, 0, 1);
+                // What is about to hit is light blue, so it never looks like damage (RSB-T107).
+                return half4(lerp(half3(light, 0, 0), half3(0.5, 0.82, 1.0) * light, _Danger), 1);
             }
             ENDHLSL
         }

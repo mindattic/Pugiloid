@@ -186,8 +186,8 @@ the line a punch was thrown at also dodges it.
 
 ### Reading a punch
 
-Every robot telegraphs before it swings: the fist moves to a wind-up pose, flickers bright and
-chirps. The pose tells you which punch is coming:
+Every robot telegraphs before it swings: the fist moves to a wind-up pose, turns light blue, flickers and
+chirps. Blue is always a fist that's coming; a red flash is damage. The pose tells you which punch is coming:
 
 - **Jab:** the fist is pulled straight back. Block high on that side, or lean or duck.
 - **Hook:** the fist is swung wide. Block high on that side, or duck or roll under it. A lean

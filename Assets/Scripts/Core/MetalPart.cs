@@ -11,6 +11,7 @@ namespace ScrapJockey
         static MaterialPropertyBlock block;
         MeshRenderer body;
         float tint = 1f;
+        bool danger;
 
         /// <summary>1 = as painted; above it the part flashes.</summary>
         public float Tint
@@ -20,10 +21,28 @@ namespace ScrapJockey
             {
                 if (Mathf.Approximately(tint, value)) return;
                 tint = value;
-                if (block == null) block = new MaterialPropertyBlock();
-                block.SetColor(Pal.Tint, new Color(value, value, value, 1f));
-                body.SetPropertyBlock(block);
+                Paint();
             }
+        }
+
+        /// <summary>Light blue: this is what's about to hit the pilot (RSB-T107). Red flashes are only ever damage.</summary>
+        public bool Danger
+        {
+            get => danger;
+            set
+            {
+                if (danger == value) return;
+                danger = value;
+                Paint();
+            }
+        }
+
+        void Paint()
+        {
+            if (block == null) block = new MaterialPropertyBlock();
+            block.SetColor(Pal.Tint, new Color(tint, tint, tint, 1f));
+            block.SetFloat(Pal.Danger, danger ? 1f : 0f);
+            body.SetPropertyBlock(block);
         }
 
         public static MetalPart Add(GameObject go, MetalBuilder shape)

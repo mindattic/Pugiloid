@@ -25,6 +25,7 @@ namespace ScrapJockey
         static Material shared;
         static readonly int TintId = Shader.PropertyToID("_Tint");
         public static int Tint => TintId;
+        public static readonly int Danger = Shader.PropertyToID("_Danger");
 
         static Material metal;
 
