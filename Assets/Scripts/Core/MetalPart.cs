@@ -25,7 +25,7 @@ namespace ScrapJockey
             }
         }
 
-        /// <summary>Light blue: this is what's about to hit the pilot (RSB-T107). Red flashes are only ever damage.</summary>
+        /// <summary>It glows and throbs in red: this is what's about to hit the pilot (RSB-T146). Damage is only ever a flash.</summary>
         public bool Danger
         {
             get => danger;
@@ -34,7 +34,38 @@ namespace ScrapJockey
                 if (danger == value) return;
                 danger = value;
                 Paint();
+                Glow(value);
             }
+        }
+
+        static Material light;
+        static Mesh disc;
+        GameObject glow;
+
+        /// <summary>The light round it (ScrapJockeyGlow): a card on the middle of the piece, made the first time it's wanted.</summary>
+        void Glow(bool on)
+        {
+            if (glow == null)
+            {
+                if (!on) return;
+                if (light == null) light = new Material(Resources.Load<Shader>("ScrapJockeyGlow"));
+                if (disc == null)
+                {
+                    disc = new Mesh { name = "Glow" };
+                    disc.vertices = new[] { new Vector3(-1f, -1f), new Vector3(1f, -1f), new Vector3(1f, 1f), new Vector3(-1f, 1f) };
+                    disc.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+                    disc.bounds = new Bounds(Vector3.zero, Vector3.one * 2f);
+                }
+                glow = new GameObject("Glow") { layer = gameObject.layer };
+                glow.transform.SetParent(transform, false);
+                glow.transform.localPosition = GetComponent<MeshFilter>().sharedMesh.bounds.center;
+                glow.AddComponent<MeshFilter>().sharedMesh = disc;
+                var r = glow.AddComponent<MeshRenderer>();
+                r.sharedMaterial = light;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            glow.SetActive(on);
         }
 
         void Paint()

@@ -3,7 +3,7 @@
 // material: r = how light the paint is, g = glows, b = how polished. The second pass draws each solid's back faces
 // pushed out along its smoothed normal (uv1) in black, so every plate stands clear of the one behind it. The arena
 // and the HUD keep the game's four shades. _Tint above 1 is a hit flash;
-// _Danger 1 turns it light blue, the one other colour in the game: a fist that is coming.
+// _Danger 1 makes it glow, from inside and in a halo round it, for as long as it lasts: a fist that is coming.
 Shader "ScrapJockey/Metal"
 {
     Properties
@@ -84,8 +84,12 @@ Shader "ScrapJockey/Metal"
                 float spread = lerp(0.5, (bayer[at.y * 4 + at.x] + 0.5) / 16.0, saturate(_Drunk * 2.0));
                 float steps = round(lerp(11.0, 4.0, saturate(_Drunk * 1.4)));
                 light = floor(light * steps + spread) / steps;
-                // What is about to hit is light blue, so it never looks like damage (RSB-T107).
-                return half4(lerp(half3(light, 0, 0), half3(0.5, 0.82, 1.0) * light, _Danger), 1);
+                // What is about to hit glows red hot, and throbs (RSB-T146). Damage is only ever a flash, and has no halo.
+                float throb = 0.5 + 0.5 * sin(_Time.y * 16.0);
+                light = lerp(light, 0.62 + 0.38 * saturate(light * (0.7 + 0.6 * throb)), _Danger);
+                // Red hot where the light is on it.
+                float hot = _Danger * smoothstep(0.7, 1.0, light) * (0.6 + 0.4 * throb);
+                return half4(light, hot * 0.36, hot * 0.28, 1);
             }
             ENDHLSL
         }
@@ -107,13 +111,13 @@ Shader "ScrapJockey/Metal"
                 float3 world = TransformObjectToWorld(i.positionOS.xyz);
                 float away = -TransformWorldToView(world).z;
                 // The same width on screen near or far.
-                world += TransformObjectToWorldNormal(i.smoothOS) * (0.0021 * saturate(1.0 - _Drunk * 1.5) * max(away, 0.3));
+                world += TransformObjectToWorldNormal(i.smoothOS) * (max(0.0021 * saturate(1.0 - _Drunk * 1.5), _Danger * (0.006 + 0.004 * sin(_Time.y * 16.0))) * max(away, 0.3));
                 return TransformWorldToHClip(world);
             }
 
             half4 frag() : SV_Target
             {
-                return half4(0, 0, 0, 1);
+                return half4(_Danger * (0.42 + 0.12 * sin(_Time.y * 16.0)), 0, 0, 1);
             }
             ENDHLSL
         }
