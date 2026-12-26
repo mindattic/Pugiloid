@@ -84,7 +84,7 @@ namespace ScrapJockey
                 new Lesson { Title = "ONE-TWO-THREE-TWO", Goal = 2, Body = "Jab, cross, left hook, cross. Each punch winds the next, and the last one lands with everything.",
                     Keys = () => OneTwo + ",   " + K(0, PunchType.Hook) + ",   " + K(1, PunchType.Straight),
                     Score = r => r.Landed && r.Combination == "ONE-TWO-THREE-TWO" ? 1 : 0 },
-                new Lesson { Title = "DEFENCE", Goal = 4, Sparring = true, Defence = true, Body = "It swings back now. Read the fist as it winds up, then block that side or lean out of the way.",
+                new Lesson { Title = "DEFENCE", Goal = 4, Sparring = true, Defence = true, Body = "It swings back now. Read the fist as it winds up, then block that side or lean. A deeper block stops more, but that hand is slower to punch.",
                     Keys = GuardKeys, Score = r => 0 },
                 new Lesson { Title = "THE OPENING", Goal = 4, Sparring = true, Body = "Block it and its arm stays out: go over it with a straight, or under it. A hook on that side hits the arm.",
                     Keys = OpenKeys, Score = r => r.Result == PunchResult.Opening ? 1 : 0 },

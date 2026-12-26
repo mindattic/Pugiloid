@@ -37,8 +37,12 @@ namespace ScrapJockey
             punchCd = 0.5f;
         }
 
+        /// <summary>For the pictures: hold just this.</summary>
+        public PilotInput? Held;
+
         public PilotInput Next(float dt, PlayerRig rig)
         {
+            if (Held.HasValue) return Held.Value;
             var p = new PilotInput();
             Opponent op = Opponent.I;
             if (op == null) return p;

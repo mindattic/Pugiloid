@@ -385,7 +385,8 @@ namespace ScrapJockey
             {
                 e.Result = PunchResult.Blocked;
                 e.Perfect = !w.Rush && at.FreshGuard(from);
-                float chip = e.Perfect ? 0f : power * (w.Rush ? 0.45f : Clean * Defence.ChipThrough);
+                float depth = kind == AttackKind.Upper ? Num.Min(at.Depth(0), at.Depth(1)) : at.Depth(from);
+                float chip = power * (w.Rush ? Num.Lerp(0.8f, 0.45f, depth) : Clean * Defence.Through(depth, e.Perfect));
                 chip = Num.Min(chip, Num.Max(0f, at.Hp - 1f));
                 at.Hp -= chip;
                 by.Points += chip;

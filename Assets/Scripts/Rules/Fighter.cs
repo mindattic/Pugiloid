@@ -18,6 +18,7 @@ namespace ScrapJockey
         public Held Held;
         public float X, Y;             // footwork: side step, and in (+) or out (-)
         public int Punch;              // Combos.Code(side, type), or NoPunch
+        public float Ease0, Ease1;     // how much of each block is held back: 0 is all the way in (RSB-T106)
         public static FighterInput Nothing => new FighterInput { Punch = NoPunch };
     }
 
@@ -64,6 +65,7 @@ namespace ScrapJockey
         public float Hp = MaxHp, Rush;
         public float X, Z;
         public bool High0, Low0, High1, Low1;
+        readonly float[] deep = new float[2];
         readonly int[] guardSince = new int[2], busyUntil = new int[2];
         public bool Rushing;
         public bool Down;
@@ -104,6 +106,8 @@ namespace ScrapJockey
         public bool HighUp(int side) => side == 0 ? High0 : High1;
 
         /// <summary>A guard put up only just in time (Defence.PerfectWindow).</summary>
+        /// <summary>How deep that hand's block is, 0..1.</summary>
+        public float Depth(int side) => 1f - Num.Clamp(side == 0 ? held.Ease0 : held.Ease1, 0f, 1f);
         public bool FreshGuard(int side) => (Now - guardSince[side]) * Dt < Defence.PerfectWindow;
 
         public Posture Posture => Helpless ? new Posture { OffBalance = Feet.OffBalance } : new Posture
@@ -188,15 +192,18 @@ namespace ScrapJockey
             bool can = CanAct;
             for (int s = 0; s < 2; s++)
             {
-                bool free = can && Now >= busyUntil[s], was = s == 0 ? High0 || Low0 : High1 || Low1;
+                // A punch waiting for this hand takes it out of its block first.
+                bool leaving = queued != FighterInput.NoPunch && Now < queueUntil && queued / 3 == s;
+                bool free = can && !leaving && Now >= busyUntil[s], was = s == 0 ? High0 || Low0 : High1 || Low1;
                 bool high = free && (h & (s == 0 ? Held.High0 : Held.High1)) != 0;
                 bool low = free && !high && (h & (s == 0 ? Held.Low0 : Held.Low1)) != 0;
                 if (s == 0) { High0 = high; Low0 = low; } else { High1 = high; Low1 = low; }
                 if ((high || low) && !was) guardSince[s] = Now;
+                deep[s] = Defence.Deeper(deep[s], high || low ? Depth(s) : 0f, Dt * Stats.Speed);
             }
 
             if (Now >= queueUntil) queued = FighterInput.NoPunch;
-            if (!can || queued == FighterInput.NoPunch || Now < nextPunchAt || Now < busyUntil[queued / 3] || !Feet.Planted) return FighterInput.NoPunch;
+            if (!can || queued == FighterInput.NoPunch || Now < nextPunchAt || Now < busyUntil[queued / 3] || deep[queued / 3] > Defence.Out || !Feet.Planted) return FighterInput.NoPunch;
             int code = queued;
             queued = FighterInput.NoPunch;
             return code;

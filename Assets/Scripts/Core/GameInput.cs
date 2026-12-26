@@ -9,6 +9,8 @@ namespace ScrapJockey
         // Side 0 = left (lead) hand, 1 = right (rear) hand.
         public bool Straight0, Hook0, Upper0, Straight1, Hook1, Upper1;   // pressed this frame
         public bool GuardHigh0, GuardLow0, GuardHigh1, GuardLow1;         // held
+        public float Depth0, Depth1;      // how far into the block that hand is asked to go, 0..1; not given means all the way (RSB-T106)
+        public float Block0, Block1;      // how high it's held: -1 the ribs .. 0 the chin .. +1 the brow
         public bool LeanLeft, LeanRight;                                  // pressed this frame
         public bool LeanLeftHeld, LeanRightHeld;                          // held
         public bool Duck;                                                 // held: a full crouch
@@ -21,6 +23,8 @@ namespace ScrapJockey
         public bool Upper(int side) => side == 0 ? Upper0 : Upper1;
         public bool GuardHigh(int side) => side == 0 ? GuardHigh0 : GuardHigh1;
         public bool GuardLow(int side) => side == 0 ? GuardLow0 : GuardLow1;
+        public float Depth(int side) { float d = side == 0 ? Depth0 : Depth1; return d > 0f ? d : 1f; }
+        public float Block(int side) => side == 0 ? Block0 : Block1;
         public bool AnyPunch => Straight0 || Hook0 || Upper0 || Straight1 || Hook1 || Upper1;
 
         public void Press(int side, PunchType t)
@@ -42,7 +46,9 @@ namespace ScrapJockey
     ///   Pad, STICKS    each stick is a hand, and a flick is a punch: up the straight, sideways the hook, down the
     ///                  uppercut; D-pad footwork; Cross crouches (and blocks low), Triangle stands tall,
     ///                  Square / Circle put the weight on the lead / rear foot (RSB-T18)
-    ///   Both           L2 / R2 block; L1 / R1 lean and roll
+    ///   Both           L2 / R2 block, as deep as they're pressed; the stick on that side then moves the block up and down.
+    ///                  L1 / R1 lean and roll
+    ///   A key can't be half pressed, so a block on the keyboard goes deeper the longer it's held.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class GameInput : MonoBehaviour
@@ -90,6 +96,26 @@ namespace ScrapJockey
         }
 
         readonly bool[] armed = new bool[2];
+        readonly float[] keyed = new float[2];
+
+        /// <summary>Where a trigger starts to block, where it's all the way in, and how far down the stick is a low block.</summary>
+        const float TriggerFrom = 0.12f, TriggerFull = 0.92f, LowBlock = -0.4f;
+        /// <summary>How deep a key's block starts, and how long it takes to get all the way in.</summary>
+        const float KeyFrom = 0.35f, KeyFull = 0.35f;
+
+        void KeyBlock(ref PilotInput p, int side, bool high, bool low)
+        {
+            keyed[side] = high || low ? keyed[side] + Time.unscaledDeltaTime : 0f;
+            if (!high && !low) return;
+            SetBlock(ref p, side, Mathf.Lerp(KeyFrom, 1f, keyed[side] / KeyFull), high ? 0f : -1f);
+        }
+
+        static void SetBlock(ref PilotInput p, int side, float depth, float height)
+        {
+            bool high = height > LowBlock;
+            if (side == 0) { p.GuardHigh0 = high; p.GuardLow0 = !high; p.Depth0 = depth; p.Block0 = height; }
+            else { p.GuardHigh1 = high; p.GuardLow1 = !high; p.Depth1 = depth; p.Block1 = height; }
+        }
 
         /// <summary>A stick thrown from near its centre to its edge is one punch; it has to come back before the next.</summary>
         void Flick(ref PilotInput p, int side, Vector2 stick)
@@ -123,13 +149,11 @@ namespace ScrapJockey
                 p.Straight0 = kb.wKey.wasPressedThisFrame;
                 p.Hook0 = kb.rKey.wasPressedThisFrame;
                 p.Upper0 = kb.sKey.wasPressedThisFrame;
-                p.GuardHigh0 = kb.aKey.isPressed;
-                p.GuardLow0 = kb.dKey.isPressed;
+                KeyBlock(ref p, 0, kb.aKey.isPressed, kb.dKey.isPressed);
                 p.Straight1 = kb.iKey.wasPressedThisFrame;
                 p.Hook1 = kb.uKey.wasPressedThisFrame;
                 p.Upper1 = kb.kKey.wasPressedThisFrame;
-                p.GuardHigh1 = kb.lKey.isPressed;
-                p.GuardLow1 = kb.jKey.isPressed;
+                KeyBlock(ref p, 1, kb.lKey.isPressed, kb.jKey.isPressed);
                 p.LeanLeft = kb.qKey.wasPressedThisFrame;
                 p.LeanRight = kb.eKey.wasPressedThisFrame;
                 p.LeanLeftHeld = kb.qKey.isPressed;
@@ -159,10 +183,14 @@ namespace ScrapJockey
                 float lt = pad.leftTrigger.ReadValue(), rt = pad.rightTrigger.ReadValue();
                 Vector2 ls = pad.leftStick.ReadValue(), rs = pad.rightStick.ReadValue();
                 bool low;
+                // While a trigger is down its stick belongs to that block's height, and to nothing else.
+                float upLeft = ls.y, upRight = rs.y;
+                bool blockLeft = lt > TriggerFrom, blockRight = rt > TriggerFrom;
+                Vector2 hl = blockLeft ? new Vector2(StickPunches ? 0f : ls.x, 0f) : ls, hr = blockRight ? new Vector2(StickPunches ? 0f : rs.x, 0f) : rs;
                 if (StickPunches)
                 {
-                    Flick(ref p, 0, ls);
-                    Flick(ref p, 1, rs);
+                    if (!blockLeft) Flick(ref p, 0, ls); else armed[0] = false;
+                    if (!blockRight) Flick(ref p, 1, rs); else armed[1] = false;
                     low = pad.buttonSouth.isPressed;
                     p.Duck |= low;
                     if (pad.buttonNorth.isPressed) p.Height = 1f;
@@ -179,16 +207,14 @@ namespace ScrapJockey
                     p.Straight1 |= pad.buttonNorth.wasPressedThisFrame;
                     p.Hook1 |= pad.buttonEast.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame;
                     p.Upper1 |= pad.buttonSouth.wasPressedThisFrame;
-                    low = rs.y < -0.45f;
-                    if (ls.sqrMagnitude > 0.04f) p.Move = Vector2.ClampMagnitude(ls, 1f);
-                    if (Mathf.Abs(rs.y) > 0.2f) p.Height = rs.y;
-                    if (Mathf.Abs(rs.x) > 0.2f) p.Weight = rs.x;
+                    low = hr.y < -0.45f;
+                    if (hl.sqrMagnitude > 0.04f) p.Move = Vector2.ClampMagnitude(hl, 1f);
+                    if (Mathf.Abs(hr.y) > 0.2f) p.Height = hr.y;
+                    if (Mathf.Abs(hr.x) > 0.2f) p.Weight = hr.x;
                 }
-                // A trigger raises that hand's block; crouched it covers the body instead.
-                p.GuardHigh0 |= lt > 0.4f && !low;
-                p.GuardLow0 |= lt > 0.4f && low;
-                p.GuardHigh1 |= rt > 0.4f && !low;
-                p.GuardLow1 |= rt > 0.4f && low;
+                // Crouched, a block covers the body until the stick lifts it.
+                if (blockLeft) SetBlock(ref p, 0, Mathf.Lerp(0.05f, 1f, Mathf.InverseLerp(TriggerFrom, TriggerFull, lt)), low && upLeft < 0.4f ? -1f : upLeft);
+                if (blockRight) SetBlock(ref p, 1, Mathf.Lerp(0.05f, 1f, Mathf.InverseLerp(TriggerFrom, TriggerFull, rt)), low && upRight < 0.4f ? -1f : upRight);
                 p.LeanLeft |= pad.leftShoulder.wasPressedThisFrame;
                 p.LeanRight |= pad.rightShoulder.wasPressedThisFrame;
                 p.LeanLeftHeld |= pad.leftShoulder.isPressed;

@@ -243,7 +243,7 @@ namespace ScrapJockey
             now.X = (float)Math.Round(now.X, 1);
             now.Y = (float)Math.Round(now.Y, 1);
             double ms = Ms;
-            if (now.Punch == FighterInput.NoPunch && now.Held == sent.Held && now.X == sent.X && now.Y == sent.Y && ms - sentAt < 250) return;
+            if (now.Punch == FighterInput.NoPunch && now.Held == sent.Held && now.X == sent.X && now.Y == sent.Y && now.Ease0 == sent.Ease0 && now.Ease1 == sent.Ease1 && ms - sentAt < 250) return;
             sent = now;
             sentAt = ms;
             Post(Protocol.MakeInput((int)ServerTick, now));

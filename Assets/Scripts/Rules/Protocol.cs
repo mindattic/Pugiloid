@@ -125,11 +125,13 @@ namespace ScrapJockey
             if (i.X != 0f) w.WriteNumber("x", (int)Math.Round(i.X * 100f));
             if (i.Y != 0f) w.WriteNumber("y", (int)Math.Round(i.Y * 100f));
             if (i.Punch != FighterInput.NoPunch) w.WriteNumber("p", i.Punch);
+            if (i.Ease0 != 0f) w.WriteNumber("e0", (int)Math.Round(i.Ease0 * 100f));
+            if (i.Ease1 != 0f) w.WriteNumber("e1", (int)Math.Round(i.Ease1 * 100f));
         });
 
         public static FighterInput ReadInput(Message m) => new FighterInput
         {
-            Held = (Held)m.Int("h"), X = m.Int("x") / 100f, Y = m.Int("y") / 100f, Punch = m.Int("p", FighterInput.NoPunch)
+            Held = (Held)m.Int("h"), X = m.Int("x") / 100f, Y = m.Int("y") / 100f, Punch = m.Int("p", FighterInput.NoPunch), Ease0 = m.Int("e0") / 100f, Ease1 = m.Int("e1") / 100f
         };
 
         // ---------------------------------------------------------------- the bout

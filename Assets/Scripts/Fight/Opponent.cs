@@ -852,6 +852,7 @@ namespace ScrapJockey
                     Flash(Anchor.Fist0 + Current.Side, 1f);
                     mind.Went(When.Blocked);
                     mind.Break(Trigger.Missed);
+                    Jar(PlayerRig.I.Blocked);
                     if (PlayerRig.I.Perfect && Fires(Trigger.PerfectBlocked)) { QuirkOpens(); return; }
                     // In the middle of its own combination it keeps coming; the last punch of it is the one to answer.
                     if (comboLeft <= 0)
@@ -1102,7 +1103,10 @@ namespace ScrapJockey
         {
             if (Def == null || State == St.Offstage) return;
             float dt = Time.deltaTime;
-            if (!Posed) StateTime += dt;
+            // Jarred by a block, it winds up and answers a little slower; a punch on its way comes at full speed, and a gap keeps its length.
+            float pace = jarred > 0f && State != St.Strike && State != St.Opened ? JarredPace : 1f;
+            if (jarred > 0f && State != St.Opened) jarred -= dt;
+            if (!Posed) StateTime += dt * pace;
             if (hitWindow > 0f) hitWindow -= dt;
             if (Driven)
             {
@@ -1119,7 +1123,7 @@ namespace ScrapJockey
             else rockedFor = Mathf.Max(0f, rockedFor - dt * 1.5f);
 
             if (Posed) { }   // the gallery holds it where it was put
-            else if (Fighting) Think(dt);
+            else if (Fighting) Think(dt * pace);
             else if (State == St.Windup || State == St.Strike || State == St.Feint) { SetState(St.Idle); ResetAttackTimer(); }
             else if ((State == St.Recover && StateTime > recoverLen) || (State == St.Stagger && StateTime > staggerLen) || State == St.Opened || (State == St.Taunt && StateTime > tauntLen))
                 SetState(St.Idle);

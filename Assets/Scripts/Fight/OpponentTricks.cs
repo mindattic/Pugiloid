@@ -124,6 +124,12 @@ namespace ScrapJockey
         /// <summary>The other way in past the arm that threw, while it's there.</summary>
         public Spot BesideSpot => State == St.Opened && !Baiting ? beside : Spot.None;
 
+        float jarred;
+
+        /// <summary>A block jars it: for about a second everything it does comes a little slower, the more so the firmer the block (RSB-T106).</summary>
+        void Jar(float block) => jarred = Mathf.Max(jarred, Mathf.Lerp(0.6f, 1.2f, block));
+        const float JarredPace = 0.8f;
+
         /// <summary>Its punch was blocked, and the arm is still out there with it.</summary>
         void LeaveArm(float seconds)
         {

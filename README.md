@@ -35,6 +35,9 @@ The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pau
 | Crouch | Space | right stick down (up stands tall) | Cross (Triangle stands tall) |
 | Weight onto the lead / rear foot | Z / X | right stick left / right | Square / Circle |
 
+The table uses PlayStation names. The game itself uses the names on the pad you have: on an Xbox pad the triggers are LT / RT, the shoulders LB / RB,
+Triangle is Y, Circle is B, Square is X and Cross is A.
+
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
 V full-resolution view, F fullscreen. The pad rumbles with the hits.
 

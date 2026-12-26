@@ -170,7 +170,7 @@ namespace ScrapJockey
                     Fore = fore.transform, RFore = MetalPart.Add(fore, Shape(m => Gauntlet.Forearm(m, side, PilotArms.ForeLength))),
                     Upper = upper.transform, RUpper = MetalPart.Add(upper, Shape(m => Gauntlet.UpperArm(m, side, PilotArms.UpperLength)))
                 };
-                fists[s].Pos = RestPose(s, false, false, out fists[s].Rot);
+                fists[s].Pos = RestPose(s, fists[s], out fists[s].Rot);
             }
             PoseArms();
             PlaceCamera(0f);
@@ -387,7 +387,9 @@ namespace ScrapJockey
             Blocks++;
             Perfect = fists[a.Side].GuardFor < Defence.PerfectWindow;
             if (Perfect) Perfects++;
-            if (!Perfect) Hp = Mathf.Max(1f, Hp - a.Damage * Defence.ChipThrough / Stats.Armour);
+            Blocked = Strength(a);
+            Hp = Mathf.Min(Hp, Mathf.Max(1f, Hp - a.Damage * Defence.Through(Blocked, Perfect) / Stats.Armour));
+            if (Blocked < 0.4f && !Perfect) Hud.Popup("WEAK BLOCK");
             AddRush(Perfect ? Defence.RushPerfect : Defence.RushBlock);
             Charge.Gain(Perfect ? Charge.Perfect : Charge.Blocked);
             AudioHub.I.Play(Sfx.Block, 1f, Perfect ? 1.3f : 1f);
@@ -471,12 +473,10 @@ namespace ScrapJockey
             {
                 Fist f = fists[s];
                 bool canAct = live && stun <= 0f && !rushOn;
-                f.GuardHigh = canAct && f.S == FS.Idle && inp.GuardHigh(s);
-                f.GuardLow = canAct && f.S == FS.Idle && !f.GuardHigh && inp.GuardLow(s);
-                f.GuardFor = f.GuardHigh || f.GuardLow ? f.GuardFor + dt : 0f;
+                Cover(f, s, canAct && f.S == FS.Idle && !(queueLeft > 0f && queuedSide == s), inp, dt);
 
                 // The queued punch goes the moment its hand is home and the feet have planted.
-                if (canAct && queueLeft > 0f && queuedSide == s && f.S == FS.Idle && Feet.Planted)
+                if (canAct && queueLeft > 0f && queuedSide == s && f.S == FS.Idle && f.Deep <= Defence.Out && Feet.Planted)
                 {
                     queueLeft = 0f;
                     Throw(s, queuedType);
@@ -820,12 +820,18 @@ namespace ScrapJockey
             if (!rush) Punched?.Invoke(new PunchReport { Side = s, Type = f.Type, Result = r, Balance = f.Balance, Combination = combination?.Name });
         }
 
-        Vector3 RestPose(int s, bool gHigh, bool gLow, out Quaternion rot)
+        Vector3 RestPose(int s, Fist f, out Quaternion rot)
         {
             float bob = Mathf.Sin(Time.time * 3f + s * 1.3f) * 0.008f;
             float cock = s == 1 ? Mathf.Max(0f, body.Coil) : Mathf.Max(0f, -body.Coil);
-            Vector3 at = PilotArms.Guard(s, gHigh, gLow, cock, out rot);
-            return gHigh || gLow ? at : at + new Vector3(0f, bob, 0f);
+            Vector3 at = PilotArms.Guard(s, false, false, cock, out rot) + new Vector3(0f, bob, 0f);
+            if (f.Deep <= 0f) return at;
+            // As far into the block as the hand has got, and as high as it's held.
+            Vector3 high = PilotArms.Guard(s, true, false, cock, out Quaternion highRot), low = PilotArms.Guard(s, false, true, cock, out Quaternion lowRot);
+            float down = Mathf.Clamp01(-f.Level), into = Mathf.Sqrt(f.Deep);
+            Vector3 cover = Vector3.Lerp(high, low, down) + new Vector3(0f, Mathf.Max(0f, f.Level) * 0.07f, 0f);
+            rot = Quaternion.Slerp(rot, Quaternion.Slerp(highRot, lowRot, down), into);
+            return Vector3.Lerp(at, cover, into);
         }
 
         Vector3 PunchTargetLocal(int s, PunchType t)

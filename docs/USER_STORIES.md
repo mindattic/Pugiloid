@@ -140,3 +140,12 @@ _Nothing recorded yet._
 | RSB-T117 | 2026-12-26 | feature | open | A fist that is coming is light blue; red flashes are only damage | — |
 | RSB-T118 | 2026-12-26 | feature | open | Static thickens as health falls, and under 15% the picture breaks up | — |
 | RSB-T119 | 2026-12-26 | feature | open | A block is as strong as it is deep, and a deep one is slow to punch out of | — |
+| RSB-T120 | 2026-12-26 | feature | open | Owner 2026-12-26: when your jab is knocked aside, that fist is out of place and can't jab, hook or uppercut until it's home, but the other side has an opening for a cross; so it's about reacting to the enemy | — |
+| RSB-T121 | 2026-12-26 | feature | open | Owner 2026-12-26: LB and RB are quick leans left and right that cost the hands no time, and have to be timed like a parry or dodge: too early or too late and you take the punch | — |
+| RSB-T122 | 2026-12-26 | feature | open | Owner 2026-12-26: fists in the ready position are a passive block that protects the face; LT and RT are the active block, a timed trigger press | — |
+| RSB-T123 | 2026-12-26 | feature | open | Owner 2026-12-26: LB then RB leans left and goes under to the right, which puts you on the outside for a devastating right hook, on B on an Xbox pad; the pad's buttons go by the names on the pad that is plugged in | — |
+| RSB-T124 | 2026-12-26 | feature | open | Owner 2026-12-26: footwork, circling, approach and retreat are automatic for both boxers. Stick flicks punch (up straight, side hook, down uppercut) as well as the buttons. Hold RB and flick either stick to dodge that way; hold LB and use either stick to block | — |
+| RSB-T125 | 2026-12-26 | feature | open | A straight can be knocked aside, and the other hand's straight answers it | — |
+| RSB-T126 | 2026-12-26 | feature | open | A lean is a quick dodge that has to be timed | — |
+| RSB-T127 | 2026-12-26 | feature | open | Fists at home are a passive block | — |
+| RSB-T128 | 2026-12-26 | feature | open | Lean, go under, and a devastating hook from the outside; the pad's own button names | — |

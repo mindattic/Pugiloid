@@ -116,9 +116,7 @@ namespace ScrapJockey
                 Fist f = fists[s];
                 bool busy = NetFist(s, f, live, inp, dt);
                 bool can = live && stun <= 0f && !busy && f.S == FS.Idle;
-                f.GuardHigh = can && inp.GuardHigh(s);
-                f.GuardLow = can && !f.GuardHigh && inp.GuardLow(s);
-                f.GuardFor = f.GuardHigh || f.GuardLow ? f.GuardFor + dt : 0f;
+                Cover(f, s, can, inp, dt);
                 TickFist(s, f, dt);
             }
             PoseArms();

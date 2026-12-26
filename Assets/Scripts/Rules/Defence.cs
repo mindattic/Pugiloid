@@ -17,6 +17,18 @@ namespace ScrapJockey
         public const float PerfectWindow = 0.24f;
         /// <summary>How much of a punch comes through a block that isn't perfect.</summary>
         public const float ChipThrough = 0.12f;
+        /// <summary>
+        /// A block is as strong as it's deep (RSB-T106): 1 is a trigger pressed all the way. A hand takes that much longer to come out of a
+        /// deep one, so covering up costs the answer. Each hand is on its own.
+        /// </summary>
+        public static float Through(float depth, bool perfect) => perfect ? Num.Max(0f, 0.3f - depth) : Num.Lerp(0.55f, ChipThrough, depth);
+        public const float GoIn = 0.1f, ComeOut = 0.26f;
+
+        /// <summary>How deep a hand has got into its block, a moment later.</summary>
+        public static float Deeper(float now, float want, float dt) => now < want ? Num.Min(want, now + dt / GoIn) : Num.Max(want, now - dt / ComeOut);
+        /// <summary>Near enough out of its block to throw.</summary>
+        public const float Out = 0.02f;
+
         /// <summary>What a dodge and a block put on the Rush meter.</summary>
         public const float RushEvade = 0.22f, RushPerfect = 0.2f, RushBlock = 0.14f;
         /// <summary>How long a hit rocks whoever takes it.</summary>

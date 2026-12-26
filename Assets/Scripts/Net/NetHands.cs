@@ -3,6 +3,9 @@ namespace ScrapJockey
     /// <summary>The pilot's controls as the online rules take them (RSB-T43), so a VS bout is played on the same buttons.</summary>
     public static class NetHands
     {
+        // In fifths, so a trembling trigger isn't sixty messages a second.
+        static float Ease(PilotInput p, int s) => p.GuardHigh(s) || p.GuardLow(s) ? UnityEngine.Mathf.Round((1f - p.Depth(s)) * 5f) / 5f : 0f;
+
         /// <summary>Sends this frame's controls. Two punches pressed in one frame go as two messages.</summary>
         public static void Send(NetClient net, PilotInput p)
         {
@@ -17,7 +20,7 @@ namespace ScrapJockey
             if (p.Height > 0.45f) h |= Held.Tall;
             if (p.Weight < -0.45f) h |= Held.LeadFoot;
             if (p.Weight > 0.45f) h |= Held.RearFoot;
-            var now = new FighterInput { Held = h, X = p.Move.x, Y = p.Move.y, Punch = FighterInput.NoPunch };
+            var now = new FighterInput { Held = h, X = p.Move.x, Y = p.Move.y, Punch = FighterInput.NoPunch, Ease0 = Ease(p, 0), Ease1 = Ease(p, 1) };
             bool any = false;
             for (int s = 0; s < 2; s++)
                 for (int t = 0; t < 3; t++)
