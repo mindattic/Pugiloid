@@ -22,7 +22,12 @@ The design brief is [docs/design-brief.md](docs/design-brief.md).
 You see your machine's two fists, held up in a guard. Each hand throws three punches; the lead (left) hand's straight is the jab,
 the rear (right) hand's is the cross.
 
-The pad has two ways to punch. Pick one with **PAD PUNCHES** on the title or pause menu; it's remembered.
+It's best with a controller. The keyboard has the same layout: WASD is the left stick, the arrows are the right one, left Ctrl is L1 and Space is R1.
+
+Your feet look after themselves. Both machines come in, give ground and circle by their own programs; you have the hands, the blocks and the dodges.
+
+On a pad those are three layers that never share a button. **Punch:** flick a stick, one for each hand, or use the buttons. **Dodge:** hold R1 and flick
+either stick. **Block:** hold L1 and push either stick, each for its own hand; how far you push is how deep the block is.
 
 | Left / right hand | Keyboard | Pad: buttons | Pad: sticks |
 | --- | --- | --- | --- |
