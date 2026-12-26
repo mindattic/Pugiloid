@@ -819,6 +819,68 @@ namespace ScrapJockey
                 yield return Shot("18-gym-" + i);
             }
 
+            // How a block looks at different depths and heights (RSB-T106).
+            Bot hands = PlayerRig.I.Bot;
+            PlayerRig.I.Autoplay = true;
+            var covers = new[]
+            {
+                new PilotInput { GuardHigh0 = true, Depth0 = 1f, GuardHigh1 = true, Depth1 = 0.33f },
+                new PilotInput { GuardHigh0 = true, GuardHigh1 = true },
+                new PilotInput { GuardLow0 = true, Block0 = -1f, GuardHigh1 = true, Block1 = 1f }
+            };
+            for (int i = 0; i < covers.Length; i++)
+            {
+                hands.Held = covers[i];
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot("18-block-" + (i + 1));
+            }
+            // From the same block, all the way in on the left and a third in on the right, how long each takes to throw.
+            for (int s = 0; s < 2; s++)
+            {
+                hands.Held = covers[0];
+                yield return new WaitForSecondsRealtime(1f);
+                int thrown = PlayerRig.I.Thrown;
+                float from = Time.time;
+                var punch = covers[0];
+                punch.Press(s, PunchType.Straight);
+                hands.Held = punch;
+                yield return null;
+                hands.Held = covers[0];
+                yield return WaitFor(() => PlayerRig.I.Thrown > thrown, 2f);
+                Debug.Log("[ScrapJockey] out of a block of " + covers[0].Depth(s).ToString("0.00") + " in " + (Time.time - from).ToString("0.000") + "s, thrown " + (PlayerRig.I.Thrown - thrown));
+            }
+            // A lean with the button held down: when it's off the line (RSB-T121).
+            hands.Held = default(PilotInput);
+            yield return new WaitForSecondsRealtime(1f);
+            float began = Time.time, off = 0f, back = 0f;
+            hands.Held = new PilotInput { LeanLeft = true, LeanLeftHeld = true };
+            yield return null;
+            hands.Held = new PilotInput { LeanLeftHeld = true };
+            while (Time.time - began < 0.9f)
+            {
+                if (PlayerRig.I.Evading) { if (off == 0f) off = Time.time - began; back = Time.time - began; }
+                yield return null;
+            }
+            Debug.Log("[ScrapJockey] a held lean dodges from " + off.ToString("0.000") + "s to " + back.ToString("0.000") + "s");
+            // Lean left, go under to the right, and the right hook from out there (RSB-T123).
+            hands.Held = new PilotInput { LeanLeft = true };
+            yield return null;
+            hands.Held = default(PilotInput);
+            yield return new WaitForSecondsRealtime(0.2f);
+            hands.Held = new PilotInput { LeanRight = true };
+            yield return null;
+            hands.Held = default(PilotInput);
+            yield return new WaitForSecondsRealtime(0.4f);
+            hands.Held = new PilotInput { Hook1 = true };
+            yield return null;
+            hands.Held = default(PilotInput);
+            yield return WaitFor(() => PlayerRig.I.FromOutside(1), 0.6f);
+            Debug.Log("[ScrapJockey] left, under, right hook: from the outside " + PlayerRig.I.FromOutside(1));
+            yield return new WaitForSecondsRealtime(0.09f);
+            yield return Shot("18-outside-hook");
+            hands.Held = null;
+            PlayerRig.I.Autoplay = false;
+
             ToTitle();
             SoundPage.Open();
             yield return new WaitForSecondsRealtime(0.5f);

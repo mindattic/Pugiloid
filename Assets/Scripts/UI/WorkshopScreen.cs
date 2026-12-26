@@ -1160,14 +1160,14 @@ namespace ScrapJockey
         void DrawHints(float W)
         {
             bool pad = Gamepad.current != null;
-            string s = Naming ? (pad ? "UP / DOWN  LETTER    X  KEEP    CIRCLE  CANCEL    SQUARE  RUB OUT" : "TYPE    ENTER  KEEP    ESC  CANCEL")
+            string s = Naming ? (pad ? GameInput.Pad("UP / DOWN  LETTER    X  KEEP    CIRCLE  CANCEL    SQUARE  RUB OUT") : "TYPE    ENTER  KEEP    ESC  CANCEL")
                      : page == Page.List || page == Page.Start
-                         ? (pad ? "D-PAD  CHOOSE    X  DO IT    CIRCLE  BACK    RIGHT STICK  TURN    L2 / R2  MINE / OPPONENTS"
+                         ? (pad ? GameInput.Pad("D-PAD  CHOOSE    X  DO IT    CIRCLE  BACK    RIGHT STICK  TURN    L2 / R2  MINE / OPPONENTS")
                                 : "UP / DOWN  WHO    LEFT / RIGHT  WHAT    ENTER  DO IT    ESC  BACK    Q / E OR DRAG  TURN    1 / 2  SIDE")
                      : page == Page.Edit
-                         ? (pad ? "D-PAD  SLOT    L1 / R1  PART    X  FIT    CIRCLE  BACK    TRIANGLE / L3  UNDO / REDO    RIGHT STICK  TURN    SELECT  SIDES"
+                         ? (pad ? GameInput.Pad("D-PAD  SLOT    L1 / R1  PART    X  FIT    CIRCLE  BACK    TRIANGLE / L3  UNDO / REDO    RIGHT STICK  TURN    SELECT  SIDES")
                                 : "UP / DOWN  SLOT    LEFT / RIGHT  PART    ENTER  FIT    ESC  BACK    Z / Y  UNDO / REDO    Q / E OR DRAG  TURN    TAB  SIDES")
-                     : pad ? "D-PAD  SLOT    L1 / R1  PART    X  FIT    CIRCLE  BACK    RIGHT STICK  TURN    SELECT  SIDES    L2 / R2  TAB"
+                     : pad ? GameInput.Pad("D-PAD  SLOT    L1 / R1  PART    X  FIT    CIRCLE  BACK    RIGHT STICK  TURN    SELECT  SIDES    L2 / R2  TAB")
                            : "UP / DOWN  SLOT    LEFT / RIGHT  PART    ENTER  FIT    ESC  BACK    Q / E OR DRAG  TURN    TAB  SIDES    1 / 2  MINE / OPPONENTS";
             Ui.Fill(new Rect(0, Ui.Height - 40f, W, 2f), Pal.Dark);
             Ui.Text(new Rect(0, Ui.Height - 36f, W, 30f), s, 16, Pal.Mid);

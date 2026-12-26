@@ -53,7 +53,7 @@ namespace ScrapJockey
         static string Both(PunchType t) => K(0, t) + "   AND   " + K(1, t);
         static string OneTwo => K(0, PunchType.Straight) + ",   " + K(1, PunchType.Straight);
 
-        static string GuardKeys() => UnityEngine.InputSystem.Gamepad.current != null ? "BLOCK  L2 / R2     LEAN  L1 / R1" : "BLOCK  A / L     LEAN  Q / E";
+        static string GuardKeys() => UnityEngine.InputSystem.Gamepad.current != null ? GameInput.Pad("BLOCK  L2 / R2, HEIGHT ON THE STICK     LEAN  L1 / R1") : "BLOCK  A / L     LEAN  Q / E";
 
         static string OpenKeys()
         {

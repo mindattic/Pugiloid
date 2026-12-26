@@ -117,6 +117,9 @@ namespace ScrapJockey
             public Vector3 Pos;
             public Quaternion Rot;
             public bool GuardHigh, GuardLow;
+            public bool Outside;          // a hook off a roll under to its own side (RSB-T123)
+            public float Aside;           // knocked aside: how much longer it takes to come home (RSB-T120)
+            public float Asked, Deep, Level;      // its block: how deep is asked for, how deep it has got, and how high (RSB-T106)
             public float Flash, Out;       // Out: how far into its punch it is, 0..1
         }
 
@@ -495,6 +498,28 @@ namespace ScrapJockey
             CameraBits(dt);
         }
 
+        /// <summary>
+        /// A hand's block. How far the trigger is down is how strong it is and how deep the hand goes; the deeper it is, the longer it
+        /// takes to come out and throw, whatever the other hand is doing (RSB-T106).
+        /// </summary>
+        void Cover(Fist f, int s, bool can, PilotInput inp, float dt)
+        {
+            f.GuardHigh = can && inp.GuardHigh(s);
+            f.GuardLow = can && !f.GuardHigh && inp.GuardLow(s);
+            bool up = f.GuardHigh || f.GuardLow;
+            f.GuardFor = up ? f.GuardFor + dt : 0f;
+            f.Asked = up ? inp.Depth(s) : 0f;
+            if (up) f.Level = Mathf.Lerp(f.Level, f.GuardLow ? Mathf.Min(inp.Block(s), -0.4f) : inp.Block(s), f.Deep < 0.05f ? 1f : 1f - Mathf.Exp(-dt * 16f));
+            f.Deep = Defence.Deeper(f.Deep, f.Asked, dt * Stats.Speed);
+        }
+
+        /// <summary>How strong the block is against that punch: an uppercut splits the hands, so the weaker one counts.</summary>
+        float Strength(Attack a) => a.Kind == AttackKind.Upper || a.Move != null ? Mathf.Min(fists[0].Asked, fists[1].Asked) : fists[a.Side].Asked;
+        /// <summary>How strong the last block was, 0..1.</summary>
+        public float Blocked { get; private set; }
+        /// <summary>That hand's punch is a hook from outside the other one's shoulder.</summary>
+        public bool FromOutside(int side) => fists[side].Outside;
+
         void CameraBits(float dt)
         {
             float kd = Down ? 1f : 0f;
@@ -579,6 +604,7 @@ namespace ScrapJockey
             f.S = FS.Out;
             f.T0 = 0f;
             f.Type = t;
+            f.Outside = t == PunchType.Hook && body.Outside(s);
             f.Load = body.LoadFor(s, t, DuckAmount, Lean);
             f.Resolved = false;
             body.Recoil(s, t);
@@ -617,6 +643,7 @@ namespace ScrapJockey
             f.T0 = 0f;
             f.Type = rushType;
             f.Load = 1f;
+            f.Outside = false;
             f.Resolved = false;
             Thrown++;
             rushLeft--;

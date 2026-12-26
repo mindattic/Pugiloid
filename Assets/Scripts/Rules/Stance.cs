@@ -15,6 +15,14 @@ namespace ScrapJockey
         /// <summary>-1 back on the rear foot .. +1 forward over the lead foot.</summary>
         public float Weight { get; private set; } = WeightRest;
         float measure;                 // a jab has just found the range
+        float outside, outsideDir;     // just come up from rolling under, past the other one's shoulder
+
+        /// <summary>
+        /// Leaned one way and gone under to the other: up outside the punch, wound all the way, with nothing in the way of the hook on that side
+        /// (RSB-T123). It lasts most of a second and is worth one hook.
+        /// </summary>
+        public bool Outside(int side) => outside > 0f && (side == 0 ? outsideDir < 0f : outsideDir > 0f);
+        const float OutsideFor = 0.8f, OutsideLoad = 2.4f;
 
         public bool Loaded(int side) => side == 1 ? Coil > 0.55f : Coil < -0.55f;
 
@@ -22,17 +30,19 @@ namespace ScrapJockey
         {
             Coil = CoilRest;
             Weight = WeightRest;
-            measure = 0f;
+            measure = outside = 0f;
         }
 
         public void Tick(float dt)
         {
             if (measure > 0f) measure -= dt;
+            if (outside > 0f) outside -= dt;
         }
 
         /// <summary>How much of the body is behind this punch, from the stance it starts in (about 0.5 to 1.6).</summary>
         public float LoadFor(int side, PunchType t, float duck, float lean)
         {
+            if (t == PunchType.Hook && Outside(side)) return OutsideLoad;
             float load;
             bool lead = side == 0;
             switch (t)
@@ -56,6 +66,7 @@ namespace ScrapJockey
         /// <summary>Where the punch leaves the body: each one winds the next.</summary>
         public void Recoil(int side, PunchType t)
         {
+            outside = 0f;
             bool lead = side == 0;
             switch (t)
             {
@@ -88,6 +99,8 @@ namespace ScrapJockey
         {
             Coil = dir;
             Weight = 0f;
+            outside = OutsideFor;
+            outsideDir = dir;
         }
 
         /// <summary>Catch and shoot: a block on one side cocks the free hand to answer.</summary>

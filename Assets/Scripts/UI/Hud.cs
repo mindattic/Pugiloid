@@ -175,8 +175,8 @@ namespace ScrapJockey
                 float y = 88f + i * 30f;
                 Ui.Text(new Rect(x0, y, 230f, 28f), rows[i, 0], 18, Pal.Bright, TextAnchor.MiddleLeft);
                 Ui.Text(new Rect(x0 + 230f, y, 260f, 28f), rows[i, 1], 18, i == 0 ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
-                Ui.Text(new Rect(x0 + 490f, y, 350f, 28f), rows[i, 2], 18, i == 0 || !sticks ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
-                Ui.Text(new Rect(x0 + 850f, y, 350f, 28f), rows[i, 3], 18, i == 0 || sticks ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x0 + 490f, y, 350f, 28f), GameInput.Pad(rows[i, 2]), 18, i == 0 || !sticks ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(x0 + 850f, y, 350f, 28f), GameInput.Pad(rows[i, 3]), 18, i == 0 || sticks ? Pal.Bright : Pal.Mid, TextAnchor.MiddleLeft);
             }
 
             string[] rules =

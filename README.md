@@ -202,7 +202,21 @@ chirps. Blue is always a fist that's coming; a red flash is damage. The pose tel
   costs half again.
 - **Body blow:** the fist is cocked low. Block low on that side, or lean.
 
-A blocked punch still does a little damage to you (12%).
+**Leaning is a timed dodge.** A lean is quick and comes back by itself, however long the button is held: your head is off the line for about a quarter
+of a second. Lean too early or too late and you take the punch. It costs your hands nothing, so you can punch all the way through it.
+
+**Lean, go under, hook.** Lean left and then right (LB, RB) and you go under the punch and come up outside it, wound all the way. The right hook from
+there is the hardest single punch in the game, and a guard doesn't soften it. Right then left does the same for the left hook. It's worth one hook, thrown
+within most of a second.
+
+**Two kinds of block.** Fists at home in the ready position are a passive one: they take about a fifth off a jab or hook to that side of the face. A fist that's
+out on a punch isn't there to do it. The trigger is the active one.
+
+**How deep to block.** How far the trigger is down is how strong the block is. All the way in, 12% of the punch still gets through; barely
+in, about half. But a hand has to come out of its block before it can punch, about a quarter of a second from all the way in and a third of that from a
+third in. Each hand is on its own: bury the left behind a full block, keep the right only a little way in, and the right is ready to answer. On the
+keyboard a block goes deeper the longer the key is held. While a trigger is down, the stick on that side moves the block between ribs and brow.
+A block also jars the Scrapper that threw: it is a little slower for about a second.
 
 ### Hitting back
 

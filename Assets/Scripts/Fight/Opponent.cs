@@ -457,6 +457,9 @@ namespace ScrapJockey
             bool committed = (State == St.Windup && !counter) || State == St.Strike;
             // A hook comes round the side of a high guard: it lands, softened.
             bool around = guarded && type == PunchType.Hook;
+            bool outside = !rush && type == PunchType.Hook && PlayerRig.I != null && PlayerRig.I.FromOutside(side);
+            // From the outside it isn't softened at all, and it opens it up as a whole combination would (RSB-T123).
+            if (outside) { combination = true; Hud.Popup("FROM THE OUTSIDE!"); }
             if (guarded && !rush && !around)
             {
                 Flash(Anchor.Fist0, 0.8f);
@@ -501,7 +504,7 @@ namespace ScrapJockey
             }
             else worth = rush || counter || Dummy || State == St.Taunt || State == St.Stagger ? 1f : Openings.Chip;
 
-            float dmg = worth * power * WearRate * (counter ? 1.6f : 1f) * (State == St.Taunt ? 1.4f : 1f) * (guarded ? (around && !rush ? 0.6f : 0.45f) : 1f);
+            float dmg = worth * power * WearRate * (counter ? 1.6f : 1f) * (State == St.Taunt ? 1.4f : 1f) * (guarded && !outside ? (around && !rush ? 0.6f : 0.45f) : 1f);
             if (!high && PlateOn)
             {
                 plateHp -= dmg;

@@ -82,6 +82,15 @@ namespace ScrapJockey
             PlayerPrefs.SetInt(SticksKey, StickPunches ? 1 : 0);
         }
 
+        /// <summary>A label written with a PlayStation pad's names, in the names on the pad that's plugged in (RSB-T123): Xbox's, unless it's Sony's.</summary>
+        public static string Pad(string label)
+        {
+            if (Gamepad.current is UnityEngine.InputSystem.DualShock.DualShockGamepad) return label;
+            return System.Text.RegularExpressions.Regex.Replace(label, @"\b(TRIANGLE|CIRCLE|SQUARE|CROSS|X|L1|R1|L2|R2|L3|R3)\b", m =>
+                m.Value == "TRIANGLE" ? "Y" : m.Value == "CIRCLE" ? "B" : m.Value == "SQUARE" ? "X" : m.Value == "CROSS" || m.Value == "X" ? "A" :
+                m.Value == "L1" ? "LB" : m.Value == "R1" ? "RB" : m.Value == "L2" ? "LT" : m.Value == "R2" ? "RT" : m.Value == "L3" ? "LS" : "RS");
+        }
+
         /// <summary>What to press for a punch, on whatever is plugged in.</summary>
         public string PunchLabel(int side, PunchType t)
         {
@@ -92,7 +101,7 @@ namespace ScrapJockey
                 return (side == 0 ? "LEFT STICK " : "RIGHT STICK ") +
                        (t == PunchType.Straight ? "UP" : t == PunchType.Hook ? (side == 0 ? "LEFT" : "RIGHT") : "DOWN");
             return side == 0 ? (t == PunchType.Straight ? "D-UP" : t == PunchType.Hook ? "D-LEFT" : "D-DOWN")
-                             : (t == PunchType.Straight ? "TRIANGLE" : t == PunchType.Hook ? "CIRCLE" : "X");
+                             : Pad(t == PunchType.Straight ? "TRIANGLE" : t == PunchType.Hook ? "CIRCLE" : "X");
         }
 
         readonly bool[] armed = new bool[2];

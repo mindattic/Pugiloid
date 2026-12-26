@@ -357,7 +357,7 @@ namespace ScrapJockey
                 if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) { letter = i; Typed(g[i]); e.Use(); }
             }
             bool pad = UnityEngine.InputSystem.Gamepad.current != null;
-            Ui.Text(new Rect(x, 540f, w, 28f), pad ? "CROSS ADDS   SQUARE DELETES   START DONE   CIRCLE BACK" : "TYPE IT   ENTER DONE   ESC BACK", 16, Pal.Mid);
+            Ui.Text(new Rect(x, 540f, w, 28f), pad ? GameInput.Pad("CROSS ADDS   SQUARE DELETES   START DONE   CIRCLE BACK") : "TYPE IT   ENTER DONE   ESC BACK", 16, Pal.Mid);
         }
     }
 }
