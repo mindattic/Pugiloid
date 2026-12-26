@@ -1,0 +1,333 @@
+# What the twelve announcers say (RSB-T93). tools/ringside/speak.py turns this into speech and the game's Ringside data.
+# "= booth" starts a pair: first speaker, their ship, voice, speed, then the second. "* event" starts a list of exchanges.
+# In an exchange, | hands over to the other one. An event named after a fighter opens the bout against it.
+
+= Rufus Ferreira; 9; bm_lewis; 1.04; Una Dubrovsky; 1; bf_isabella; 1.0
+* VESPER
+Name withheld, it says on the card. | It says it for a reason, Rufus. | It fights like somebody I used to know. | Then don't say who.
+We've a file at stake tonight, and nobody's allowed to say what's in it. | Because nobody knows. | Somebody knows, Una.
+* SOVEREIGN
+Forty years I've come in by the side door. Never seen every seat taken. | It is Arc Nine they're fighting over. | It's my house they're fighting over.
+The Captain-Elect's own machine. It hasn't lost since year one hundred and eleven. | Nor has the Council, as a rule.
+* open
+Good evening from the Well. I'm Rufus Ferreira. | And I'm Una Dubrovsky, and please keep the stairs clear.
+Here we are again, then, at the bottom of a water tank. | One a side, everybody. You all know the law.
+* bell
+There's the bell. | Off we go.
+Round and round. | Settle down, please.
+* big
+Oh, that shifted something! | I heard it land from here.
+That's a good solid clout, that is. | Properly delivered.
+There's a rivet gone. Mind your heads at the front! | Please don't pick it up.
+Right on the button! | Goodness.
+* counter
+Waited for it, and hit it coming in! | That's manners. Let them go first.
+Oh, lovely. Used its own weight against it. | Very economical.
+* combo
+And another! And another! | I've lost count. | I never started!
+One, two, three, look at the hands go! | It's bits everywhere, Rufus.
+* guard
+Got the gloves up. Bettany taught that. | She'd say it was late.
+Nothing doing. All on the arms. | Very tidy.
+* slip
+Wasn't there! Just wasn't there! | One simply steps aside.
+* taken
+Ooh, Nine felt that one. | So did I.
+That's got through! | Hands up, Nine. Hands up.
+* theydown
+Down it goes! Down like a dropped kettle! | Clerk, if you please.
+It's over! It's on its back! | Nobody move until she's counted.
+* theyup
+It's getting up. I don't believe it. | They usually do, Rufus.
+* wedown
+Nine's down! Nine is down! | Oh, get up. Get up, dear.
+Off the feet! That's bad. | Quiet, everybody. Let the Clerk count.
+* weup
+Up again! That's Arc Nine for you. | Too stubborn to lie down.
+* rest
+That's the round. I need a sit down. | You are sitting down.
+Water, stool, and somebody with a hammer. | Two minutes, ladies and gentlemen.
+* win
+That's it! It's settled! Nine's done it! | And I have it in writing.
+All over! Shake hands, the pair of you! | They will. It's the law.
+* lose
+Oh, that's it. That's the matter gone against. | For now. There's always an appeal.
+* chat
+I saw the first one, you know. From up there by the pipe. | You've mentioned it every night for forty-one years.
+See that valve? Used to be mine. | It leaks, Rufus. | It's always leaked.
+That left wrist's off a bread mixer. | One can tell. It folds things in.
+Nobody bleeds. That's what I like about it. | That is rather the point of it.
+
+= Vesna Lovelock; 2; af_bella; 1.06; Tobias Petrosyan; 7; am_fenrir; 1.05
+* FURNACE
+That's Anselm Dray's machine. Tobias works next door to it. | It keeps my sheets dry. I'm neutral.
+Two degrees! We're all here over two degrees! | Come and stand in the Foundry, Vesna. You'd fight for two degrees.
+* STILETTO
+That's Doctor Mostyn. He set my wrist. | He'll be sorry about this. | He'll say so, too.
+The Clinic wants quiet, and the band wants to practise. | You've never heard them practise. | I bake next door, Tobias. I've heard them.
+* open
+I'm Vesna Lovelock. | I'm Tobias Petrosyan. | He's my brother. | Half.
+Same mother, different ships, two opinions. | Hers is wrong. Good evening.
+* bell
+Here we go! | I can see that.
+Bell's gone! | I've got ears, Vesna.
+* big
+Oh, that's a dent! | That's not a dent, that's a doorway!
+That'll need beating out! | Beat it out? It wants melting down!
+Smack! Right in the crust! | It hasn't got a crust.
+Did you see that? | I was looking right at it!
+* counter
+Walked straight into it! | Like you and the glass door. | Once, Tobias!
+Hit it on the way in! | Beautiful. I'll give you that one.
+* combo
+It's like kneading! Push, fold, push, fold! | It's nothing like kneading!
+They keep landing! | Somebody shut the lid on that thing!
+* guard
+Blocked! | Barely. | Blocked is blocked.
+Good strong arms there. | Mum's arms.
+* slip
+Missed! Missed by a mile! | By an inch. | An inch is plenty.
+* taken
+Oh no. Oh, that hurt. | Told you. Guard was open.
+Right on the chin! | That's coming out in the wash. No, it isn't.
+* theydown
+It's down! It's flat! | Flat as your sponge! | Tobias!
+Timber! | We don't have timber. | I know what it means!
+* theyup
+It's rising! | Of course you'd say rising.
+* wedown
+Nine's down! Oh, don't just lie there! | Give it a second. You always rush people.
+Down! Nine's down! | Come on. Come on. Up.
+* weup
+Yes! Up! | I never doubted it. | You had your eyes shut.
+* rest
+That's the bell. Bun? | Go on, then.
+Who won that one? | You always ask me and then you argue.
+* win
+Nine wins it! I said so! | You did not say so! | I said it with my face!
+It's settled! That's settled! | First thing that ever has been, in our company.
+* lose
+Oh, that's rotten. | It's an appeal, not a funeral.
+* chat
+What's that on the floor? | Spring. | Is it important? | It was.
+I could do that. | You couldn't do that. | I could do some of that.
+Mum's in tonight. Third row. | Wave, then. | I am waving.
+It's warm in here. | This is not warm, Vesna.
+
+= Darcy Polzin; 10; am_michael; 1.0; Tirzah Escobar; 4; af_heart; 1.06
+* AUROCH
+That's our Marguerite in there! I've walked behind that woman and that cow for eleven years! | We should say we're impartial. | I'm not!
+Fourth Corridor, one cow, three hundred and twelve complaints. | She's a very good cow, Darcy. | I only counted the complaints.
+* BULWARK
+That is the Keeper of Stores. That is, strictly, my employer. | Are you going to be all right? | I have counted the exits.
+Eleven tins of peaches. I've seen the shelf. I have not seen the peaches. | I'd fight for peaches. | People are.
+* open
+Darcy Polzin, Arc Ten. I'll be counting. | Tirzah Escobar, Arc Four! I'll be shouting!
+Attendance tonight is... | Loads! It's loads, Darcy!
+* bell
+Bell. One of up to three. | Go on! Get stuck in!
+And that is time in. | Here they come!
+* big
+That's one. | That's one? That's worth ten!
+I make that four rivets and a bracket. | It went right over the fence!
+Heavy. Very heavy. | Like being kicked by the big one!
+Noted. | Noted? Its head nearly came off!
+* counter
+It threw first and landed second. That's a net loss. | Caught it coming through the gate!
+One in, none back. | Never charge at something that's stood still!
+* combo
+Four. Five. Six. | Seven! Eight! Don't stop!
+I'm going to need another sheet. | They're raining down! What's rain like, Darcy? | Like that, I believe.
+* guard
+Stopped. That goes in the other column. | Solid as a gatepost!
+Nothing lost there. | Good legs, too. Look at the legs.
+* slip
+And that one's a zero. | Skipped it like a puddle!
+* taken
+That one's against. | Oh, come on, Nine, shift your feet!
+Damage in. I'll put it down. | Don't put it down! Hide it!
+* theydown
+Down. Counting. | Down she goes! All four feet in the air!
+That is a fall. That is definitely a fall. | Get in! Get in!
+* theyup
+It's up at... well, I had a number ready. | They always get up when you've put the bucket down.
+* wedown
+Nine is down. I don't like this column. | Up! Up! Come on, up!
+That's one down for Arc Nine. | Don't you count so fast!
+* weup
+Standing. I'll cross that out. | That's it! Good girl! Boy! Whoever! | Nine. It's just Nine.
+* rest
+End of round. I have it as fairly even. | You have everything as fairly even.
+Time for a recount. | Time for a sandwich.
+* win
+Final figure: one winner. | Nine! Nine! It's Nine!
+That balances. I do like it when it balances. | He's crying. Darcy's crying!
+* lose
+That's a loss. Carried forward to appeal. | Oh, it's not fair. It is fair. But it's not.
+* chat
+Nine hundred and six seats, and somebody has brought a goat. | That's not mine. | It's looking at you, Tirzah.
+Do you know how many bolts are on the canvas? | Do you? | I'd rather not say until I'm certain.
+My gran said you can tell a fighter by the ears. | They haven't got ears. | That's what worries me.
+I have never bet on a duel. | There's a slate by the side door. | I didn't hear that.
+
+= Wanjiru Smallbone; 12; bf_emma; 0.98; Kwame Montague; 8; am_onyx; 1.0
+* RIVET
+That's Dov Kessany, Kwame. I taught that boy to read. | Teach him to duck?
+All of this over soup. | It's good soup. | It is not that good.
+* open
+Good evening. Sit up straight. I'm Wanjiru Smallbone, Arc Twelve. | Kwame Montague. Arc Eight. Evening.
+Welcome to the Well. No running on the stairs. | She means you, third row.
+* bell
+There is the bell. Pencils down. | Here we go.
+And begin. | Mm.
+* big
+Now that was emphatic. | That'd hole a hull.
+Full marks! | Felt that in the bench.
+Well struck. Very well struck. | Yep. That's broken.
+Oh, good work. Show me that again. | It might.
+* counter
+You see? Listen first, then answer. | Answered it, all right.
+Patience, children. That is what patience is for. | Clean.
+* combo
+One after another after another! No gaps between the words! | Fast hands.
+Somebody has done their homework. | Bits coming off it now.
+* guard
+Good. Good. That's the lesson. | Door's shut.
+Elbows in. Very neat. | Held.
+* slip
+And where did it go? Exactly. | Missed.
+* taken
+Oh dear. See me afterwards. | That one hurt.
+Eyes up, Nine! | Took that flush.
+* theydown
+Down! And it was told! | It's not getting up quick.
+On the floor. We do not lie on the floor. | It does now.
+* theyup
+Up it gets. I do admire that. | I don't.
+* wedown
+Oh, Nine. Up you get. Take your time. | Not that much time.
+Nine is down. Nobody laugh. | Nobody's laughing.
+* weup
+There. That's character. | That's stubborn. | It's the same word, Kwame.
+* rest
+Break time. | Good.
+A mixed round. I've seen better. I've seen worse. | You marking this? | Always.
+* win
+Excellent! Oh, excellent! Everybody clap! | Good fight.
+That's settled, and nobody was hurt. Remember that. | Nice and tidy.
+* lose
+Not this time. We'll do it again until we've got it. | It happens.
+* chat
+My gran marched in the Tap Riot, you know. | Which side? | She said the wet one.
+What's it like, Kwame, outside the hull? | Quiet. | You must love that. | I do.
+There's a boy in row four eating a bolt. | It's his bolt.
+You haven't said much tonight. | Been watching.
+
+= Ignatius Nkemelu; 6; bm_george; 1.02; Kit Brannigan; 3; am_puck; 1.08
+* CADENCE
+That's my head of drawers in there. I've worked opposite Teodora Lisk for thirty years. | What's she like? | Punctual.
+One letter, Kit. All this for one letter in a dead man's name. | That's mad. | No. It's the least mad thing I've ever seen fought for.
+* CYCLONE
+I work with both of them! I still can't tell which is which! | Which is rather the matter in hand.
+Four minutes! He says he's older by four minutes! | I've seen the card. I'm not permitted to say.
+* open
+Ignatius Nkemelu, of the Archive. This will be on record. | And Kit Brannigan! This is going to be brilliant!
+Good evening. There is precedent for tonight. | Is it a good one? | It ended in the third.
+* bell
+The bell, at the usual volume. | Go go go!
+And we resume. | Yes! Here we go!
+* big
+I haven't seen one like that since year ninety-eight. | I haven't seen one like that ever!
+That is going in the book. | Put it in twice!
+Remarkable. | Did you hear it go clang? It went clang!
+A blow of some historical interest. | Its face is on the floor!
+* counter
+Ah. The Roake answer. First recorded in year eighty-two. | It just ran into it! Bang!
+Lured, and punished. | Oh, that's mean! Do it again!
+* combo
+A sequence, and a well indexed one. | Bam! Bam! Bam! Bam! I'm dizzy!
+I shall have to write faster. | Never mind writing! Look!
+* guard
+Correct. Textbook, page nine. | Nothing's getting in there!
+A sound defence. | It's like hitting a bulkhead! I've done that!
+* slip
+It swung at where Nine used to be. | Whoosh! Nothing!
+* taken
+That is regrettable. | Ow! Ow, that was me saying ow!
+Nine is struck. | Shake it off! Shake it off!
+* theydown
+It has fallen, and I have the time as now. | It's down! It's down! It's down!
+There is a clear precedent for staying there. | Stay down! Stay! Oh, I love this!
+* theyup
+It rises. They did in year ninety-one, too. | No! It was so good lying down!
+* wedown
+Oh. Oh, that's Nine. | No no no no no, get up!
+Arc Nine is on the canvas. I'd rather not write that. | Then don't! Not yet!
+* weup
+Struck out. Nine stands. | Yes! Get in!
+* rest
+End of the round. Do breathe, Kit. | I forgot!
+I'll read back my notes. | Please don't.
+* win
+Entered as won. Underline it, somebody. | Nine wins! Oh, that was the best one yet!
+And so it is settled, in the usual form. | I've lost my voice! | One can but hope.
+* lose
+Entered as lost, pending appeal. | That's horrible. When's the appeal?
+* chat
+In the War, Kit, I was twenty-nine, and I carried cards. | Was it scary? | It was heavy.
+If you spin round really fast you can see why Arc Three votes the way it does. | I shall take your word.
+Did they have this on Earth? | They had something like it. The people did it themselves. | With their own faces?
+There's a page in the Archive that just says, more soup. | Who wrote it? | Everybody signed.
+
+= Hedda Langstaff; 5; bf_alice; 1.03; Absalom Eberhardt; 11; bm_fable; 1.0
+* KESTREL
+That's Pilar Vantongeren. She taught me to land, and never let me forget it. | The bride's from my ship. I cut the dress. | For the wedding? | For the hearing.
+A hand in marriage, and she's hired her own jockey. | Quite right. One should always be measured first.
+* open
+Hedda Langstaff here, holding steady over the Well. | And Absalom Eberhardt. Good evening. What a lot of brown.
+Smooth air tonight, full benches, one duel ahead. | And somebody has dressed that machine in a filing cabinet.
+* bell
+And we're away. | Oh, here we go.
+Doors closed. Round under way. | Mind the seams.
+* big
+Heavy landing! | That's ruined the line of the shoulder.
+Oh, turbulence! | That plate was riveted, not stitched, and it shows.
+Direct hit, dead ahead! | There goes the trim!
+That's put it off course! | It'll never hang straight again.
+* counter
+Came in too fast, and flew right into it. | One never rushes a fitting.
+Timed that approach perfectly. | Snip.
+* combo
+Hits on every heading! | It's being taken in at the waist!
+It can't find level! | Buttons everywhere, Hedda. Buttons everywhere.
+* guard
+Shields up. Holding altitude. | A good thick cuff. Never out of fashion.
+No damage. Carry on. | Nicely lined.
+* slip
+Clean miss. Gone past the port side. | All that cloth and nobody in it.
+* taken
+Nine's hit. Correct it. Correct it. | Oh, that's gone right through the lining.
+That rattled the panel! | I shall need more thread.
+* theydown
+It's gone down! Down hard! | In a heap. Like laundry.
+We have lost all height! | Leave it. Leave it there. It looks better.
+* theyup
+It's climbing again. | Creased, but climbing.
+* wedown
+Nine's down. Pull up, Nine. Pull up! | Oh, I can't look. What's it doing?
+Mayday for Arc Nine! | Somebody pick that up at once.
+* weup
+And level. Well flown. | Good strong stitching, that.
+* rest
+Round over. You may unfasten. | Quick press, and back out.
+We're holding here for repairs. | I've a needle, if anybody asks.
+* win
+And that's Nine, safely down! | A perfect fit!
+Matter settled, right on schedule. | Beautifully finished.
+* lose
+Not tonight. We'll go round again. | It can be let out. Everything can be let out.
+* chat
+Seventy days to Turnover. Then I have to fly this thing backwards. | Will we feel it? | You'll feel it if I get it wrong.
+Who does the red lamps in here? | Nobody's changed them in forty years. | It does nothing for anybody.
+I could land on that canvas. | Please don't, dear. | I'm only saying I could.
+My mother made scarves for both sides in the War. | Did they fight in them? | They never knew. That's what I liked.
